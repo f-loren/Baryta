@@ -59,12 +59,32 @@ def _height(widget, width: int = 400) -> int:
 
 def test_the_frame_tabs_take_the_height_of_the_tab_in_front(qapp) -> None:
     right = _column()
+    fit = right.stack_fit
     heights = set()
     for i in range(right.stack.count()):
         right._switch_tab(i)
-        heights.add(_height(right.stack))
-        assert _height(right.stack) == _height(right.stack.currentWidget()) + right.stack.contentsMargins().top()
+        heights.add(_height(fit))
+        assert _height(fit) == _height(right.stack.currentWidget()) + right.stack.contentsMargins().top()
     assert len(heights) > 1
+
+
+def _column_height(right, width: int = 400) -> int:
+    layout = right.develop_scroll.widget().layout()
+    layout.activate()
+    return layout.totalHeightForWidth(width) if layout.hasHeightForWidth() else layout.totalSizeHint().height()
+
+
+def test_the_column_ends_at_the_last_control_of_a_short_tab(qapp) -> None:
+    right = _column()
+    right.show()
+    tallest = max(range(right.stack.count()), key=lambda i: right.stack.widget(i).sizeHint().height())
+    shortest = min(range(right.stack.count()), key=lambda i: right.stack.widget(i).sizeHint().height())
+    right._switch_tab(shortest)
+    short = _column_height(right)
+    right._switch_tab(tallest)
+    assert _column_height(right) > short
+    right._switch_tab(shortest)
+    assert _column_height(right) == short
 
 
 def test_card_headers_keep_only_name_and_chevron_until_pointed_at(qapp) -> None:
