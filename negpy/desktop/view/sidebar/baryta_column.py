@@ -61,6 +61,12 @@ def apply_column_layout(right) -> None:
         # A tab's header row is a toolbar, so its tracks stay in view.
         if not isinstance(section, TabHeader):
             _quiet_header(section)
+        else:
+            _inset_tab_header(section)
+    cp = right.controls_panel
+    # The faint charts behind the Tone, Filtration and Paper Response titles; Analysis shows the print.
+    for chart in (cp.tone_histogram, cp.color_histogram, cp.paper_curve):
+        chart.hide()
     for setup in right.findChildren(ScanSetupSidebar):
         # Its notes restate the choices above them; refresh() would show them again.
         setup.hint.hide()
@@ -97,6 +103,7 @@ def _build_develop_column(right) -> None:
     actions = page_layout.itemAt(0).widget()
     for widget in (actions, right.switcher, right.stack):
         page_layout.removeWidget(widget)
+    actions.setContentsMargins(THEME.space_xl, 0, THEME.space_xl, 0)
     _fit_stack(right)
     right._switch_tab(right._active_index)
 
@@ -142,6 +149,18 @@ def _build_develop_column(right) -> None:
     _histogram_strip(right)
 
 
+def _inset_tab_header(header: TabHeader) -> None:
+    """The state line and its tracks take the cards' inset, as the cards have no frame to reach the panel edge."""
+    native = header._set_lead_visible
+
+    def set_lead_visible(visible: bool) -> None:
+        native(visible)
+        header._header_row.setContentsMargins(THEME.space_xl, THEME.space_sm, THEME.space_xl, THEME.space_sm)
+
+    header._set_lead_visible = set_lead_visible
+    set_lead_visible(not header._lead_track.isHidden())
+
+
 def _setup_row(right) -> QWidget:
     """Setup as one line: the film and the rig in words, and Change, which opens the Setup card under it."""
     cp = right.controls_panel
@@ -175,7 +194,7 @@ def _setup_row(right) -> QWidget:
     row_widget = QWidget()
     row = QHBoxLayout(row_widget)
     # The summary lines up with the card titles under it.
-    row.setContentsMargins(THEME.space_xl, 0, 0, 0)
+    row.setContentsMargins(THEME.space_xl, 0, THEME.space_xl, 0)
     row.setSpacing(THEME.space_sm)
     row.addWidget(summary, 1)
     row.addWidget(right.setup_change_btn)

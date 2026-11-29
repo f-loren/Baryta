@@ -25,10 +25,11 @@ import qtawesome as qta
 NO_ROLL_SCOPE_HINT = tr("These frames are not one roll, so save them as a roll to give them a shared value.")
 
 
-def roll_revert_icon(color: str, cutout: str = THEME.bg_header) -> QIcon:
+def roll_revert_icon(color: str, cutout: str | None = None) -> QIcon:
     """Reset to Roll's icon, shared by the section headers and the frame-wide menu items:
     the reset arrow at full height, a film frame cut into its lower right. The cut-out is
     painted in `cutout`, the color of the surface under the icon."""
+    cutout = cutout or THEME.bg_header
     film_offset = (0.188, 0.2)
     return qta.icon(
         "fa5s.undo",

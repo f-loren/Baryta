@@ -175,3 +175,16 @@ def test_a_refused_crop_leaves_crop_and_straighten_closed(qapp) -> None:
     draw.toggled.connect(lambda on: on and draw.setChecked(False))
     draw.toggle()
     assert not right.crop_view.is_open
+
+
+def test_the_column_rows_take_the_cards_inset_and_the_titles_show_no_charts(qapp) -> None:
+    from negpy.desktop.view.styles.theme import THEME
+    from negpy.desktop.view.widgets.tab_header import TabHeader
+
+    right = _column()
+    cp = right.controls_panel
+    for header in right.findChildren(TabHeader):
+        margins = header._header_row.contentsMargins()
+        assert (margins.left(), margins.right()) == (THEME.space_xl, THEME.space_xl)
+    for chart in (cp.tone_histogram, cp.color_histogram, cp.paper_curve):
+        assert chart.isHidden()
