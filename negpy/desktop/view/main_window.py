@@ -41,6 +41,7 @@ from negpy.desktop.view.styles.templates import choice_label, hint_label, labele
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar
 from negpy.desktop.view.sidebar.baryta_column import apply_column_layout
+from negpy.desktop.view.baryta_import import show_new_rolls_converted
 from negpy.desktop.view.widgets.collapsible import fit_pane
 from negpy.desktop.view.widgets.command_palette import CommandPalette, FindField
 from negpy.desktop.view.widgets.loading_overlay import LoadingOverlay
@@ -435,6 +436,7 @@ class MainWindow(QMainWindow):
         self.toolbar.set_strip_expanded(expanded)
         self._apply_strip_constraints(expanded)
         apply_column_layout(self.right_panel)
+        show_new_rolls_converted(self)
         # Above the canvas and the docked panel alike, so it spans the window.
         self.setMenuWidget(BarytaTopBar(self))
 
