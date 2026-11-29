@@ -25,7 +25,8 @@ from PIL import Image
 
 from negpy.kernel.system.config import APP_CONFIG
 from negpy.kernel.system.logging import get_logger
-from negpy.kernel.system.version import get_app_version
+from negpy.kernel.system.brand import APP_NAME
+from negpy.kernel.system.version import GITHUB_REPO, get_app_version
 
 if TYPE_CHECKING:
     from negpy.services.assets.clip_tokenizer import ClipTokenizer
@@ -47,7 +48,7 @@ MERGES_FILE = "merges.txt"
 # (published path, local filename)
 _ASSETS = ((f"onnx/{VISION_FILE}", VISION_FILE), (f"onnx/{TEXT_FILE}", TEXT_FILE), (MERGES_FILE, MERGES_FILE))
 
-_USER_AGENT = f"NegPy/{get_app_version()} (+https://github.com/marcinz606/NegPy)"
+_USER_AGENT = f"{APP_NAME}/{get_app_version()} (+https://github.com/{GITHUB_REPO})"
 _CHUNK = 256 * 1024
 
 # preprocessor_config.json: shortest-edge resize to this, then a centre crop of the

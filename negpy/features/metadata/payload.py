@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 from typing import Any, Optional
 
+from negpy.kernel.system.brand import APP_NAME
 from negpy.kernel.system.i18n import mark, tr
 from negpy.features.metadata.capture import (
     CaptureDate,
@@ -25,7 +26,7 @@ from negpy.features.metadata.models import (
     resolve_description_fields,
 )
 
-_NEGPY_SOFTWARE = "NegPy"
+_NEGPY_SOFTWARE = APP_NAME
 NEGPY_SOFTWARE = _NEGPY_SOFTWARE
 
 
