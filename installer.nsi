@@ -1,5 +1,7 @@
-!define APPNAME "NegPy"
-!define COMPANYNAME "NegPy"
+!ifndef APPNAME
+    !define APPNAME "NegPy"
+!endif
+!define COMPANYNAME "${APPNAME}"
 !define DESCRIPTION "Professional Film Negative Processing"
 
 !ifndef VERSION
@@ -36,7 +38,7 @@ RequestExecutionLevel admin
 
 Section "Install"
     SetOutPath "$INSTDIR"
-    File /r "dist\NegPy\*.*"
+    File /r "dist\${APPNAME}\*.*"
 
     WriteUninstaller "$INSTDIR\uninstall.exe"
 
@@ -45,13 +47,13 @@ Section "Install"
     # Registry info for Add/Remove Programs
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayName" "${APPNAME}"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "UninstallString" "$\"$INSTDIR\uninstall.exe$\""
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayIcon" "$\"$INSTDIR\NegPy.exe$\""
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayIcon" "$\"$INSTDIR\${APPNAME}.exe$\""
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "Publisher" "${COMPANYNAME}"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayVersion" "${VERSION}"
 
     # Shortcuts
-    CreateShortcut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\NegPy.exe" "" "$INSTDIR\NegPy.exe" 0
-    CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\NegPy.exe" "" "$INSTDIR\NegPy.exe" 0
+    CreateShortcut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\${APPNAME}.exe" "" "$INSTDIR\${APPNAME}.exe" 0
+    CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${APPNAME}.exe" "" "$INSTDIR\${APPNAME}.exe" 0
 SectionEnd
 
 Section "Uninstall"

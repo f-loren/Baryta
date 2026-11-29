@@ -20,7 +20,7 @@ on:
       publish:
         description: 'Create the GitHub release (off for a test build)'
         required: true
-        default: true
+        default: false
         type: boolean
 
 jobs:
@@ -132,7 +132,7 @@ jobs:
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: negpy-${{ matrix.os }}${{ matrix.arch && format('-{0}', matrix.arch) || '' }}-${{ github.event.inputs.version }}
+          name: baryta-${{ matrix.os }}${{ matrix.arch && format('-{0}', matrix.arch) || '' }}-${{ github.event.inputs.version }}
           if-no-files-found: error
           path: |
             dist/*.AppImage
@@ -151,14 +151,14 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: all-binaries
-          pattern: negpy-*
+          pattern: baryta-*
           merge-multiple: true
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event.inputs.version }}
-          name: NegPy ${{ github.event.inputs.version }}
+          name: Baryta ${{ github.event.inputs.version }}
           draft: false
           prerelease: false
           files: |
