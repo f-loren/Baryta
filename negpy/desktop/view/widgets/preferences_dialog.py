@@ -21,6 +21,7 @@ from negpy.desktop.view.styles.color_vision import PALETTES
 from negpy.desktop.view.styles.templates import field_label, hint_label, labeled_action, labeled_toggle, pin_dialog_default, set_hint_kind
 from negpy.desktop.view.styles.theme import APPEARANCES, THEME
 from negpy.desktop.view.sidebar.baryta_combined import CARD_LAYOUT_SETTING, CARD_LAYOUTS
+from negpy.desktop.view.widgets.baryta_top_bar import SHOW_SCAN_SETTING
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection
 from negpy.desktop.view.widgets.dialog_geometry import remember_dialog_geometry
@@ -279,6 +280,17 @@ class PreferencesDialog(QDialog):
         self.card_layout_choice.currentChanged.connect(self._on_card_layout_changed)
         grid.addWidget(field_label(tr("Card layout")), row, 0)
         grid.addWidget(self.card_layout_choice, row, 1)
+        row += 1
+
+        self.show_scan_btn = labeled_toggle(
+            "fa5s.camera",
+            tr("Show Scan"),
+            bool(self.repo.get_global_setting(SHOW_SCAN_SETTING, False)),
+            tr("Show Scan on the top bar, to scan film with a camera or a scanner from this app, applied when NegPy starts again."),
+        )
+        self.show_scan_btn.toggled.connect(self._on_show_scan_changed)
+        grid.addWidget(field_label(tr("Scan")), row, 0)
+        grid.addWidget(self.show_scan_btn, row, 1)
         row += 1
 
         grid.addWidget(field_label(tr("UI scale")), row, 0)
@@ -564,6 +576,10 @@ class PreferencesDialog(QDialog):
 
     def _on_appearance_changed(self, index: int) -> None:
         self.repo.save_global_setting("ui_appearance", self.appearance_choice.currentData())
+        self._mark_restart()
+
+    def _on_show_scan_changed(self, on: bool) -> None:
+        self.repo.save_global_setting(SHOW_SCAN_SETTING, on)
         self._mark_restart()
 
     def _on_card_layout_changed(self, index: int) -> None:

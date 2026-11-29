@@ -1,0 +1,128 @@
+from conftest import FakeController, FakeRepo
+
+
+def _right(**settings):
+    from negpy.desktop.view.sidebar.baryta_column import apply_column_layout
+    from negpy.desktop.view.sidebar.right_panel import RightPanel
+
+    right = RightPanel(FakeController(FakeRepo(**settings)))
+    apply_column_layout(right)
+    return right
+
+
+def test_the_scanner_setup_header_shows_only_over_a_visible_rig_card(qapp) -> None:
+    from negpy.desktop.view.sidebar.right_panel import RightPanel
+
+    panel = RightPanel(FakeController(FakeRepo())).controls_panel
+    for attr in ("demosaic_section", "optics_section", "sensor_section"):
+        getattr(panel, attr).setVisible(False)
+    panel.modified_synced.emit()
+    assert panel.rig_header.isHidden()
+    panel.optics_section.setVisible(True)
+    panel.modified_synced.emit()
+    assert not panel.rig_header.isHidden()
+
+
+def test_every_card_shows_with_no_advanced_mode(qapp) -> None:
+    from negpy.desktop.view.sidebar.right_panel import RightPanel
+
+    right = RightPanel(FakeController(FakeRepo()))
+    panel = right.controls_panel
+    assert not panel.toning_section.isHidden() and not panel.altproc_section.isHidden()
+    assert not hasattr(right, "advanced_footer")
+
+
+def test_apply_to_roll_offers_every_frame_card(qapp, monkeypatch) -> None:
+    from negpy.desktop.view.sidebar.right_panel import RightPanel
+
+    panel = RightPanel(FakeController(FakeRepo())).controls_panel
+    asked = []
+    monkeypatch.setattr(panel, "_apply_tab", asked.append)
+    panel.apply_roll_btn.click()
+    assert set(asked[0]) >= {"color", "tone", "paper", "lab", "retouch", "local", "autocrop", "geometry"}
+
+
+def test_the_column_leads_with_the_tabs_and_ends_with_setup_roll_and_presets(qapp) -> None:
+    right = _right()
+    cp = right.controls_panel
+    column = right.develop_scroll.widget().layout()
+    order = [column.itemAt(i).widget() for i in range(column.count()) if column.itemAt(i).widget()]
+    assert order.index(right.switcher.parentWidget()) < order.index(right.develop_browse)
+    browse = right.develop_browse.layout()
+    widgets = [browse.itemAt(i).widget() for i in range(browse.count())]
+    assert widgets.index(cp.film_section) < widgets.index(right.roll_section) < widgets.index(cp.presets_section)
+
+
+def test_setup_is_one_line_and_change_opens_its_card(qapp) -> None:
+    right = _right()
+    film = right.controls_panel.film_section
+    assert film.isHidden()
+    assert "·" in right.setup_summary.text()
+    right.setup_change_btn.setChecked(True)
+    assert not film.isHidden()
+    right.setup_change_btn.setChecked(False)
+    right.reveal_widget(right.controls_panel.scan_setup_sidebar.light_btn)
+    assert not film.isHidden() and right.setup_change_btn.isChecked()
+
+
+def test_four_tabs_show_and_favorites_and_history_open_without_a_button(qapp) -> None:
+    right = _right()
+    shown = [
+        key for key, button in zip(right._tab_keys, right._tab_buttons) if button.parentWidget() is right.switcher and not button.isHidden()
+    ]
+    assert shown == ["tone", "color", "finish", "retouch"]
+    right.show_tab_by_key("history")
+    assert right._tab_keys[right.stack.currentIndex()] == "history"
+
+
+def test_the_closed_analysis_card_shows_the_histogram_strip(qapp) -> None:
+    import numpy as np
+
+    right = _right()
+    right.analysis_section.set_expanded(False)
+    assert not right.histogram_strip.isHidden()
+    right.curve_widget.set_output_histogram(np.ones((4, 256)))
+    right.histogram_strip.grab()
+    right.analysis_section.set_expanded(True)
+    assert right.histogram_strip.isHidden()
+
+
+def test_contrast_shows_no_iso_r_unit(qapp) -> None:
+    tone = _right().controls_panel.tone_sidebar
+    assert tone.grade_slider.spin.suffix() == ""
+
+
+def test_the_top_bar_hides_scan_until_preferences_turn_it_on(qapp) -> None:
+    from types import SimpleNamespace
+
+    from negpy.desktop.view.widgets.baryta_top_bar import SHOW_SCAN_SETTING, BarytaTopBar
+
+    right = _right()
+    bar = BarytaTopBar(SimpleNamespace(controller=right.controller, right_panel=right))
+    assert bar.phase.findData("scan") == -1
+    right.show_tab_by_key("roll")
+    assert bar.phase.currentData() == "frame"
+
+    right = _right(**{SHOW_SCAN_SETTING: True})
+    bar = BarytaTopBar(SimpleNamespace(controller=right.controller, right_panel=right))
+    bar.phase.setCurrentIndex(bar.phase.findData("scan"))
+    assert right._group_keys[right.group_stack.currentIndex()] == "scan"
+
+
+def test_plain_strip_labels_name_only_the_ends_of_each_ladder() -> None:
+    from negpy.desktop.view.baryta_import import plain_strip_labels
+    from negpy.features.exposure.analysis import STRIP_DENSITIES, STRIP_GRADES
+
+    pairs = plain_strip_labels()
+    assert len(pairs) == len(STRIP_DENSITIES) * len(STRIP_GRADES)
+    assert pairs[0] == ("Lighter", "Harder") and pairs[-1] == ("Darker", "Softer")
+    assert pairs[1] == ("", "Harder")
+
+
+def test_seed_defaults_fills_only_unset_settings() -> None:
+    from negpy.kernel.system.brand import BARYTA_DEFAULTS, seed_defaults
+
+    repo = FakeRepo(tutorial_seen=False)
+    seed_defaults(repo)
+    assert repo.get_global_setting("tutorial_seen") is False
+    assert repo.get_global_setting("library_autoload_folders") is BARYTA_DEFAULTS["library_autoload_folders"]

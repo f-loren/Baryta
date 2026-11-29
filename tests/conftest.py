@@ -94,8 +94,7 @@ class FakeRepo:
         from unittest.mock import MagicMock
 
         self._mock = MagicMock()
-        # NegPy's tests expect every card in view, which is Baryta's Advanced mode.
-        self.data = {"baryta_advanced": True, **data}
+        self.data = dict(data)
 
     def get_global_setting(self, key, default=None):
         return self.data.get(key, default)

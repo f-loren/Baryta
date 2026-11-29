@@ -29,43 +29,39 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 *   **Canvas** (center): the picture. Scroll or pinch to zoom, drag to pan, and double-click to switch between fit and 100%. Right-click for view options, copy and paste of settings, resets and **Unload**.
 *   **Film Strip** (under the canvas): the open frames in one row. Drag its top edge to resize it; `Ctrl+[` folds it away.
 *   **Toolbar** (bottom): **Photo** holds navigation, zoom, **Tools** (crop, pickers, masks, retouching), the **Print** menu (Before / After and the peeks) and **Export**. **Edit Toolbar…** adds rotate, undo, **Roll Average** and **Overlays**. **Export** does what the Export panel's button does, and its chevron picks the frames. **Roll** holds the Film Strip's import, filter, sort and roll actions. The **⋯** menu holds every action, **Preferences…** included.
-*   **Controls** (right): one column. **Scan**, **Library** and **Develop** on the top bar pick what it shows. Only Develop changes the picture. Drag the panel by its top edge to float it.
+*   **Controls** (right): one column. **Library** and **Develop** on the top bar pick what it shows. Only Develop changes the picture. Drag the panel by its top edge to float it.
 *   **Frame Info** (`I`): the strip above the canvas. It shows the file name, film and size on the left, the print recipe on the right, and messages in the middle. A running job fills the bar along its bottom edge, one segment per frame for a short batch; **Abort** stops it.
 
-**Shift+H** hides the panels, and **Reset Panel Layout** (Preferences → Interface, or `Ctrl+Shift+L`) restores them. With nothing open, the canvas offers **Load Scans…** and **Take the Tour**.
+**Shift+H** hides the panels, and **Reset Panel Layout** (Preferences → Interface, or `Ctrl+Shift+L`) restores them. With nothing open, the canvas offers **Open a Folder of Scans…**.
 
 ### The workflow
 
 1.  Click **Library**, then import a folder as a roll. A new roll opens on the **Light Table**, and each frame converts itself. The first frame you open shows the **Test Strip**: click the version you like.
-2.  Click **Develop**, then check **Setup** (film type and scanner) at the top of the column.
-3.  Click **Crop** on the top bar, crop and straighten, then click **Done**. Then click **Convert Roll**, so the frames match.
-4.  On the other tabs, set brightness, contrast and color (**Color**, **Tone**), the look (**Finish**), and remove dust (**Retouch**).
+2.  Click **Develop**. Under the tabs, check the **Setup** line (film type and scanner), and click **Change** to correct it.
+3.  Click **Crop** on the top bar, crop and straighten, then click **Done**.
+4.  On the tabs, set brightness and contrast (**Tone**), color (**Color**), the look (**Finish**), and remove dust (**Retouch**).
 5.  Click **Export** on the top bar, then **Export Frame**.
 
 | Place | Cards |
 |---|---|
-| **Develop** | Setup · Roll · Presets, then the tabs below |
+| **Develop** | the tabs, then Setup · Roll · Presets below them |
 | **Develop › Roll** | Roll Analysis · Metering · Fade Restoration · Frame Assembly · Scanner Setup (Raw Decode · Optics · Calibration) |
 | **Crop** (top bar) | Crop · Straighten |
-| **Develop › Color** | Filtration |
 | **Develop › Tone** | Tone |
-| **Develop › Finish** | Paper Response · Alternative Processes · Lab · Toning · Finishing |
+| **Develop › Color** | Filtration |
+| **Develop › Finish** | Paper Response · Lab · Finishing · Toning · Alternative Processes |
 | **Develop › Retouch** | Retouch · Dodge & Burn |
-| **Develop › Favorites** (star) | Your chosen sliders |
-| **Develop › History** (clock) | Work prints · Edit history |
+| **⋯ › Favorites** | Your chosen sliders |
+| **⋯ › History** | Work prints · Edit history |
 | **Metadata** | Metadata Preview · Shot · Process · Presets · My Gear |
 | **Export** | File · Proof · Presets · Alongside Exports |
-| **Scan** | Scanner · the scanner's cards · Output |
+| **Scan** (after **Show Scan**) | Scanner · the scanner's cards · Output |
 
 ### Top bar and roll actions
 
-**Scan**, **Library** and **Develop** pick what the right column shows. The bar also shows the open file. **Reset** discards this frame's edits. **Export** opens the export settings, with **Metadata** beside them; **‹** goes back to Develop.
+**Library** and **Develop** pick what the right column shows. **Scan** joins them when you turn on **Show Scan** in Preferences. The bar also shows the open file. **Reset** discards this frame's edits. **Export** opens the export settings, with **Metadata** beside them; **‹** goes back to Develop.
 
-Under **Setup**, **Convert Roll** measures every frame so that the whole roll prints alike, as **Reanalyze** in Roll Analysis does. **Apply to Roll…** copies this frame's settings to the selected frames or the whole roll. The **Roll** card holds the other roll cards and starts closed. The Analysis chart stays at the top while the column scrolls.
-
-### Base and Advanced
-
-The app starts in **Base** mode, with the cards most rolls need. **Advanced** also shows Toning, Alternative Processes, Metering, Fade Restoration, Frame Assembly and Scanner Setup. A card that holds a setting always shows, so Base never hides an edit. **Show Advanced**, under the Develop column, switches between the two.
+Under the tabs, one line names the film type and the scanner. **Change** opens the **Setup** card under it. **Apply to Roll…** copies this frame's settings to the selected frames or the whole roll. The **Roll** card holds the other roll cards and starts closed. **Reanalyze** in Roll Analysis measures every frame again, so that the whole roll prints alike. A closed **Analysis** card shows the histogram in its header: click it to open the chart.
 
 ### Using the controls
 

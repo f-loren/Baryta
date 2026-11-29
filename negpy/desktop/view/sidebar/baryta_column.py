@@ -7,23 +7,30 @@ Every card stays NegPy's own; this module only moves widgets after RightPanel bu
 keeps its own layout code.
 """
 
-from PyQt6.QtCore import QEvent, QObject, QSize, pyqtSignal
+import numpy as np
+import qtawesome as qta
+from PyQt6.QtCore import QEvent, QObject, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QAction, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import (
     QAbstractButton,
     QGraphicsOpacityEffect,
     QHBoxLayout,
+    QMenu,
     QScrollArea,
+    QSizePolicy,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
 
 from negpy.desktop.session import ToolMode
-from negpy.desktop.view.styles.templates import icon_button, section_subheader
+from negpy.desktop.view.styles.templates import icon_button, labeled_toggle, section_subheader, with_alpha
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.sidebar.scan_setup import ScanSetupSidebar
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection, make_section
+from negpy.desktop.view.widgets.elided_label import ElidedLabel
 from negpy.desktop.view.widgets.overflow_bar import OverflowBar
+from negpy.desktop.view.widgets.panel_tab import PanelTab
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.tab_header import TabHeader
 from negpy.kernel.system.i18n import tr
@@ -35,6 +42,14 @@ VIEW_GROUPS = ("export", "metadata")
 PANEL_WIDTH = 380
 # The Frame tab that the top bar's Crop opens instead of a tab of its own.
 CROP_TAB = "geometry"
+# Frame tabs with no button, so Tone, Color, Finish and Dust fit in one row: Crop opens the first,
+# the toolbar's menu the others.
+HIDDEN_TABS = (CROP_TAB, "favourites", "history")
+# (tab key, icon, tooltip) of the tabs the toolbar's menu opens, beside Undo and Redo.
+MENU_TABS = (
+    ("favourites", "fa5s.star", tr("Your favorite controls from every card, on one page")),
+    ("history", "mdi6.history", tr("Every edit of this frame, to go back to any of them")),
+)
 
 
 def apply_column_layout(right) -> None:
@@ -56,7 +71,7 @@ def apply_column_layout(right) -> None:
     def switch_group(index: int) -> None:
         if keys[index] == "roll":
             index = keys.index("frame")
-            right.develop_scroll.verticalScrollBar().setValue(0)
+            QTimer.singleShot(0, lambda: right.develop_scroll.ensureWidgetVisible(right.develop_browse, 0, 0))
         if keys[index] != "frame":
             right.crop_view.close()
         native_switch(index)
@@ -85,7 +100,7 @@ def _build_develop_column(right) -> None:
     _fit_stack(right)
     right._switch_tab(right._active_index)
 
-    _drop_crop_tab(right)
+    _drop_hidden_tabs(right)
 
     edit = QWidget()
     edit_layout = QVBoxLayout(edit)
@@ -98,8 +113,9 @@ def _build_develop_column(right) -> None:
     browse_layout = QVBoxLayout(browse)
     browse_layout.setContentsMargins(0, 0, 0, 0)
     browse_layout.setSpacing(THEME.space_lg)
-    for widget in (cp.film_section, actions, right.roll_section, cp.presets_section):
+    for widget in (_setup_row(right), cp.film_section, actions, right.roll_section, cp.presets_section):
         browse_layout.addWidget(widget)
+    right.develop_browse = browse
 
     back = icon_button("fa5s.chevron-left", tr("Back to Develop"))
     crop_header = QWidget()
@@ -113,7 +129,7 @@ def _build_develop_column(right) -> None:
     col = QVBoxLayout(column)
     col.setContentsMargins(0, 0, 0, 0)
     col.setSpacing(THEME.space_lg)
-    for widget in (browse, crop_header, edit):
+    for widget in (crop_header, edit, browse):
         col.addWidget(widget)
     col.addStretch(1)
     right.develop_scroll = QScrollArea()
@@ -123,29 +139,128 @@ def _build_develop_column(right) -> None:
 
     right.crop_view = _CropView(right, browse, crop_header)
     back.clicked.connect(right.crop_view.close)
+    _histogram_strip(right)
 
 
-class _CropFreeBar(OverflowBar):
-    """The Frame tab bar without the crop tab. It takes the stack's indices, as RightPanel pins by them."""
+def _setup_row(right) -> QWidget:
+    """Setup as one line: the film and the rig in words, and Change, which opens the Setup card under it."""
+    cp = right.controls_panel
+    setup, mode = cp.scan_setup_sidebar, cp.process_sidebar.mode_btn
+    summary = ElidedLabel("")
 
-    def __init__(self, crop: int, **kwargs) -> None:
+    def refresh() -> None:
+        parts = [mode.choice_text(mode.currentIndex()), setup.capture_btn.choice_text(setup.capture_btn.currentIndex())]
+        if not setup.light_btn.isHidden():
+            parts.append(setup.light_btn.choice_text(setup.light_btn.currentIndex()))
+        summary.setText(" · ".join(parts))
+
+    right.setup_change_btn = labeled_toggle("fa5s.pen", tr("Change"), False, tr("Show the film and scanner choices for this roll"))
+    right.setup_change_btn.toggled.connect(cp.film_section.setVisible)
+    cp.film_section.hide()
+    for signal in (mode.currentChanged, setup.capture_btn.currentChanged, setup.light_btn.currentChanged):
+        signal.connect(lambda _i: refresh())
+    right.controller.config_updated.connect(refresh)
+    refresh()
+    right.setup_summary = summary
+    native_reveal = right.reveal_widget
+
+    def reveal_widget(widget: QWidget) -> None:
+        # Find and the tour reach Setup controls, so the card opens as Change does.
+        if widget is cp.film_section or cp.film_section.isAncestorOf(widget):
+            right.setup_change_btn.setChecked(True)
+        native_reveal(widget)
+
+    right.reveal_widget = reveal_widget
+
+    row_widget = QWidget()
+    row = QHBoxLayout(row_widget)
+    # The summary lines up with the card titles under it.
+    row.setContentsMargins(THEME.space_xl, 0, 0, 0)
+    row.setSpacing(THEME.space_sm)
+    row.addWidget(summary, 1)
+    row.addWidget(right.setup_change_btn)
+    return row_widget
+
+
+class _HistogramStrip(QWidget):
+    """The print's histogram in the closed Analysis header, so the chart opens with a click on it."""
+
+    def __init__(self, curve) -> None:
+        super().__init__()
+        self._curve = curve
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        counts = self._curve._output_counts
+        if counts is None:
+            return
+        # Log counts, so a strip this low still shows the tones beside the tallest peak.
+        rows = np.log1p(np.asarray(counts, dtype=float))
+        top = float(rows.max())
+        if top <= 0:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        for row, color in ((3, THEME.text_secondary), (0, THEME.channel_red), (1, THEME.channel_green), (2, THEME.channel_blue)):
+            data = rows[row] / top
+            path = QPainterPath()
+            path.moveTo(0, h)
+            for i, v in enumerate(data.tolist()):
+                path.lineTo((i + 0.5) / data.size * w, h - v * h)
+            path.lineTo(w, h)
+            path.closeSubpath()
+            painter.setPen(QPen(with_alpha(color, 140), 1.0))
+            painter.setBrush(with_alpha(color, 60))
+            painter.drawPath(path)
+
+
+def _histogram_strip(right) -> None:
+    """Closed, the Analysis card shows the histogram in its header; open, the full chart."""
+    section, curve = right.analysis_section, right.curve_widget
+    strip = _HistogramStrip(curve)
+    header = section.toggle_button.layout()
+    at = header.indexOf(section.title_label) + 1
+    # The strip takes the room of the header's stretch.
+    if header.itemAt(at).spacerItem() is not None:
+        header.takeAt(at)
+    header.insertWidget(at, strip, 1)
+    native = curve.set_output_histogram
+
+    def set_output_histogram(bins) -> None:
+        native(bins)
+        strip.update()
+
+    curve.set_output_histogram = set_output_histogram
+    section.expanded_changed.connect(lambda on: strip.setVisible(not on))
+    strip.setVisible(not section.toggle_button.isChecked())
+    right.histogram_strip = strip
+
+
+class _HiddenTabsBar(OverflowBar):
+    """The Frame tab bar without the tabs in HIDDEN_TABS. It takes the stack's indices, as RightPanel pins by them."""
+
+    def __init__(self, hidden: list[int], **kwargs) -> None:
         super().__init__(**kwargs)
-        self._crop = crop
+        # Not _hidden: OverflowBar keeps its spilled items under that name.
+        self._tab_gaps = hidden
 
     def set_pinned(self, button_index: int) -> None:
-        if button_index == self._crop:
+        if button_index in self._tab_gaps:
             button_index = -1
-        elif button_index > self._crop:
-            button_index -= 1
+        else:
+            button_index -= sum(1 for i in self._tab_gaps if i < button_index)
         super().set_pinned(button_index)
 
 
-def _drop_crop_tab(right) -> None:
+def _drop_hidden_tabs(right) -> None:
     old = right.switcher
-    crop = right._tab_keys.index(CROP_TAB)
-    bar = _CropFreeBar(crop, height=old.height(), min_item=old.minimumSizeHint().width() - OverflowBar.OVERFLOW_W)
+    hidden = [right._tab_keys.index(key) for key in HIDDEN_TABS]
+    shown = [label for i, label in enumerate(right._tab_tooltips) if i not in hidden]
+    bar = _HiddenTabsBar(hidden, height=old.height(), min_item=PanelTab.min_width(shown, stacked=False))
     for i, (button, label) in enumerate(zip(old.buttons, right._tab_tooltips)):
-        if i == crop:
+        if i in hidden:
             # RightPanel still checks it on every switch.
             button.setParent(bar)
             button.hide()
@@ -153,6 +268,22 @@ def _drop_crop_tab(right) -> None:
             bar.add_button(button, label)
     old.deleteLater()
     right.switcher = bar
+
+
+def add_tabs_to_menu(window) -> None:
+    """Favorites and History open from the toolbar's menu, after Undo and Redo, in place of tabs of their own."""
+    toolbar = window.toolbar
+    redo = toolbar._ov_redo_action
+    menu = next(obj for obj in redo.associatedObjects() if isinstance(obj, QMenu))
+    actions = menu.actions()
+    at = actions.index(redo) + 1
+    after = actions[at] if at < len(actions) else None
+    titles = dict(zip(window.right_panel._tab_keys, window.right_panel._tab_tooltips))
+    for key, icon, tip in MENU_TABS:
+        action = QAction(qta.icon(icon, color=THEME.text_primary), titles[key], menu)
+        menu.insertAction(after, action)
+        toolbar._menu_tip(action, tip, f"tab_{key}")
+        action.triggered.connect(lambda _checked=False, key=key: window.right_panel.show_tab_by_key(key))
 
 
 class _CropView(QObject):
@@ -244,10 +375,6 @@ class _FitStack(QWidget):
         self._fit()
 
     def _fit(self) -> None:
-        page = self.stack.currentWidget()
-        policy = self.sizePolicy()
-        policy.setHeightForWidth(page is not None and page.hasHeightForWidth())
-        self.setSizePolicy(policy)
         self.updateGeometry()
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
@@ -268,12 +395,17 @@ class _FitStack(QWidget):
         page = self.stack.currentWidget()
         return (page.minimumSizeHint() if page else QSize(0, 0)) + self._margins()
 
+    def hasHeightForWidth(self) -> bool:  # noqa: N802
+        # Always: the column's layout keeps a stale height when an item turns height-for-width off.
+        return True
+
     def heightForWidth(self, width: int) -> int:  # noqa: N802
         page = self.stack.currentWidget()
-        if page is None or not page.hasHeightForWidth():
-            return -1
+        if page is None:
+            return 0
         margins = self._margins()
-        return page.heightForWidth(width - margins.width()) + margins.height()
+        height = page.heightForWidth(width - margins.width()) if page.hasHeightForWidth() else page.sizeHint().height()
+        return height + margins.height()
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         self.stack.setGeometry(self.rect())

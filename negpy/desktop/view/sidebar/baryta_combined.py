@@ -7,6 +7,7 @@ Frames and Copy Card Settings keep NegPy's sections.
 
 from dataclasses import replace
 
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QSpacerItem, QVBoxLayout, QWidget
 
 from negpy.desktop.settings_catalog import unused_in_mode
@@ -66,10 +67,11 @@ def _print_look_takes_alt_process(panel) -> None:
     end = layout.count() - (1 if isinstance(layout.itemAt(layout.count() - 1), QSpacerItem) else 0)
     layout.insertWidget(end, box)
     # NegPy's rules for when the card applies now show or hide the fold; the card stays hidden.
-    card.native_set_visible = lambda _on: None
+    # A card not yet in a layout reads as hidden; only an explicit hide counts.
+    shown = not (card.testAttribute(Qt.WidgetAttribute.WA_WState_ExplicitShowHide) and card.isHidden())
     card.setVisible = box.setVisible
     QWidget.setVisible(card, False)  # hide() would reach the instance's setVisible
-    box.setVisible(getattr(card, "wanted_visible", True))
+    box.setVisible(shown)
 
 
 def _move_reset_and_compare(panel) -> None:

@@ -16,6 +16,8 @@ from negpy.desktop.view.widgets.elided_label import ElidedLabel
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.kernel.system.i18n import tr
 
+# Scan shows on the top bar only once Preferences turns it on: most users scan with another app.
+SHOW_SCAN_SETTING = "baryta_show_scan"
 # Right panel group -> phase. Groups that belong to no phase (Metadata, Export) leave the choice as it is.
 _PHASE_OF_GROUP = {"scan": "scan", "library": "library", "roll": "frame", "frame": "frame"}
 
@@ -28,10 +30,19 @@ class BarytaTopBar(QWidget):
         right = window.right_panel
         self.setFixedHeight(TOP_ROW_HEIGHT)
 
+        phases = [
+            ("scan", ("fa5s.camera", tr("Scan"))),
+            ("library", ("mdi6.bookshelf", tr("Library"))),
+            ("frame", ("fa5s.sliders-h", tr("Develop"))),
+        ]
+        if not controller.session.repo.get_global_setting(SHOW_SCAN_SETTING, False):
+            phases = phases[1:]
+            if right._group_keys[right.group_stack.currentIndex()] == "scan":
+                right.show_tab_by_key("library")
         self.phase = SegmentedChoice(
-            (("fa5s.camera", tr("Scan")), ("mdi6.bookshelf", tr("Library")), ("fa5s.sliders-h", tr("Develop"))),
-            tr("Scan film, pick a roll, or edit the open frame"),
-            data=("scan", "library", "frame"),
+            tuple(choice for _key, choice in phases),
+            tr("Scan film, pick a roll, or edit the open frame") if len(phases) == 3 else tr("Pick a roll, or edit the open frame"),
+            data=tuple(key for key, _choice in phases),
         )
         self.phase.currentChanged.connect(lambda _i: right.show_tab_by_key(self.phase.currentData()))
         right.group_stack.currentChanged.connect(self._follow_panel)
