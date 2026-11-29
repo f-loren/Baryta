@@ -55,3 +55,17 @@ def test_reset_covers_the_controls_the_card_shows(qapp) -> None:
     assert _reset(panel, panel.lab_section).lab.saturation == 1.5
     assert _reset(panel, panel.color_section).lab.saturation == default.lab.saturation
     assert _reset(panel, panel.paper_section).altproc == default.altproc
+
+
+def test_each_proof_strip_leads_its_card_with_a_name(qapp) -> None:
+    from PyQt6.QtWidgets import QWidget
+
+    panel = _panel("classic")
+    tone, color, paper = panel.tone_sidebar, panel.color_sidebar, panel.paper_sidebar
+    for btn, layout in (
+        (tone.test_strip_btn, tone.layout),
+        (color.ring_btn, QWidget.layout(color.color_block)),
+        (paper.paper_strip_btn, paper.layout),
+    ):
+        assert layout.itemAt(0).widget() is btn
+        assert btn.text().strip()

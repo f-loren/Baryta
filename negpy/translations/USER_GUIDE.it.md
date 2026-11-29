@@ -36,7 +36,7 @@ Per la matematica dietro ogni passaggio, leggi [PIPELINE.md](PIPELINE.md).
 
 ### Il flusso di lavoro
 
-1.  Fai clic su **Libreria**, poi importa una cartella come rullino. Un rullino nuovo si apre sul **Tavolo luminoso** e ogni fotogramma si converte da solo.
+1.  Fai clic su **Libreria**, poi importa una cartella come rullino. Un rullino nuovo si apre sul **Tavolo luminoso** e ogni fotogramma si converte da solo. Il primo fotogramma che apri mostra la **Striscia di prova**: fai clic sulla versione che preferisci.
 2.  Fai clic su **Sviluppa**, poi controlla **Configurazione** (tipo di pellicola e scanner) in cima alla colonna.
 3.  Fai clic su **Ritaglio** nella barra in alto, ritaglia e raddrizza, poi fai clic su **Fatto**. Poi fai clic su **Converti rullino**, così i fotogrammi si uniformano.
 4.  Nelle altre schede, imposta luminosità, contrasto e colore (**Colore**, **Tono**), l'aspetto (**Finitura**) e rimuovi la polvere (**Ritocco**).
@@ -342,13 +342,13 @@ Quanto è chiara o scura la stampa, e quanto contrasto ha.
 
 ## 6. Scheda Finitura
 
-<!-- panel:paper src:4e38a3e2 -->
+<!-- panel:paper src:d8ee1b12 -->
 ### 6.1 Risposta della carta: la carta
 
 La carta su cui viene stampata l'immagine, e il modo in cui trasforma la luce in toni dal nero al bianco.
 
 *   **Supporto di stampa**: la carta. Una carta reale stabilisce la curva di contrasto e i colori in base ai dati del produttore. **Digitale (Adobe RGB)**, quella predefinita, è una carta ideale. **Digitale (Pakon)** ha i colori di uno scanner da laboratorio Pakon. **Digitale (Frontier)** ha i colori e la curva di contrasto di una scansione da laboratorio Fujifilm Frontier. **Digitale (Nikon Scan)** ha quelli di Nikon Scan, il software degli scanner per pellicola Nikon Coolscan.
-*   **Striscia di prova della carta** (il pulsante a righe): stampa il fotogramma su ogni carta. Fai clic su una carta per vederla in grande, scorri con i tasti freccia e premi **Tieni** per usarla.
+*   **Striscia di prova della carta**: stampa il fotogramma su ogni carta. Fai clic su una carta per vederla in grande, scorri con i tasti freccia e premi **Tieni** per usarla.
 *   **Separazione dei coloranti**: intensità del colore nella stampa. 1 è invariato. **Smorzamento della separazione** applica più modifica ai colori spenti e meno a quelli intensi. **Croma** nel riquadro Lab cambia invece tutti i colori in modo uniforme.
 *   **Forma della curva** (sezione ripiegabile):
     *   **Globale / R / G / B**: R, G o B applica i controlli della curva a un solo strato di colore. Chiudendo la sezione si torna a Globale.
