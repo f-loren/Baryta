@@ -31,6 +31,7 @@ def test_a_plain_name_replaces_whole_names_only(plain) -> None:
     assert tr("Print Density") == "Brightness"
     assert tr("Shadows Grade Trim") == "Shadows Contrast Trim"
     assert tr("Auto Density and Grade") == "Auto Brightness and Contrast"
+    assert tr("Grade ISO-R {value}", value="133") == "Contrast 133"
     assert brand.brand("Label and Labrador") == "Label and Labrador"
 
 
@@ -46,6 +47,7 @@ def test_a_translated_word_changes_only_where_the_english_names_it(plain) -> Non
 def test_an_article_changes_with_its_name(plain) -> None:
     plain("it")
     assert tr("ISO-R Grade") == "Contrasto"
+    assert tr("Grade ISO-R {value}", value="133") == "Contrasto 133"
     assert "il Contrasto" in brand.brand("imposta anche la Gradazione ISO-R", "also sets ISO-R Grade")
 
 

@@ -1,3 +1,63 @@
+# Baryta
+
+<img src="media/icons/icon.svg" width="96" height="96" alt="Logo di Baryta">
+
+**[English](README.md) · Italiano**
+
+Baryta trasforma le scansioni di negativi e diapositive in immagini finite. È un fork di [NegPy](https://github.com/marcinz606/NegPy) di [marcinz606](https://github.com/marcinz606) e dei contributori di NegPy. Baryta tiene il motore di NegPy e gli dà un'interfaccia più semplice per chi scansiona la propria pellicola con uno scanner o una fotocamera.
+
+Lo scopo è la stessa qualità con meno passaggi. Ogni conversione, ogni controllo e ogni esportazione di NegPy sono in Baryta, e una foto modificata con le stesse impostazioni dà gli stessi pixel.
+
+Baryta è nelle prime fasi di sviluppo. Non ha ancora versioni da installare: si avvia dal codice sorgente (vedi **Avviare Baryta** sotto).
+
+## Cosa cambia Baryta
+
+Baryta cambia solo l'interfaccia. L'elaborazione delle immagini, i formati dei file e il supporto degli scanner sono quelli di NegPy.
+
+* **Una colonna**: i controlli sono in una colonna a destra, nell'ordine in cui li usi su un rullino: configurazione, conversione, impostazioni del rullino, poi ogni fotogramma. Le schede dei gruppi non ci sono più.
+* **Nomi semplici**: i controlli hanno nomi di tutti i giorni, per esempio Luminosità per Densità di stampa.
+* **Un rullino nuovo si apre convertito**: un rullino importato si apre sul Tavolo luminoso con ogni fotogramma convertito. Il primo fotogramma che apri mostra la Striscia di prova, così cominci scegliendo una versione a occhio.
+* **Prima le strisce di prova**: i riquadri Tono, Colore e Resa di stampa cominciano con un pulsante per la loro striscia di prova.
+* **Ritaglio nella barra in alto**: Ritaglio apre gli strumenti di ritaglio e raddrizzamento al posto della colonna, e Fatto li chiude.
+* **Notte e Giorno**: un aspetto Notte scuro e un aspetto Giorno color crema, da scegliere nelle Preferenze. I cursori hanno una traccia spessa, un pomello grande e una tacca sul valore predefinito.
+* **Spaziatura**: più spazio intorno ai controlli, e i pulsanti nell'intestazione di un riquadro compaiono solo quando il puntatore è sull'intestazione.
+* **Disposizione dei riquadri**: nelle Preferenze si possono unire i riquadri vicini in riquadri meno numerosi e più grandi (disposizione Combinata).
+
+Ogni nuova versione di NegPy entra in Baryta da sola quando i test passano ([NegPy Sync](.github/workflows/upstream-sync.yml)). Un'unione che ha bisogno di una persona apre una issue. I file di NegPy tengono il loro testo, così le unioni restano pulite: il nome Baryta e i nomi semplici sostituiscono quelli di NegPy solo a schermo.
+
+## Avviare Baryta
+
+Servono [uv](https://docs.astral.sh/uv/) e [rustup](https://rustup.rs/). I passaggi completi per ogni sistema operativo sono in [CONTRIBUTING.md](docs/it/CONTRIBUTING.md).
+
+```bash
+git clone https://github.com/f-loren/baryta.git
+cd baryta
+make install   # installa le dipendenze e compila il nucleo in Rust
+make run       # avvia Baryta
+```
+
+Baryta tiene i suoi dati in `Documenti/Baryta`. Non condivide modifiche o impostazioni con un NegPy installato. La variabile d'ambiente `NEGPY_USER_DIR` imposta un'altra cartella.
+
+## Segnalare un problema
+
+Segnala i problemi di Baryta nelle [issue di Baryta](https://github.com/f-loren/baryta/issues), non in quelle di NegPy. Se lo stesso problema c'è anche in NegPy, segnalalo anche a NegPy.
+
+## Crediti e licenza
+
+Baryta è una versione modificata di NegPy. Le modifiche cominciano a novembre 2026 e sono nella storia di questo repository.
+
+* NegPy, il suo motore, la sua documentazione e le sue traduzioni sono opera di marcinz606 e dei [contributori di NegPy](https://github.com/marcinz606/NegPy/graphs/contributors).
+* Baryta e NegPy sono software libero con [licenza GNU GPL versione 3](LICENSE). Puoi condividerli e modificarli secondo i termini di quella licenza. Sono senza alcuna garanzia.
+* Il sorgente completo di Baryta è in questo repository. Ogni versione di Baryta conterrà il sorgente di quella versione.
+* Il codice e i dati di terze parti e le loro licenze sono in [NOTICE.md](NOTICE.md).
+* La finestra Informazioni dell'app cita NegPy e la GPL.
+
+Se Baryta ti è utile, sostieni l'autore di NegPy: [offri a marcinz606 un rullino](https://ko-fi.com/marcinzawalski).
+
+Segue il README italiano di NegPy, senza modifiche. Descrive le funzioni di entrambe le app. Dove dice NegPy, l'app mostra Baryta. Il logo in cima è quello di Baryta, perché Baryta sostituisce il file dell'icona di NegPy. I link per scaricare, la pagina delle versioni e i link di sostegno sono quelli di NegPy.
+
+---
+
 <div align="center">
   <img src="media/icons/icon.svg" width="96" height="96" alt="Logo di NegPy"><h1>NegPy</h1>
 
