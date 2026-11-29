@@ -19,6 +19,10 @@ def show_new_rolls_converted(window) -> None:
     def on_new_roll(_path: str) -> None:
         state["imported"] = True
 
+    def on_failed(_message: str) -> None:
+        # A failed discovery emits no finished, so the next roll opened would take this one's first view.
+        state["imported"] = False
+
     def on_loaded(_assets) -> None:
         # Connected after the controller's own slot: the frames are in and their quick previews queued.
         if state["imported"]:
@@ -40,6 +44,7 @@ def show_new_rolls_converted(window) -> None:
 
     window.right_panel.library_tree.folder_roll_created.connect(on_new_roll)
     controller.discovery_worker.finished.connect(on_loaded)
+    controller.discovery_worker.error.connect(on_failed)
     controller.thumbnail_activity_changed.connect(lambda key: key or convert())
     # Opening the frame already loaded repaints nothing, so the strip cannot wait for a render.
     window.file_browser.light_table_opened.connect(lambda: QTimer.singleShot(0, open_strip))
