@@ -93,7 +93,7 @@ def apply_mode(panel) -> None:
 def advanced_footer(panel) -> QWidget:
     """The Show Advanced toggle, pinned under the panel's tabs."""
     panel.advanced_btn = labeled_toggle(
-        "fa5s.sliders-h", tr("Show Advanced"), panel.advanced_mode, tr("Show every card, not only the ones most rolls need")
+        "fa5s.sliders-h", tr("Show Advanced"), panel.advanced_mode, tr("Show all cards, the Advanced ones included")
     )
     panel.advanced_btn.toggled.connect(lambda on: set_advanced_mode(panel, on))
     footer = QWidget()

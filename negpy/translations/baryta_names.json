@@ -2,6 +2,7 @@
   "en": {
     "Print Density": "Brightness",
     "ISO-R Grade": "Contrast",
+    "Grade ISO-R": "Contrast",
     "Shadows Density": "Shadows",
     "Highlights Density": "Highlights",
     "Shadows Grade": "Shadows Contrast",
@@ -25,6 +26,9 @@
   "de": {
     "Print Density": "Helligkeit",
     "ISO-R Grade": "Kontrast",
+    "Grade ISO-R": {
+      "Gradation ISO-R": "Kontrast"
+    },
     "Shadows Density": "Schatten",
     "Highlights Density": "Lichter",
     "Shadows Grade": "Schattenkontrast",
@@ -46,6 +50,9 @@
     "Print Density": "Luminosità",
     "ISO-R Grade": {
       "la Gradazione ISO-R": "il Contrasto",
+      "Gradazione ISO-R": "Contrasto"
+    },
+    "Grade ISO-R": {
       "Gradazione ISO-R": "Contrasto"
     },
     "Shadows Density": {
@@ -77,6 +84,9 @@
   "ja": {
     "Print Density": "明るさ",
     "ISO-R Grade": "コントラスト",
+    "Grade ISO-R": {
+      "グレード ISO-R": "コントラスト"
+    },
     "Shadows Density": "シャドウ",
     "Highlights Density": "ハイライト",
     "Shadows Grade": "シャドウのコントラスト",
@@ -96,6 +106,9 @@
   "ko": {
     "Print Density": "밝기",
     "ISO-R Grade": "대비",
+    "Grade ISO-R": {
+      "등급 ISO-R": "대비"
+    },
     "Shadows Density": "어두운 영역",
     "Highlights Density": "밝은 영역",
     "Shadows Grade": "어두운 영역 대비",
@@ -115,6 +128,9 @@
   "nb": {
     "Print Density": "Lysstyrke",
     "ISO-R Grade": "Kontrast",
+    "Grade ISO-R": {
+      "Gradering ISO-R": "Kontrast"
+    },
     "Shadows Density": "Skygger",
     "Highlights Density": "Høylys",
     "Shadows Grade": "Skyggekontrast",
@@ -135,6 +151,9 @@
   "vi": {
     "Print Density": "Độ sáng",
     "ISO-R Grade": "Độ tương phản",
+    "Grade ISO-R": {
+      "Cấp ISO-R": "Độ tương phản"
+    },
     "Shadows Density": "Vùng tối",
     "Highlights Density": "Vùng sáng",
     "Shadows Grade": "Tương phản vùng tối",
@@ -154,6 +173,9 @@
   "zh_CN": {
     "Print Density": "亮度",
     "ISO-R Grade": "对比度",
+    "Grade ISO-R": {
+      "反差等级 ISO-R": "对比度"
+    },
     "Shadows Density": "暗部",
     "Highlights Density": "高光",
     "Shadows Grade": "暗部对比度",

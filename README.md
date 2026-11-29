@@ -1,5 +1,7 @@
 # Baryta
 
+<img src="media/icons/icon.svg" width="96" height="96" alt="Baryta logo">
+
 Baryta converts scans of film negatives and slides into finished pictures. It is a fork of [NegPy](https://github.com/marcinz606/NegPy) by [marcinz606](https://github.com/marcinz606) and the NegPy contributors. Baryta keeps NegPy's engine and gives it a simpler interface for people who scan their own film with a film scanner or a camera.
 
 The aim is the same quality with fewer steps. Every conversion, every control and every export of NegPy is in Baryta, and a picture edited with the same settings gives the same pixels.
@@ -12,9 +14,11 @@ Baryta changes only the interface. The image pipeline, the file formats and the 
 
 * **One column**: the controls are in one column on the right, in the order you use them on a roll: setup, convert, roll settings, then each frame. The group tabs are gone.
 * **Plain names**: the controls have everyday names, for example Brightness for Print Density.
+* **A new roll opens converted**: an imported roll opens on the Light Table with every frame converted. The first frame you open shows the Test Strip, so you start by picking a version by eye.
+* **Test strips first**: the Tone, Color and Print Look cards start with a button for their test strip (Test Strip, Ring-around, Paper Test Strip).
 * **Crop in the top bar**: Crop opens the crop and straighten tools in place of the column, and Done closes them.
-* **Darkroom theme**: a Night appearance and a cream Day appearance, chosen in Preferences. The sliders have a thick track, a large knob and a mark at the default value.
-* **Calmer panels**: more space around the controls, and the buttons in a card header show only when the pointer is on the header.
+* **Night and Day**: a dark Night appearance and a cream Day appearance, chosen in Preferences. The sliders have a thick track, a large knob and a mark at the default value.
+* **Spacing**: more space around the controls, and the buttons in a card header show only when the pointer is on the header.
 * **Card layout**: Preferences can merge related cards into fewer, larger cards (Combined layout).
 
 Each new NegPy release merges into Baryta automatically when the tests pass ([NegPy Sync](.github/workflows/upstream-sync.yml)). A merge that needs a person opens an issue. NegPy's files keep their text, so the merges stay clean: the name Baryta and the plain control names replace NegPy's at display time.
@@ -48,7 +52,7 @@ Baryta is a modified version of NegPy. The changes start in November 2026 and ar
 
 If Baryta is useful to you, support the author of NegPy: [buy marcinz606 a roll of film](https://ko-fi.com/marcinzawalski).
 
-The NegPy README follows, unchanged. It describes the features of both apps. Where it says NegPy, the app shows Baryta. Its download links, its Releases page and its support links are NegPy's own.
+The NegPy README follows, unchanged. It describes the features of both apps. Where it says NegPy, the app shows Baryta. The logo at its top is Baryta's, because Baryta replaces NegPy's icon file. Its download links, its Releases page and its support links are NegPy's own.
 
 ---
 
