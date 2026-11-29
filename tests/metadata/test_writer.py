@@ -531,7 +531,7 @@ class TestJxlMetadata:
         payload = next(out[start:end] for btype, start, end in jxl_boxes(out) if btype == b"Exif")
         assert payload[:4] == b"\x00\x00\x00\x00"
         assert payload[4:6] in (b"MM", b"II")
-        assert piexif.load(payload[4:])["0th"][piexif.ImageIFD.Software] == b"NegPy"
+        assert piexif.load(payload[4:])["0th"][piexif.ImageIFD.Software] == b"Baryta"
 
     def test_pixels_survive_the_rewrite(self) -> None:
         image_bytes = _jxl_bytes()
@@ -675,7 +675,7 @@ class TestTiffSoftware:
         out = embed_metadata(_make_tiff_bytes(), MetadataConfig(film="Portra 400"), None)
 
         with tifffile.TiffFile(io.BytesIO(out)) as tf:
-            assert tf.pages[0].tags["Software"].value == "NegPy"
+            assert tf.pages[0].tags["Software"].value == "Baryta"
 
     def test_passthrough_keeps_the_scanner_software(self) -> None:
         source_exif = {

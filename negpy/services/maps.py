@@ -11,7 +11,8 @@ from typing import Any, Optional
 
 from negpy.kernel.system.config import APP_CONFIG
 from negpy.kernel.system.logging import get_logger
-from negpy.kernel.system.version import get_app_version
+from negpy.kernel.system.brand import APP_NAME
+from negpy.kernel.system.version import GITHUB_REPO, get_app_version
 
 logger = get_logger("services.maps")
 
@@ -27,7 +28,7 @@ _NOMINATIM = "https://nominatim.openstreetmap.org"
 _TIMEOUT = 3.0
 
 # The OSM tile policy requires an identifying User-Agent and local caching.
-_USER_AGENT = f"NegPy/{get_app_version()} (+https://github.com/marcinz606/NegPy)"
+_USER_AGENT = f"{APP_NAME}/{get_app_version()} (+https://github.com/{GITHUB_REPO})"
 
 
 def accept_language() -> str:

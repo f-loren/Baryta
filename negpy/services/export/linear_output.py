@@ -3,6 +3,7 @@
 Output format is TIFF (zlib-compressed) or lossless JPEG XL.
 """
 
+from negpy.kernel.system.brand import APP_NAME
 from negpy.kernel.system.i18n import mark, tr
 import io
 import os
@@ -1058,7 +1059,7 @@ def _write_tiff(
             compression=compression,
             photometric=photometric,
             description=description,
-            software="NegPy",
+            software=APP_NAME,
             datetime=dt,
             extratags=extratags or None,
             metadata=None,
@@ -1145,7 +1146,7 @@ def _attach_jxl_provenance(
         res = resolution or _linear_resolution(source_path)
         zeroth: dict = {
             piexif.ImageIFD.ImageDescription: description.encode("ascii", "replace"),
-            piexif.ImageIFD.Software: b"NegPy",
+            piexif.ImageIFD.Software: APP_NAME.encode("ascii"),
             piexif.ImageIFD.XResolution: res.x,
             piexif.ImageIFD.YResolution: res.y,
             piexif.ImageIFD.ResolutionUnit: res.unit,
