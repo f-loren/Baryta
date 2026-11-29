@@ -1,12 +1,54 @@
 # Baryta
 
-Baryta converts film negatives and slides into finished pictures. It is a fork of [NegPy](https://github.com/marcinz606/NegPy) by marcinz606, with the same engine and a simpler interface for people who scan their own film.
+Baryta converts scans of film negatives and slides into finished pictures. It is a fork of [NegPy](https://github.com/marcinz606/NegPy) by [marcinz606](https://github.com/marcinz606) and the NegPy contributors. Baryta keeps NegPy's engine and gives it a simpler interface for people who scan their own film with a film scanner or a camera.
 
-- The license is the GNU GPL version 3, the same as NegPy ([LICENSE](LICENSE)). The source of every Baryta release is in this repository.
-- Each new NegPy release merges into Baryta automatically when the tests pass ([NegPy Sync](.github/workflows/upstream-sync.yml)). A merge that needs a person opens an issue.
-- Baryta keeps its data in its own folder and does not share edits with an installed NegPy.
+The aim is the same quality with fewer steps. Every conversion, every control and every export of NegPy is in Baryta, and a picture edited with the same settings gives the same pixels.
 
-The NegPy README follows.
+Baryta is in early development. It has no release builds yet, so you run it from source (see **Run Baryta** below).
+
+## What Baryta changes
+
+Baryta changes only the interface. The image pipeline, the file formats and the scanner support are NegPy's.
+
+* **One column**: the controls are in one column on the right, in the order you use them on a roll: setup, convert, roll settings, then each frame. The group tabs are gone.
+* **Plain names**: the controls have everyday names, for example Brightness for Print Density.
+* **Crop in the top bar**: Crop opens the crop and straighten tools in place of the column, and Done closes them.
+* **Darkroom theme**: a Night appearance and a cream Day appearance, chosen in Preferences. The sliders have a thick track, a large knob and a mark at the default value.
+* **Calmer panels**: more space around the controls, and the buttons in a card header show only when the pointer is on the header.
+* **Card layout**: Preferences can merge related cards into fewer, larger cards (Combined layout).
+
+Each new NegPy release merges into Baryta automatically when the tests pass ([NegPy Sync](.github/workflows/upstream-sync.yml)). A merge that needs a person opens an issue. NegPy's files keep their text, so the merges stay clean: the name Baryta and the plain control names replace NegPy's at display time.
+
+## Run Baryta
+
+You need [uv](https://docs.astral.sh/uv/) and [rustup](https://rustup.rs/). The full steps for each operating system are in [CONTRIBUTING.md](CONTRIBUTING.md#development-setup).
+
+```bash
+git clone https://github.com/f-loren/baryta.git
+cd baryta
+make install   # install the dependencies and build the Rust core
+make run       # start Baryta
+```
+
+Baryta keeps its data in `Documents/Baryta`. It does not share edits or settings with an installed NegPy. The `NEGPY_USER_DIR` environment variable sets a different folder.
+
+## Report a problem
+
+Report problems with Baryta in the [Baryta issues](https://github.com/f-loren/baryta/issues), not in NegPy's tracker. If the same problem occurs in NegPy, report it to NegPy as well.
+
+## Credits and license
+
+Baryta is a modified version of NegPy. The changes start in November 2026 and are in the history of this repository.
+
+* NegPy, its engine, its documentation and its translations are the work of marcinz606 and the [NegPy contributors](https://github.com/marcinz606/NegPy/graphs/contributors).
+* Baryta and NegPy are free software under the [GNU General Public License version 3](LICENSE). You can share and change them under the terms of that license. They come with no warranty.
+* The complete source of Baryta is in this repository. A Baryta release will contain the source of that release.
+* Third-party code and data and their licenses are listed in [NOTICE.md](NOTICE.md).
+* The About dialog in the app credits NegPy and the GPL.
+
+If Baryta is useful to you, support the author of NegPy: [buy marcinz606 a roll of film](https://ko-fi.com/marcinzawalski).
+
+The NegPy README follows, unchanged. It describes the features of both apps. Where it says NegPy, the app shows Baryta. Its download links, its Releases page and its support links are NegPy's own.
 
 ---
 
