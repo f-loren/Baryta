@@ -9,7 +9,7 @@ card's Reset, edited marks and roll values still cover what it shows.
 from PyQt6.QtCore import QEvent, QObject, Qt
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QLayout, QVBoxLayout, QWidget
 
-from negpy.desktop.view.styles.templates import labeled_action, labeled_toggle, section_subheader, tool_toggle_qss
+from negpy.desktop.view.styles.templates import icon_text, labeled_action, labeled_toggle, section_subheader, tool_toggle_qss
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.fold import Fold
 from negpy.kernel.system.i18n import tr
@@ -142,10 +142,27 @@ def arrange_cards(panel) -> None:
     _arrange_tone(panel.tone_sidebar)
     _arrange_paper(panel.paper_sidebar, panel.controller.session.repo)
     _quiet_lab(panel.lab_sidebar)
+    _name_strips(panel)
     from negpy.desktop.view.sidebar.baryta_combined import combine_cards, is_combined  # imports this module
 
     if is_combined(panel.controller.session.repo):
         combine_cards(panel)
+
+
+def _name_strips(panel) -> None:
+    """Each card's proof strip leads it as a named button, so the first gesture is a choice by eye."""
+    tone, color, paper = panel.tone_sidebar, panel.color_sidebar, panel.paper_sidebar
+    for btn, label, layout in (
+        (tone.test_strip_btn, tr("Test Strip"), tone.layout),
+        (color.ring_btn, tr("Ring-around"), QWidget.layout(color.color_block)),
+        (paper.paper_strip_btn, tr("Paper Test Strip"), paper.layout),
+    ):
+        btn.setText(icon_text(label))
+        btn.setStyleSheet(tool_toggle_qss())
+        btn.setMinimumWidth(0)
+        btn.setMaximumWidth(16777215)
+        _take(btn)
+        layout.insertWidget(0, btn)
 
 
 def _arrange_tone(tone) -> None:

@@ -36,7 +36,7 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 ### The workflow
 
-1.  Click **Library**, then import a folder as a roll. A new roll opens on the **Light Table**, and each frame converts itself.
+1.  Click **Library**, then import a folder as a roll. A new roll opens on the **Light Table**, and each frame converts itself. The first frame you open shows the **Test Strip**: click the version you like.
 2.  Click **Develop**, then check **Setup** (film type and scanner) at the top of the column.
 3.  Click **Crop** on the top bar, crop and straighten, then click **Done**. Then click **Convert Roll**, so the frames match.
 4.  On the other tabs, set brightness, contrast and color (**Color**, **Tone**), the look (**Finish**), and remove dust (**Retouch**).
@@ -349,7 +349,7 @@ How light or dark the print is, and how much contrast it has.
 The paper the picture prints on, and how it turns light into tones from black to white.
 
 *   **Print stock**: the paper. A real paper sets the contrast curve and the colors from its maker's data. **Digital (Adobe RGB)**, the default, is an ideal paper. **Digital (Pakon)** has the colors of a Pakon lab scanner. **Digital (Frontier)** has the colors and the contrast curve of a Fujifilm Frontier lab scan. **Digital (Nikon Scan)** has those of Nikon Scan, the software of the Nikon Coolscan film scanners.
-*   **Paper Test Strip** (the striped button): prints the frame on every paper. Click a paper to see it large, step with the arrow keys, and press **Keep** to use it.
+*   **Paper Test Strip**: prints the frame on every paper. Click a paper to see it large, step with the arrow keys, and press **Keep** to use it.
 *   **Dye Separation**: color strength in the print. 1 is unchanged. **Separation Damping** puts more of the change on dull colors and less on strong ones. **Chroma** on the Lab card changes all colors evenly instead.
 *   **Curve Shape** (fold):
     *   **Global / R / G / B**: R, G or B applies the curve controls to one color layer. Closing the fold goes back to Global.
