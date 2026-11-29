@@ -2,7 +2,8 @@ import dataclasses
 
 from PyQt6.QtGui import QColor
 
-from negpy.desktop.view.styles.theme import DAY_COLORS, ThemeConfig
+from negpy.desktop.view.styles import theme
+from negpy.desktop.view.styles.theme import BARYTA_SPACING, DAY_COLORS, NIGHT_COLORS, ThemeConfig
 
 
 def _luminance(hex_color: str) -> float:
@@ -19,11 +20,23 @@ def _ratio(a: str, b: str) -> float:
     return (hi + 0.05) / (lo + 0.05)
 
 
-DAY = dataclasses.replace(ThemeConfig(), **DAY_COLORS)
+DAY = dataclasses.replace(ThemeConfig(**NIGHT_COLORS, **BARYTA_SPACING), **DAY_COLORS)
 
 
 def test_every_day_color_names_a_theme_token():
-    assert set(DAY_COLORS) <= {f.name for f in dataclasses.fields(ThemeConfig)}
+    assert set(DAY_COLORS) | set(NIGHT_COLORS) <= {f.name for f in dataclasses.fields(ThemeConfig)}
+
+
+def test_day_scene_colors_follow_the_day_tokens():
+    saved, scenes = dataclasses.asdict(theme.THEME), theme.SCENE_COLORS
+    try:
+        theme.apply_appearance("day")
+        assert theme.scene_color(2) == DAY_COLORS["status_success"]
+        assert theme.scene_color(3) == DAY_COLORS["warn_amber"]
+    finally:
+        for name, value in saved.items():
+            object.__setattr__(theme.THEME, name, value)
+        theme.SCENE_COLORS = scenes
 
 
 def test_day_text_reads_on_every_ground():

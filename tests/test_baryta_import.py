@@ -9,6 +9,7 @@ from negpy.desktop.view.baryta_import import show_new_rolls_converted
 class _Signals(QObject):
     folder_roll_created = pyqtSignal(str)
     finished = pyqtSignal(list)
+    error = pyqtSignal(str)
     thumbnail_activity_changed = pyqtSignal(str)
     image_updated = pyqtSignal()
     light_table_opened = pyqtSignal()
@@ -17,7 +18,7 @@ class _Signals(QObject):
 def _window():
     signals = _Signals()
     controller = SimpleNamespace(
-        discovery_worker=SimpleNamespace(finished=signals.finished),
+        discovery_worker=SimpleNamespace(finished=signals.finished, error=signals.error),
         thumbnail_activity_changed=signals.thumbnail_activity_changed,
         _thumbnail_queue_active=False,
         refresh_thumbnails_for=MagicMock(),
@@ -50,6 +51,16 @@ def test_a_new_roll_opens_on_the_light_table_and_renders_after_the_quick_preview
     controller.refresh_thumbnails_for.assert_called_once_with(["a", "b"])
     signals.thumbnail_activity_changed.emit("")
     assert controller.refresh_thumbnails_for.call_count == 1
+
+
+def test_a_failed_import_leaves_the_next_roll_as_before(qapp) -> None:
+    window, signals = _window()
+    signals.folder_roll_created.emit("/roll")
+    signals.error.emit("unreadable")
+    signals.finished.emit([])
+    signals.thumbnail_activity_changed.emit("")
+    window.set_light_table.assert_not_called()
+    window.controller.refresh_thumbnails_for.assert_not_called()
 
 
 def test_a_known_roll_opens_as_before(qapp) -> None:
