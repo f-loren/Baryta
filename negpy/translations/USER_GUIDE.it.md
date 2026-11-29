@@ -36,7 +36,7 @@ Per la matematica dietro ogni passaggio, leggi [PIPELINE.md](PIPELINE.md).
 
 ### Il flusso di lavoro
 
-1.  Fai clic su **Libreria**, poi importa una cartella come rullino e aprila.
+1.  Fai clic su **Libreria**, poi importa una cartella come rullino. Un rullino nuovo si apre sul **Tavolo luminoso** e ogni fotogramma si converte da solo.
 2.  Fai clic su **Sviluppa**, poi controlla **Configurazione** (tipo di pellicola e scanner) in cima alla colonna.
 3.  Fai clic su **Ritaglio** nella barra in alto, ritaglia e raddrizza, poi fai clic su **Fatto**. Poi fai clic su **Converti rullino**, così i fotogrammi si uniformano.
 4.  Nelle altre schede, imposta luminosità, contrasto e colore (**Colore**, **Tono**), l'aspetto (**Finitura**) e rimuovi la polvere (**Ritocco**).

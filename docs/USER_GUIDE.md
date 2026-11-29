@@ -36,7 +36,7 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 ### The workflow
 
-1.  Click **Library**, then import a folder as a roll and open it.
+1.  Click **Library**, then import a folder as a roll. A new roll opens on the **Light Table**, and each frame converts itself.
 2.  Click **Develop**, then check **Setup** (film type and scanner) at the top of the column.
 3.  Click **Crop** on the top bar, crop and straighten, then click **Done**. Then click **Convert Roll**, so the frames match.
 4.  On the other tabs, set brightness, contrast and color (**Color**, **Tone**), the look (**Finish**), and remove dust (**Retouch**).
