@@ -1089,12 +1089,20 @@ class MainWindow(QMainWindow):
                 return
         event.ignore()
 
+    def _import_dropped_folder(self, folder: str) -> None:
+        """A dropped folder becomes a roll, as on the Library; one that holds only subfolders
+        imports them, and the Library shows where they went."""
+        from negpy.services.assets.library import folder_counts
+
+        images, _ = folder_counts(folder)
+        if self.right_panel.library_tree.import_folder(folder) and not images:
+            self.show_library(False)
+
     def dropEvent(self, event) -> None:
         paths = [u.toLocalFile() for u in event.mimeData().urls()]
         if len(paths) == 1 and os.path.isdir(paths[0]):
-            # The same courtesy as Add folder: a dropped folder that only holds subfolders shows
-            # them rather than reporting that it found nothing.
-            self.file_browser.open_or_browse(paths[0])
+            # After the OS drag session ends, since the import can open a modal.
+            QTimer.singleShot(0, lambda: self._import_dropped_folder(paths[0]))
         elif paths:
             self.controller.request_asset_discovery(paths, auto_open=True, user_add=True)
         event.acceptProposedAction()

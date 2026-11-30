@@ -99,6 +99,29 @@ class TestDropEvent(unittest.TestCase):
 
         stub.controller.request_asset_discovery.assert_called_once_with(["/tmp/scan.dng"], auto_open=True, user_add=True)
 
+    def test_a_dropped_folder_imports_as_a_roll(self):
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock, patch
+
+        from negpy.desktop.view.main_window import MainWindow
+
+        tree = MagicMock()
+        stub = SimpleNamespace(controller=MagicMock(), right_panel=SimpleNamespace(library_tree=tree), show_library=MagicMock())
+        stub._import_dropped_folder = lambda folder: MainWindow._import_dropped_folder(stub, folder)
+        url = MagicMock()
+        url.toLocalFile.return_value = "/tmp"
+        event = MagicMock()
+        event.mimeData.return_value.urls.return_value = [url]
+
+        with (
+            patch("negpy.desktop.view.main_window.QTimer.singleShot", lambda _ms, fn: fn()),
+            patch("negpy.services.assets.library.folder_counts", return_value=(0, 2)),
+        ):
+            MainWindow.dropEvent(stub, event)
+
+        tree.import_folder.assert_called_once_with("/tmp")
+        stub.show_library.assert_called_once_with(False)
+
 
 class TestBatchReportsInTheStrip(unittest.TestCase):
     """Hot Folder batches are quiet by sequence identity (did THIS batch come from the
