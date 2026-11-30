@@ -9,6 +9,14 @@ APP_NAME = "Baryta"
 UPSTREAM_NAME = "NegPy"
 UPSTREAM_REPO = "marcinz606/NegPy"
 NAMES_CATALOG = "negpy/translations/baryta_names.json"
+# Settings Baryta starts from where NegPy's differ: no tour over the first window, no question
+# before a roll loads, and the Analysis card closed to its histogram strip.
+BARYTA_DEFAULTS = {
+    "tutorial_seen": True,
+    "library_autoload_folders": True,
+    "section_expanded_analysis": False,
+    "section_expanded_analysis_roll": False,
+}
 # Languages that join a word to the next one (no spaces, or Korean particles), so a name has no word edge.
 _JOINED = ("ja", "ko", "zh_CN")
 
@@ -25,6 +33,13 @@ _names: list[_Name] = []
 
 def _word(term: str, edges: bool = True) -> re.Pattern:
     return re.compile(rf"(?<!\w){re.escape(term)}(?!\w)" if edges else re.escape(term))
+
+
+def seed_defaults(repo) -> None:
+    """Save BARYTA_DEFAULTS that the user has not set, so Preferences shows them and they can change."""
+    for key, value in BARYTA_DEFAULTS.items():
+        if repo.get_global_setting(key) is None:
+            repo.save_global_setting(key, value)
 
 
 def use_plain_names(language: str) -> None:

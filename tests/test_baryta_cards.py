@@ -1,7 +1,7 @@
 from dataclasses import replace
 
 from conftest import FakeController, FakeRepo
-from negpy.desktop.view.sidebar.baryta_layout import ADVANCED_SETTING, frame_tabs
+from negpy.desktop.view.sidebar.baryta_layout import frame_tabs
 from negpy.desktop.view.sidebar.controls_panel import ControlsPanel
 from negpy.desktop.view.widgets.fold import Fold, FoldButton
 from negpy.features.process.models import ProcessMode
@@ -51,10 +51,13 @@ def test_on_a_slide_darkroom_keeps_the_channel_choice(qapp) -> None:
     assert tone.darkroom_fold.button.isHidden(), "nothing left to fold"
 
 
-def test_print_look_leads_the_finish_tab_in_base_mode(qapp) -> None:
+def test_the_tabs_run_tone_color_finish_dust_and_finish_ends_on_its_closed_rare_cards(qapp) -> None:
     tabs = {key: attrs for key, _title, attrs in frame_tabs()}
-    assert tabs["finish"][0] == "paper_section" and "paper_section" not in tabs["tone"]
-    assert not _panel(**{ADVANCED_SETTING: False}).paper_section.isHidden()
+    assert [key for key in tabs if key != "geometry"] == ["tone", "color", "finish", "retouch"]
+    assert tabs["finish"][0] == "paper_section" and tabs["finish"][-2:] == ["toning_section", "altproc_section"]
+    panel = _panel()
+    assert not panel.toning_section.isHidden() and not panel.toning_section.toggle_button.isChecked()
+    assert not panel.altproc_section.toggle_button.isChecked()
 
 
 def test_curve_shape_holds_the_paper_channel_choice_and_starts_closed(qapp) -> None:

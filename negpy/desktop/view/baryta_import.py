@@ -1,6 +1,11 @@
-"""Baryta's first view of a new roll: the Light Table, with every frame converted."""
+"""Baryta's first views: one prompt in an empty window, then a new roll on the Light Table, with every frame converted."""
 
 from PyQt6.QtCore import QTimer
+from PyQt6.QtWidgets import QPushButton
+
+from negpy.desktop.view.styles.templates import icon_text, wrap_tooltip
+from negpy.features.exposure.analysis import STRIP_DENSITIES, STRIP_GRADES
+from negpy.kernel.system.i18n import tr
 
 
 def show_new_rolls_converted(window) -> None:
@@ -49,3 +54,25 @@ def show_new_rolls_converted(window) -> None:
     # Opening the frame already loaded repaints nothing, so the strip cannot wait for a render.
     window.file_browser.light_table_opened.connect(lambda: QTimer.singleShot(0, open_strip))
     controller.image_updated.connect(open_strip)
+
+
+def one_prompt_on_first_launch(window) -> None:
+    """An empty window asks for one thing, a folder of scans, beside the drop hint. The tour stays
+    in the Help menu, and the Library's own import stays in its Import menu."""
+    empty = window.empty_state
+    empty.load_btn.setText(icon_text(tr("Open a Folder of Scans…")))
+    empty.load_btn.setToolTip(wrap_tooltip(tr("Open a folder of scans as a roll, converted and ready to edit")))
+    empty.load_btn.clicked.disconnect()
+    empty.load_btn.clicked.connect(window.right_panel.library_tree.prompt_import_folder)
+    empty.tour_btn.hide()
+    for button in window.right_panel.library_tree.empty_label.findChildren(QPushButton):
+        button.hide()
+
+
+def plain_strip_labels() -> list[tuple[str, str]]:
+    """The Test Strip's (column, row) labels in words: only the ends of each ladder are named."""
+    last_d, last_g = len(STRIP_DENSITIES) - 1, len(STRIP_GRADES) - 1
+    density = {0: tr("Lighter"), last_d: tr("Darker")}
+    # A higher ISO-R grade prints softer.
+    grade = {0: tr("Harder"), last_g: tr("Softer")}
+    return [(density.get(d, ""), grade.get(g, "")) for g in range(last_g + 1) for d in range(last_d + 1)]

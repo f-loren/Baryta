@@ -408,7 +408,7 @@ assert 'Cancel' not in buttons.button(QDialogButtonBox.StandardButton.Cancel).te
                 "other": "その他",
                 "original": "オリジナル",
                 "cancel": "キャンセル",
-                "tabs": ["ジオメトリ", "カラー", "トーン", "仕上げ", "レタッチ"],
+                "tabs": ["ジオメトリ", "トーン", "カラー", "仕上げ", "レタッチ"],
             },
         ),
         (
@@ -419,7 +419,7 @@ assert 'Cancel' not in buttons.button(QDialogButtonBox.StandardButton.Cancel).te
                 "other": "기타",
                 "original": "원본",
                 "cancel": "취소",
-                "tabs": ["기하", "컬러", "톤", "마무리", "리터치"],
+                "tabs": ["기하", "톤", "컬러", "마무리", "리터치"],
             },
         ),
     ],

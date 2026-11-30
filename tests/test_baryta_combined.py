@@ -2,7 +2,6 @@ from dataclasses import replace
 
 from conftest import FakeController, FakeRepo
 from negpy.desktop.view.sidebar.baryta_combined import CARD_LAYOUT_SETTING
-from negpy.desktop.view.sidebar.baryta_layout import set_advanced_mode
 from negpy.desktop.view.sidebar.controls_panel import ControlsPanel
 
 
@@ -37,7 +36,6 @@ def test_color_holds_saturation_and_print_look_holds_the_alternative_processes(q
     for widget in (lab.saturation_slider, lab.skin_protection_slider, lab.chroma_denoise_slider):
         assert panel.color_sidebar.color_block.isAncestorOf(widget)
     assert panel.paper_section.isAncestorOf(panel.altproc_sidebar)
-    set_advanced_mode(panel, True)
     panel.altproc_section.setVisible(True)
     assert panel.altproc_section.isHidden()
 

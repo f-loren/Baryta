@@ -21,7 +21,10 @@
     "Lab": "Detail",
     "Finishing": "Edges",
     "Paper Response": "Print Look",
-    "Retouch": "Dust"
+    "Retouch": "Dust",
+    "Roll Analysis": "Roll Matching",
+    "Digital (Adobe RGB)": "Neutral",
+    "Grade": "Contrast"
   },
   "de": {
     "Print Density": "Helligkeit",
@@ -44,7 +47,9 @@
     "Lab": "Details",
     "Finishing": "Ränder",
     "Paper Response": "Abzugs-Look",
-    "Retouch": "Staub"
+    "Retouch": "Staub",
+    "Roll Analysis": "Rollenabgleich",
+    "Digital (Adobe RGB)": "Neutral"
   },
   "it": {
     "Print Density": "Luminosità",
@@ -79,7 +84,9 @@
     "Lab": "Dettaglio",
     "Finishing": "Bordi",
     "Paper Response": "Resa di stampa",
-    "Retouch": "Polvere"
+    "Retouch": "Polvere",
+    "Roll Analysis": "Uniformità del rullino",
+    "Digital (Adobe RGB)": "Neutra"
   },
   "ja": {
     "Print Density": "明るさ",
@@ -101,7 +108,10 @@
     "Lab": "ディテール",
     "Finishing": "周辺",
     "Paper Response": "プリントの風合い",
-    "Retouch": "ゴミ取り"
+    "Retouch": "ゴミ取り",
+    "Roll Analysis": "ロールの統一",
+    "Digital (Adobe RGB)": "ニュートラル",
+    "Grade": "コントラスト"
   },
   "ko": {
     "Print Density": "밝기",
@@ -123,7 +133,9 @@
     "Lab": "디테일",
     "Finishing": "가장자리",
     "Paper Response": "인화 룩",
-    "Retouch": "먼지"
+    "Retouch": "먼지",
+    "Roll Analysis": "롤 맞춤",
+    "Digital (Adobe RGB)": "중립"
   },
   "nb": {
     "Print Density": "Lysstyrke",
@@ -146,7 +158,9 @@
     "Lab": "Detaljer",
     "Finishing": "Kanter",
     "Paper Response": "Kopiuttrykk",
-    "Retouch": "Støv"
+    "Retouch": "Støv",
+    "Roll Analysis": "Rullutjevning",
+    "Digital (Adobe RGB)": "Nøytral"
   },
   "vi": {
     "Print Density": "Độ sáng",
@@ -168,7 +182,9 @@
     "Lab": "Chi tiết",
     "Finishing": "Viền",
     "Paper Response": "Phong cách bản in",
-    "Retouch": "Bụi"
+    "Retouch": "Bụi",
+    "Roll Analysis": "Đồng bộ cuộn",
+    "Digital (Adobe RGB)": "Trung tính"
   },
   "zh_CN": {
     "Print Density": "亮度",
@@ -190,6 +206,9 @@
     "Filtration": "色彩平衡",
     "Lab": "细节",
     "Finishing": "边缘",
-    "Paper Response": "印相风格"
+    "Paper Response": "印相风格",
+    "Roll Analysis": "胶卷统一",
+    "Digital (Adobe RGB)": "中性",
+    "Grade": "对比度"
   }
 }

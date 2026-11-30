@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import QApplication, QWidget
 from negpy.desktop.auto_sliders import shown_values
 from negpy.desktop.converters import ImageConverter
 from negpy.desktop.session import UNCROPPED_PREVIEW_TOOLS, AppState, ToolMode
+from negpy.desktop.view.baryta_import import plain_strip_labels
 from negpy.desktop.view.canvas.crop_guides import CropGuide, guide_shapes
 from negpy.desktop.view.canvas.printing_notes import notes_outline, notes_sheet, paint_card, paint_map
 from negpy.desktop.view.styles.color_vision import palette_for
@@ -39,8 +40,6 @@ from negpy.desktop.view.widgets.stats import PIN_COLORS
 from negpy.domain.types import LUMA_B, LUMA_G, LUMA_R
 from negpy.features.exposure.analysis import (
     RING_GRID,
-    STRIP_DENSITIES,
-    STRIP_GRADES,
     STRIP_GRID,
     clip_masks,
     encoded_of_zone,
@@ -2239,7 +2238,7 @@ class CanvasOverlay(QWidget):
             pairs = [(f"Y {ring_cc(c):+g}", f"M {ring_cc(r):+g}") for r in range(base_grid[0]) for c in range(base_grid[1])]
             current = ring_nearest_cell(exposure.wb_magenta, exposure.wb_yellow)
         else:
-            pairs = [(f"D {d:.1f}", f"R {g:.0f}") for g in STRIP_GRADES for d in STRIP_DENSITIES]
+            pairs = plain_strip_labels()
             current = strip_nearest_cell(exposure.density, exposure.grade)
         # An odd quarter-turn transposes which ladder runs along which axis, so each patch
         # carries both labels and the axis picks one.
