@@ -10,7 +10,7 @@ keeps its own layout code.
 import numpy as np
 import qtawesome as qta
 from PyQt6.QtCore import QEvent, QObject, QSize, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QAction, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QAction, QPainter, QPainterPath, QPen, QTextDocumentFragment
 from PyQt6.QtWidgets import (
     QAbstractButton,
     QGraphicsOpacityEffect,
@@ -159,6 +159,11 @@ def _inset_tab_header(header: TabHeader) -> None:
 
     header._set_lead_visible = set_lead_visible
     set_lead_visible(not header._lead_track.isHidden())
+    # Its icon buttons have no text, so a screen reader reads the tooltip's lead phrase.
+    for btn in header.findChildren(QAbstractButton):
+        tip = getattr(btn, "plain_tooltip", "") or QTextDocumentFragment.fromHtml(btn.toolTip()).toPlainText()
+        if not btn.text() and not btn.accessibleName() and tip:
+            btn.setAccessibleName(tip.split(":")[0].strip())
 
 
 def _setup_row(right) -> QWidget:
