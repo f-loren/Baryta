@@ -23,7 +23,8 @@
     "Paper Response": "Print Look",
     "Retouch": "Dust",
     "Roll Analysis": "Roll Matching",
-    "Digital (Adobe RGB)": "Neutral"
+    "Digital (Adobe RGB)": "Neutral",
+    "Grade": "Contrast"
   },
   "de": {
     "Print Density": "Helligkeit",
@@ -109,7 +110,8 @@
     "Paper Response": "プリントの風合い",
     "Retouch": "ゴミ取り",
     "Roll Analysis": "ロールの統一",
-    "Digital (Adobe RGB)": "ニュートラル"
+    "Digital (Adobe RGB)": "ニュートラル",
+    "Grade": "コントラスト"
   },
   "ko": {
     "Print Density": "밝기",
@@ -206,6 +208,7 @@
     "Finishing": "边缘",
     "Paper Response": "印相风格",
     "Roll Analysis": "胶卷统一",
-    "Digital (Adobe RGB)": "中性"
+    "Digital (Adobe RGB)": "中性",
+    "Grade": "对比度"
   }
 }

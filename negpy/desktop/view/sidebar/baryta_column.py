@@ -9,6 +9,7 @@ keeps its own layout code.
 
 import numpy as np
 import qtawesome as qta
+from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import (
@@ -71,7 +72,8 @@ def apply_column_layout(right) -> None:
     def switch_group(index: int) -> None:
         if keys[index] == "roll":
             index = keys.index("frame")
-            QTimer.singleShot(0, lambda: right.develop_scroll.ensureWidgetVisible(right.develop_browse, 0, 0))
+            right.roll_section.expand()
+            QTimer.singleShot(0, lambda: right.develop_scroll.ensureWidgetVisible(right.roll_section, 0, 0))
         if keys[index] != "frame":
             right.crop_view.close()
         native_switch(index)
@@ -113,6 +115,7 @@ def _build_develop_column(right) -> None:
     browse_layout = QVBoxLayout(browse)
     browse_layout.setContentsMargins(0, 0, 0, 0)
     browse_layout.setSpacing(THEME.space_lg)
+    actions.layout().setContentsMargins(THEME.space_xl, 0, THEME.space_xl, 0)
     for widget in (_setup_row(right), cp.film_section, actions, right.roll_section, cp.presets_section):
         browse_layout.addWidget(widget)
     right.develop_browse = browse
@@ -159,7 +162,8 @@ def _setup_row(right) -> QWidget:
     cp.film_section.hide()
     for signal in (mode.currentChanged, setup.capture_btn.currentChanged, setup.light_btn.currentChanged):
         signal.connect(lambda _i: refresh())
-    right.controller.config_updated.connect(refresh)
+    # After the panel's resync, which sets the choices with their signals blocked.
+    cp._sync_debounce.timeout.connect(refresh)
     refresh()
     right.setup_summary = summary
     native_reveal = right.reveal_widget
@@ -174,8 +178,8 @@ def _setup_row(right) -> QWidget:
 
     row_widget = QWidget()
     row = QHBoxLayout(row_widget)
-    # The summary lines up with the card titles under it.
-    row.setContentsMargins(THEME.space_xl, 0, 0, 0)
+    # Inset like a card's body, so its edges line up with the controls in the tabs above.
+    row.setContentsMargins(THEME.space_xl, 0, THEME.space_xl, 0)
     row.setSpacing(THEME.space_sm)
     row.addWidget(summary, 1)
     row.addWidget(right.setup_change_btn)
@@ -286,6 +290,22 @@ def add_tabs_to_menu(window) -> None:
         action.triggered.connect(lambda _checked=False, key=key: window.right_panel.show_tab_by_key(key))
 
 
+def tour_on_the_column(window) -> None:
+    """The tour's Roll Average step lights the Roll Matching card when the toolbar has no Roll Average button."""
+    overlay = window.tutorial_overlay
+    native_start = overlay.start
+    title = tr("Roll Average")
+
+    def start(steps, at=0) -> None:
+        for step in steps:
+            if step.title == title and window.toolbar.btn_average.isHidden():
+                step.target = lambda w: w.right_panel.controls_panel.baseline_section
+                step.pre_hook = lambda w: w.right_panel.show_tab_by_key("roll")
+        native_start(steps, at)
+
+    overlay.start = start
+
+
 class _CropView(QObject):
     """Crop and Straighten in place of the column, opened by the top bar's Crop, Draw or a jump to
     one of its cards. It closes when Draw ends with no tool after it, on the back row, another tab
@@ -371,15 +391,25 @@ class _FitStack(QWidget):
         self.stack = stack
         stack.setParent(self)
         stack.currentChanged.connect(lambda _i: self._fit())
-        stack.installEventFilter(self)
+        for i in range(stack.count()):
+            stack.widget(i).installEventFilter(self)
         self._fit()
 
     def _fit(self) -> None:
         self.updateGeometry()
+        # Lay out the column now, not one posted event per level later, so no frame shows the
+        # page over the card under it.
+        node = self.parentWidget()
+        while node is not None and QWidget.layout(node) is not None:
+            QWidget.layout(node).activate()
+            node = node.parentWidget()
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
-        # A page that grows or shrinks re-lays the stack; pass that on to the column.
-        if obj is self.stack and event.type() == QEvent.Type.LayoutRequest:
+        # A page that grows or shrinks; pass that on to the column. Teardown sends events after the stack is gone.
+        if event.type() == QEvent.Type.LayoutRequest and not sip.isdeleted(self.stack) and obj is self.stack.currentWidget():
+            # QWidget.layout: a sidebar shadows layout() with an attribute.
+            if QWidget.layout(obj) is not None:
+                QWidget.layout(obj).activate()
             self._fit()
         return False
 

@@ -126,3 +126,68 @@ def test_seed_defaults_fills_only_unset_settings() -> None:
     seed_defaults(repo)
     assert repo.get_global_setting("tutorial_seen") is False
     assert repo.get_global_setting("library_autoload_folders") is BARYTA_DEFAULTS["library_autoload_folders"]
+
+
+def test_the_setup_line_follows_the_cards_after_a_resync(qapp) -> None:
+    right = _right(scan_setup={"capture": "camera", "light": "white"})
+    right.controls_panel._sync_debounce.timeout.emit()
+    assert "Camera" in right.setup_summary.text()
+    right.controller.session.repo.save_global_setting("scan_setup", {"capture": "scanner", "light": "white"})
+    right.controls_panel._sync_debounce.timeout.emit()
+    assert "Film Scanner" in right.setup_summary.text()
+
+
+def test_with_show_scan_off_nothing_reaches_the_scan_group(qapp) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    from negpy.desktop.view.sidebar.right_panel import RightPanel
+    from negpy.desktop.view.widgets.baryta_top_bar import hide_scan_until_shown
+    from negpy.desktop.view.widgets.collapsible import CollapsibleSection
+
+    controller = FakeController(FakeRepo())
+    right = RightPanel(controller)
+    started = []
+    manager = SimpleNamespace(_actions={"tab_scan": 1, "scan_prescan": 2, "scanlight_light": 3, "tab_tone": 4}, bindings={})
+    manager.apply_bindings = MagicMock()
+    window = SimpleNamespace(
+        controller=controller,
+        right_panel=right,
+        shortcut_manager=manager,
+        tutorial_overlay=SimpleNamespace(start=lambda steps, at=0: started.extend(steps)),
+    )
+    hide_scan_until_shown(window)
+    assert list(manager._actions) == ["tab_tone"]
+    assert all(s.isHidden() for s in right.scan_page.findChildren(CollapsibleSection))
+    right.show_tab_by_key("library")
+    right.show_tab_by_key("scan")
+    assert right._group_keys[right.group_stack.currentIndex()] == "library"
+    window.tutorial_overlay.start([SimpleNamespace(title="Scanning"), SimpleNamespace(title="Tone")])
+    assert [s.title for s in started] == ["Tone"]
+
+
+def test_the_roll_key_opens_develop_on_the_roll_card(qapp) -> None:
+    right = _right()
+    right.roll_section.set_expanded(False)
+    right.show_tab_by_key("roll")
+    assert right._group_keys[right.group_stack.currentIndex()] == "frame"
+    assert right.roll_section.toggle_button.isChecked()
+
+
+def test_the_tour_lights_roll_matching_when_the_toolbar_has_no_roll_average(qapp) -> None:
+    from types import SimpleNamespace
+
+    from negpy.desktop.view.sidebar.baryta_column import tour_on_the_column
+
+    right = _right()
+    started = []
+    hidden = SimpleNamespace(isHidden=lambda: True)
+    window = SimpleNamespace(
+        right_panel=right,
+        toolbar=SimpleNamespace(btn_average=hidden),
+        tutorial_overlay=SimpleNamespace(start=lambda steps, at=0: started.extend(steps)),
+    )
+    tour_on_the_column(window)
+    step = SimpleNamespace(title="Roll Average", target=None, pre_hook=None)
+    window.tutorial_overlay.start([step])
+    assert step.target(window) is right.controls_panel.baseline_section
