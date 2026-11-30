@@ -39,8 +39,8 @@ from negpy.desktop.view.sidebar.files import FileBrowser, table_color
 from negpy.desktop.view.update_notice import UpdateNotice
 from negpy.desktop.view.styles.templates import choice_label, hint_label, labeled_action
 from negpy.desktop.view.styles.theme import THEME
-from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar
-from negpy.desktop.view.sidebar.baryta_column import add_tabs_to_menu, apply_column_layout
+from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar, hide_scan_until_shown
+from negpy.desktop.view.sidebar.baryta_column import add_tabs_to_menu, apply_column_layout, tour_on_the_column
 from negpy.desktop.view.baryta_import import one_prompt_on_first_launch, show_new_rolls_converted
 from negpy.desktop.view.widgets.collapsible import fit_pane
 from negpy.desktop.view.widgets.command_palette import CommandPalette, FindField
@@ -187,6 +187,9 @@ class MainWindow(QMainWindow):
 
         self.tutorial_overlay = TutorialOverlay(self)
         self.tutorial_overlay.finished.connect(self._on_tutorial_finished)
+        # After the shortcut manager and the tour, which both change.
+        tour_on_the_column(self)
+        hide_scan_until_shown(self)
 
     def _restore_window_geometry(self) -> None:
         """Restore the window state and geometry, with a legacy size/position fallback."""

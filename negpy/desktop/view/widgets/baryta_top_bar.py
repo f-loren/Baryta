@@ -96,3 +96,25 @@ class BarytaTopBar(QWidget):
     def _show_file(self) -> None:
         path = self._window.controller.state.current_file_path
         self.file_label.setText(os.path.basename(path) if path else "")
+
+
+def hide_scan_until_shown(window) -> None:
+    """With Show Scan off, nothing reaches the Scan group: not its tab, its keys, Find or the tour."""
+    if window.controller.session.repo.get_global_setting(SHOW_SCAN_SETTING, False):
+        return
+    from negpy.desktop.view.widgets.collapsible import CollapsibleSection
+
+    right = window.right_panel
+    # Find lists a card or slider only while its card shows, and an action only while it has a handler.
+    for section in right.scan_page.findChildren(CollapsibleSection):
+        section.hide()
+    manager = window.shortcut_manager
+    for action_id in [a for a in manager._actions if a == "tab_scan" or a.startswith(("scan_", "scanlight_", "lento_"))]:
+        del manager._actions[action_id]
+    manager.apply_bindings(manager.bindings)
+
+    native_show = right.show_tab_by_key
+    right.show_tab_by_key = lambda key: None if key == "scan" else native_show(key)
+    native_start = window.tutorial_overlay.start
+    scanning = tr("Scanning")
+    window.tutorial_overlay.start = lambda steps, at=0: native_start([s for s in steps if s.title != scanning], at)
