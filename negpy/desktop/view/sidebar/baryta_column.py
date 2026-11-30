@@ -92,7 +92,7 @@ def _build_develop_column(right) -> None:
     edit_layout.setContentsMargins(0, 0, 0, 0)
     edit_layout.setSpacing(0)
     edit_layout.addWidget(right.switcher)
-    edit_layout.addWidget(right.stack)
+    edit_layout.addWidget(right.stack_fit)
 
     browse = QWidget()
     browse_layout = QVBoxLayout(browse)
@@ -231,37 +231,58 @@ class _CropView(QObject):
         self.changed.emit(on)
 
 
-class _FitStack(QStackedWidget):
-    """Sized to the page in front. QStackedLayout sizes to its largest page, and its
-    heightForWidth asks every page, so a short tab would scroll over the tallest one's height."""
+class _FitStack(QWidget):
+    """Holds the Frame tab stack and takes the size of the page in front. It has no layout, because
+    QWidgetItem asks a widget's layout for its height, and QStackedLayout answers with its tallest page."""
+
+    def __init__(self, stack: QStackedWidget) -> None:
+        super().__init__()
+        self.stack = stack
+        stack.setParent(self)
+        stack.currentChanged.connect(lambda _i: self._fit())
+        stack.installEventFilter(self)
+        self._fit()
+
+    def _fit(self) -> None:
+        page = self.stack.currentWidget()
+        policy = self.sizePolicy()
+        policy.setHeightForWidth(page is not None and page.hasHeightForWidth())
+        self.setSizePolicy(policy)
+        self.updateGeometry()
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        # A page that grows or shrinks re-lays the stack; pass that on to the column.
+        if obj is self.stack and event.type() == QEvent.Type.LayoutRequest:
+            self._fit()
+        return False
 
     def _margins(self) -> QSize:
-        m = self.contentsMargins()
+        m = self.stack.contentsMargins()
         return QSize(m.left() + m.right(), m.top() + m.bottom())
 
     def sizeHint(self) -> QSize:  # noqa: N802
-        page = self.currentWidget()
+        page = self.stack.currentWidget()
         return (page.sizeHint() if page else QSize(0, 0)) + self._margins()
 
     def minimumSizeHint(self) -> QSize:  # noqa: N802
-        page = self.currentWidget()
+        page = self.stack.currentWidget()
         return (page.minimumSizeHint() if page else QSize(0, 0)) + self._margins()
 
-    def hasHeightForWidth(self) -> bool:  # noqa: N802
-        page = self.currentWidget()
-        return page is not None and page.hasHeightForWidth()
-
     def heightForWidth(self, width: int) -> int:  # noqa: N802
-        if not self.hasHeightForWidth():
+        page = self.stack.currentWidget()
+        if page is None or not page.hasHeightForWidth():
             return -1
         margins = self._margins()
-        return self.currentWidget().heightForWidth(width - margins.width()) + margins.height()
+        return page.heightForWidth(width - margins.width()) + margins.height()
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        self.stack.setGeometry(self.rect())
 
 
 def _fit_stack(right) -> None:
-    """Move each Frame tab out of its own scroll area into a _FitStack, since the column scrolls them all."""
+    """Move each Frame tab out of its own scroll area into a stack in a _FitStack, since the column scrolls them all."""
     old = right.stack
-    stack = _FitStack()
+    stack = QStackedWidget()
     stack.setContentsMargins(old.contentsMargins())
     while old.count():
         scroll = old.widget(0)
@@ -269,8 +290,8 @@ def _fit_stack(right) -> None:
         stack.addWidget(scroll.takeWidget())
         scroll.deleteLater()
     old.deleteLater()
-    stack.currentChanged.connect(lambda _i: stack.updateGeometry())
     right.stack = stack
+    right.stack_fit = _FitStack(stack)
 
 
 def _view_header(right) -> QWidget:
