@@ -62,3 +62,16 @@ def test_no_day_color_is_a_bright_red_but_errors_and_the_red_channel():
         color = QColor(value)
         hue = color.hslHueF()
         assert not ((hue < 0.05 or hue > 0.95) and color.hslSaturationF() > 0.5 and color.lightnessF() > 0.3), name
+
+
+def test_day_slider_values_take_the_day_text_color():
+    from negpy.desktop.view.styles.templates import slider_value_qss
+
+    saved, scenes = dataclasses.asdict(theme.THEME), theme.SCENE_COLORS
+    try:
+        theme.apply_appearance("day")
+        assert f"color: {DAY_COLORS['text_primary']};" in slider_value_qss()
+    finally:
+        for name, value in saved.items():
+            object.__setattr__(theme.THEME, name, value)
+        theme.SCENE_COLORS = scenes

@@ -545,8 +545,9 @@ class EditedDot(QLabel):
     """Dot marking an edited (non-default) control. Standalone for layouts;
     pass overlay_on to pin it to a widget's top-right corner instead."""
 
-    def __init__(self, overlay_on: QWidget | None = None, margin: int = 4, color: str = THEME.mark_edited) -> None:
+    def __init__(self, overlay_on: QWidget | None = None, margin: int = 4, color: str | None = None) -> None:
         super().__init__(overlay_on)
+        color = color or THEME.mark_edited
         self._margin = margin
         self.setFixedSize(8, 8)
         self.setStyleSheet(f"background-color: {color}; border-radius: 4px;")
@@ -742,7 +743,9 @@ def slider_label_qss(color: str) -> str:
     return f"font-size: {THEME.font_size_base}px; color: {color};"
 
 
-def slider_value_qss(color: str = THEME.text_primary) -> str:
+def slider_value_qss(color: str | None = None) -> str:
+    # A THEME default would be read at import, before apply_appearance sets Day.
+    color = color or THEME.text_primary
     return (
         f"QDoubleSpinBox {{font-size: {THEME.font_size_base}px; color: {color}; background: transparent;"
         " border: none; border-bottom: 1px solid transparent; padding: 0px;}"
