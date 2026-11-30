@@ -84,3 +84,17 @@ def test_tone_keeps_its_header_for_pick_better(qapp) -> None:
     panel = _panel()
     tone = next(page for page in panel.pages if page["key"] == "tone")
     assert tone["header"] is not None and tone["header"].isAncestorOf(panel.pick_better_btn)
+
+
+def test_dust_names_its_clone_tools_and_shows_undo_and_clear_only_with_work_to_remove(qapp) -> None:
+    retouch = _panel().retouch_sidebar
+    layout = retouch.layout
+    rows = [layout.itemAt(i).layout() for i in range(layout.count())]
+    clone_row = next(i for i, row in enumerate(rows) if row and row.indexOf(retouch.clone_btn) >= 0)
+    tools = rows[clone_row + 1]
+    assert tools.indexOf(retouch.clone_source_btn) >= 0 and tools.indexOf(retouch.clone_match_btn) >= 0
+    for btn in (retouch.undo_btn, retouch.clear_btn, retouch.clone_undo_btn, retouch.clone_clear_btn):
+        btn.setEnabled(False)
+        assert btn.isHidden()
+        btn.setEnabled(True)
+        assert not btn.isHidden()

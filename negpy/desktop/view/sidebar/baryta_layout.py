@@ -7,7 +7,7 @@ card's Reset, edited marks and roll values still cover what it shows.
 """
 
 from PyQt6.QtCore import QEvent, QObject
-from PyQt6.QtWidgets import QHBoxLayout, QLabel, QLayout, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QLayout, QPushButton, QVBoxLayout, QWidget
 
 from negpy.desktop.view.styles.templates import icon_text, labeled_action, section_subheader, tool_toggle_qss
 from negpy.desktop.view.styles.theme import THEME
@@ -65,6 +65,7 @@ def arrange_cards(panel) -> None:
     _arrange_tone(panel.tone_sidebar)
     _arrange_paper(panel.paper_sidebar, panel.controller.session.repo)
     _quiet_lab(panel.lab_sidebar)
+    _arrange_retouch(panel.retouch_sidebar)
     _name_strips(panel)
     from negpy.desktop.view.sidebar.baryta_combined import combine_cards, is_combined  # imports this module
 
@@ -127,6 +128,29 @@ def _arrange_paper(paper, repo) -> None:
     _reset_channel_on_close(curve, paper.ch_btn)
     if repo.get_global_setting(f"fold_{curve.key}") is None:
         curve.set_open(False)
+
+
+def _arrange_retouch(retouch) -> None:
+    """Set Source and Match Tone get a row under Clone, wide enough for their names. Undo and Clear
+    show only while there is a heal or a clone stroke to remove."""
+    layout = retouch.layout
+    at = next(i for i in range(layout.count()) if (row := layout.itemAt(i).layout()) and row.indexOf(retouch.clone_btn) >= 0)
+    row = QHBoxLayout()
+    for btn in (retouch.clone_source_btn, retouch.clone_match_btn):
+        _take(btn)
+        row.addWidget(btn, 1)
+    layout.insertLayout(at + 1, row)
+    for btn in (retouch.undo_btn, retouch.clear_btn, retouch.clone_undo_btn, retouch.clone_clear_btn):
+        _show_while_enabled(btn)
+
+
+def _show_while_enabled(btn: QPushButton) -> None:
+    def set_enabled(on: bool) -> None:
+        QPushButton.setEnabled(btn, on)
+        btn.setVisible(on)
+
+    btn.setEnabled = set_enabled
+    set_enabled(btn.isEnabled())
 
 
 def _quiet_lab(lab) -> None:
