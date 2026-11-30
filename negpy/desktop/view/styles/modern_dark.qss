@@ -26,16 +26,16 @@ QDockWidget::title {
     background-color: @bg_dark;
     padding: 5px;
     font-weight: bold;
-    color: @text_primary;
+    color: @text_on_accent;
 }
 
 /* A button sits on the surface of a segmented control's track and a dropdown's face. */
 QPushButton {
-    background-color: @bg_header;
+    background-color: @bg_input;
     color: @text_primary;
-    border: 1px solid transparent;
+    border: 1px solid @border_primary;
     border-radius: 4px;
-    padding: @button_pad_ypx 12px;
+    padding: 6px 12px;
 }
 
 /* setFlat: a sub-header row's icons, and the canvas bar's buttons, which sit in their
@@ -46,32 +46,33 @@ QPushButton:flat {
 }
 
 QPushButton:hover {
-    background-color: @bg_selected;
-    border: 1px solid transparent;
+    background-color: @border_primary;
+    border: 1px solid @border_hover;
 }
 
 QPushButton:pressed {
     background-color: @bg_checked_hover;
     border: 1px solid @border_checked_hover;
-    color: @text_primary;
+    color: @text_on_accent;
 }
 
 /* A checked toggle takes the chip of a segmented control's current choice; its icon
    brightens from text_hint to text_primary (templates._button_icon). */
 QPushButton:checked {
     background-color: @bg_checked;
-    border: 1px solid transparent;
+    border: 1px solid @border_checked;
     font-weight: 600;
 }
 
 QPushButton:checked:hover {
     background-color: @bg_checked_hover;
-    border: 1px solid transparent;
+    border: 1px solid @border_checked_hover;
 }
 
+/* The fill means checked, so hover on a toggle that is off brightens only the border. */
 QPushButton[checkable="true"]:hover:!checked {
-    background-color: @bg_selected;
-    border: 1px solid transparent;
+    background-color: @bg_input;
+    border: 1px solid @border_indicator;
 }
 
 QPushButton[checkable="true"]:flat:hover:!checked {
@@ -95,7 +96,7 @@ QPushButton#scan_btn:hover {
 }
 
 QPushButton#scan_btn:pressed {
-    background-color: @bg_primary_hover;
+    background-color: @bg_checked_hover;
     color: @text_on_accent;
 }
 
@@ -124,18 +125,18 @@ QToolButton {
 }
 
 QToolButton:hover {
-    background-color: @bg_selected;
-    border: 1px solid transparent;
+    background-color: @border_primary;
+    border: 1px solid @border_hover;
 }
 
 QToolButton:checked {
     background-color: @bg_checked;
-    border: 1px solid transparent;
+    border: 1px solid @border_checked;
 }
 
 QToolButton:checked:hover {
     background-color: @bg_checked_hover;
-    border: 1px solid transparent;
+    border: 1px solid @border_checked_hover;
 }
 
 QSlider {
@@ -150,52 +151,43 @@ QSlider::groove:horizontal {
     border-radius: 2px;
 }
 
-/* A panel slider paints its own track: a thin line, a fill from the default to the handle and a
-   tick at the default (_NoScrollSlider.paintEvent). The style draws only the handle over it. */
-QSlider[painted="true"]::groove:horizontal,
-QSlider[painted="true"]::sub-page:horizontal {
-    background: transparent;
-}
-
-/* The handle is a solid knob in the slider's color, with a 2px edge of panel ground. */
-QSlider::handle:horizontal {
-    background: @slider_handle;
-    border: 2px solid @bg_panel;
-    width: 16px;
-    height: 16px;
-    margin: -8px 0;
-    border-radius: 10px;
+QSlider#neutral_slider::groove:horizontal,
+QSlider#cyan_slider::groove:horizontal,
+QSlider#magenta_slider::groove:horizontal,
+QSlider#yellow_slider::groove:horizontal {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 @border_primary, stop:0.49 @border_primary, stop:0.5 @slider_disabled, stop:0.51 @border_primary, stop:1 @border_primary);
 }
 
 QSlider#cyan_slider::handle:horizontal { background: @filter_cyan; }
 QSlider#magenta_slider::handle:horizontal { background: @filter_magenta; }
 QSlider#yellow_slider::handle:horizontal { background: @filter_yellow; }
 
-QSlider::sub-page:horizontal {
-    background: @bg_primary;
-    border-radius: 2px;
+QSlider::handle:horizontal {
+    background: @text_secondary;
+    border: none;
+    width: 12px;
+    height: 12px;
+    margin: -4px 0;
+    border-radius: 6px;
 }
 
-QSlider::sub-page:horizontal:disabled { background: @border_color; }
+QSlider::handle:horizontal:hover { background: @text_primary; }
+QSlider::handle:horizontal:pressed { background: @text_primary; }
 
-/* Disabled state: Qt's :disabled follows a parent's setEnabled(False). */
+/* An even track: the handle and the value say where it is. */
+QSlider::sub-page:horizontal {
+    background: transparent;
+}
+
+/* Disabled state — grey out locked/overridden controls. Relies entirely on
+   Qt's automatic isEnabled()-driven :disabled propagation from a parent
+   widget.setEnabled(False); no per-callsite changes needed. */
 QSlider::handle:horizontal:disabled { background: @slider_disabled; }
 QSlider::groove:horizontal:disabled { background: @border_input; }
 
 QSlider#cyan_slider::handle:horizontal:disabled,
 QSlider#magenta_slider::handle:horizontal:disabled,
 QSlider#yellow_slider::handle:horizontal:disabled { background: @slider_disabled; }
-
-/* Baryta's top bar Reset: the one red button, a dark safelight. */
-QPushButton#baryta_reset {
-    background-color: @bg_reset;
-    color: @mark_photo;
-}
-
-QPushButton#baryta_reset:hover, QPushButton#baryta_reset:pressed {
-    background-color: @bg_reset_hover;
-    border: 1px solid transparent;
-}
 
 QListView {
     background-color: @bg_dark;
@@ -272,7 +264,7 @@ QComboBox QAbstractItemView {
     padding: 4px;
     outline: none;
     selection-background-color: @bg_menu_selected;
-    selection-color: @text_primary;
+    selection-color: @text_on_accent;
 }
 
 QComboBox QAbstractItemView::item {
@@ -287,7 +279,7 @@ QComboBox QAbstractItemView::item {
 QComboBox QAbstractItemView::item:selected,
 QComboBox QAbstractItemView::item:hover {
     background-color: @bg_menu_selected;
-    color: @text_primary;
+    color: @text_on_accent;
     /* Override the generic QListView::item:selected slider_disabled border so the
        highlight is a flat fill exactly like the QMenu one (no bordered box). */
     border: none;
@@ -371,7 +363,7 @@ QMenu::item {
 
 QMenu::item:selected {
     background-color: @bg_menu_selected;
-    color: @text_primary;
+    color: @text_on_accent;
 }
 
 /* Hover stays gray; the chip marks the item that is on, as on a checked toggle. */
@@ -407,10 +399,12 @@ QToolTip {
 
 /* Phase 2A — objectName-based rules */
 
-/* Sections sit on the panel ground; a hairline over each header splits them. */
 QFrame#collapsible_content {
-    background-color: transparent;
-    border: none;
+    background-color: @bg_card;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    border: 1px solid @border_primary;
+    border-top: none;
 }
 
 /* A card's scope (widgets/collapsible.py set_scope_buttons), as a dim stripe on the header
@@ -516,24 +510,24 @@ QToolButton[dropdown="true"]::menu-indicator {
 /* A QToolButton in a panel (the Library row) sits on the track surface, as a QPushButton does.
    The plain QToolButton stays flat for the canvas bar, which draws its own tracks. */
 QToolButton[boxed="true"] {
-    background-color: @bg_header;
-    border: 1px solid transparent;
+    background-color: @bg_input;
+    border: 1px solid @border_primary;
 }
 
 QToolButton[boxed="true"]:hover {
-    background-color: @bg_selected;
-    border: 1px solid transparent;
+    background-color: @border_primary;
+    border: 1px solid @border_hover;
 }
 
 /* The Roll row's sheet filter while it hides frames: the chip of a chosen item. */
 QToolButton[filtering="true"] {
     background-color: @bg_checked;
-    border: 1px solid transparent;
+    border: 1px solid @border_checked;
 }
 
 QToolButton[filtering="true"]:hover {
     background-color: @bg_checked_hover;
-    border: 1px solid transparent;
+    border: 1px solid @border_checked_hover;
 }
 
 /* Shortcut overview/Customize dialog rows. Transparent by default so the row
@@ -549,27 +543,28 @@ QFrame#shortcut_editor_row[highlighted="true"], QFrame#reveal_flash {
     border-radius: 4px;
 }
 
-/* Primary action: the one accent fill in a panel. */
+/* Primary action (Export in the Export panel): a dark red fill with a dim edge, so it reads
+   as the one call-to-action, not a disabled outline. */
 QPushButton[primary="true"], QToolButton[primary="true"] {
     background-color: @bg_primary;
-    border: 1px solid transparent;
+    border: 1px solid @border_checked_hover;
     color: @text_on_accent;
     font-weight: 600;
 }
 
 QPushButton[primary="true"]:hover, QToolButton[primary="true"]:hover {
     background-color: @bg_primary_hover;
-    border: 1px solid transparent;
+    border: 1px solid @border_checked_hover;
 }
 
 QPushButton[primary="true"]:pressed, QToolButton[primary="true"]:pressed {
-    background-color: @bg_primary_hover;
-    border: 1px solid transparent;
+    background-color: @bg_checked_hover;
+    border: 1px solid @border_checked_hover;
 }
 
 QPushButton[primary="true"]:disabled, QToolButton[primary="true"]:disabled {
-    background-color: @bg_header;
-    border: 1px solid transparent;
+    background-color: transparent;
+    border: 1px solid @border_primary;
     color: @text_muted;
 }
 
@@ -578,20 +573,26 @@ QPushButton[primary="true"]:disabled, QToolButton[primary="true"]:disabled {
    the content frame's, so an open card has square bottom corners; only a collapsed one rounds them. */
 QPushButton#collapsible_header {
     text-align: left;
-    background-color: transparent;
-    border: none;
-    border-top: 1px solid @border_input;
+    background-color: @bg_header;
+    border: 1px solid @border_primary;
     border-radius: 0;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
     color: @text_on_accent;
     padding: 0;
 }
 
+QPushButton#collapsible_header[checkable="true"]:!checked {
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+}
+
 QPushButton#collapsible_header:hover {
-    background-color: @header_veil_hover;
+    background-color: @bg_selected;
 }
 
 QPushButton#collapsible_header:checked {
-    background-color: transparent;
+    background-color: @bg_header;
 }
 
 QPushButton#collapsible_header[overlay="true"] {
@@ -608,7 +609,7 @@ QPushButton#collapsible_header[overlay="true"]:checked {
 
 /* A card that never collapses has no click target, so its header keeps one look. */
 QPushButton#collapsible_header[checkable="false"]:hover {
-    background-color: transparent;
+    background-color: @bg_header;
 }
 
 /* The tab header (widgets/tab_header.py) sits on the panel ground; its buttons sit in tracks. */
