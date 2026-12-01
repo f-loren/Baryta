@@ -5867,18 +5867,14 @@ class TestBatchAnalysisFiltering(unittest.TestCase):
 
     def test_analysis_respects_filter(self):
         self.visible_indices = [0, 1]  # only IMG_*
-        with patch("negpy.desktop.controller.QMessageBox") as mock_box:
-            mock_box.StandardButton.Yes = 1
-            mock_box.question.return_value = 1
+        with patch("negpy.desktop.view.confirm.confirm_action", return_value=True):
             self.controller.request_batch_normalization()
         self.assertEqual(len(self.emitted), 1)
         self.assertEqual([f.file_info["name"] for f in self.emitted[0].frames], ["IMG_0001.cr2", "IMG_0002.cr2"])
 
     def test_analysis_zero_matches_does_not_dispatch(self):
         self.visible_indices = []
-        with patch("negpy.desktop.controller.QMessageBox") as mock_box:
-            mock_box.StandardButton.Yes = 1
-            mock_box.question.return_value = 1
+        with patch("negpy.desktop.view.confirm.confirm_action", return_value=True):
             self.controller.request_batch_normalization()
         self.assertEqual(self.emitted, [])
 
