@@ -199,3 +199,27 @@ def test_the_tab_state_line_icons_have_names(qapp) -> None:
         for btn in header.findChildren(QAbstractButton):
             if btn.toolTip() and not btn.text():
                 assert btn.accessibleName()
+
+
+def test_the_column_wraps_a_wide_row_instead_of_scrolling_sideways(qapp) -> None:
+    from PyQt6.QtCore import Qt
+
+    from negpy.desktop.view.sidebar.baryta_column import _RowWrap
+
+    scroll = _column().develop_scroll
+    assert scroll.horizontalScrollBarPolicy() == Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+    # Narrower than the panel's first width, as a long translation makes a row.
+    scroll.viewport().resize(330, 900)
+    scroll.findChild(_RowWrap).wrap()
+    assert scroll.widget().minimumSizeHint().width() <= 330
+
+
+def test_the_roll_card_shows_its_tab_header_only_while_a_card_is_edited(qapp) -> None:
+    from negpy.desktop.view.widgets.tab_header import TabHeader
+
+    right = _column()
+    header = next(h for h in right.findChildren(TabHeader) if right.roll_section.isAncestorOf(h))
+    header.edited_dot.hide()
+    assert header.isHidden()
+    header.edited_dot.show()
+    assert not header.isHidden()

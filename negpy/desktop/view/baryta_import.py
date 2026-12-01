@@ -72,8 +72,14 @@ def one_prompt_on_first_launch(window) -> None:
     empty.tour_btn.hide()
     _welcome(empty)
     _hide_strip_until_files(window)
-    for button in window.right_panel.library_tree.empty_label.findChildren(QPushButton):
+    library_empty = window.right_panel.library_tree.empty_label
+    for button in library_empty.findChildren(QPushButton):
         button.hide()
+    for label in library_empty.findChildren(QLabel):
+        if label.wordWrap():
+            # A wrapped label held to its own width by a centering layout gets the height of one line.
+            library_empty.layout().setAlignment(label, Qt.AlignmentFlag(0))
+            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
 
 def plain_strip_labels() -> list[tuple[str, str]]:

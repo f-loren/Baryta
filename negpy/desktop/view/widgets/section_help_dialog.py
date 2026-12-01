@@ -13,7 +13,7 @@ from typing import Optional
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QTextListFormat, QTextTable
-from PyQt6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QTextBrowser, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QDialog, QFrame, QHBoxLayout, QPushButton, QTextBrowser, QVBoxLayout, QWidget
 
 from negpy.desktop.view.styles.templates import pin_dialog_default
 from negpy.desktop.view.styles.theme import THEME
@@ -27,6 +27,8 @@ _HEADING = re.compile(r"^(#{1,6})\s")
 # Cross-doc links ([CROSSTALK.md](CROSSTALK.md)) have nowhere to go from a modal. Flattened
 # to their text, so they read as the file names they are.
 _LINK = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+# A section number in parentheses ("(§10.3)", "(see Calibration, §10.7)") points into a document the modal does not show.
+_SECTION_REF = re.compile(r"\s*\([^()]*§[^()]*\)")
 
 
 def _guides() -> dict[str, str]:
@@ -66,7 +68,7 @@ def _read_guides(relative_path: str) -> dict[str, str]:
                 body = body[:j]
                 break
         body = [ln for ln in body if not _MARKER.match(ln)]
-        guides[marker.group(1)] = _LINK.sub(r"\1", "\n".join(body).strip().removesuffix("---").strip())
+        guides[marker.group(1)] = _SECTION_REF.sub("", _LINK.sub(r"\1", "\n".join(body).strip().removesuffix("---").strip()))
     return guides
 
 
@@ -92,15 +94,6 @@ class SectionHelpDialog(QDialog):
         root = QVBoxLayout(self)
         root.setContentsMargins(18, 18, 18, 18)
         root.setSpacing(THEME.space_xl)
-
-        label = QLabel(heading)
-        label.setStyleSheet(f"color: {THEME.text_primary}; font-size: {THEME.font_size_title}px; font-weight: bold;")
-        root.addWidget(label)
-
-        divider = QFrame()
-        divider.setFrameShape(QFrame.Shape.HLine)
-        divider.setStyleSheet(f"color: {THEME.border_color};")
-        root.addWidget(divider)
 
         self.body = QTextBrowser()
         self.body.setReadOnly(True)

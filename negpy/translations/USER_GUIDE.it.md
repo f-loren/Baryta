@@ -284,7 +284,7 @@ Scegli la parte dell'immagine da conservare, a mano o con il Ritaglio automatico
 
 Il Ritaglio automatico richiede che la luce dello scanner o il supporto sia la parte più luminosa della scansione. Lascia stare un fotogramma quando l'immagine è luminosa quanto la luce, o quando il fotogramma successivo occupa gran parte di un lato. Ritaglia a mano un fotogramma del genere, oppure usa **Bordo della pellicola** e rifila verso l'interno.
 
-<!-- panel:geometry src:a9debe08 -->
+<!-- panel:geometry src:a8b59a1e -->
 ### 4.2 Raddrizza
 
 Ruota l'immagine e mettila in bolla.
@@ -316,27 +316,24 @@ Corregge il colore della stampa, come fanno i filtri colorati di un ingranditore
 *   **Rimozione della dominante**: rimuove una dominante di colore diversa tra le parti scure e chiare dell'immagine. Parte da 0,5 (metà) sui negativi a colori e da 0 sulle diapositive. Foglie, cielo e acqua non contano come grigio, quindi mantengono il loro colore.
 *   **Filtro**: un filtro colorato, come sull'obiettivo della fotocamera per la pellicola in bianco e nero. Compare solo su un negativo a colori o una diapositiva a colori in B/N, e sostituisce i controlli precedenti. Ogni filtro scurisce i colori opposti al proprio. Giallo n. 8, Giallo intenso n. 15, Arancione n. 21 e Rosso n. 25 scuriscono un cielo blu, passo dopo passo. Il rosso rende anche scure le foglie e pallida la pelle. Giallo-verde n. 11 e Verde n. 58 schiariscono le foglie e scuriscono la pelle. Nessuno dà l'aspetto di una normale pellicola in bianco e nero.
 
-<!-- panel:tone src:9ed8d90b -->
+<!-- panel:tone src:b42caf7c -->
 ### 5.2 Tono: luminosità e contrasto
 
 Quanto è chiara o scura la stampa, e quanto contrasto ha.
 
-*   **Densità di stampa**: quanto è chiara o scura la stampa (il tempo di esposizione della camera oscura). Più basso è più chiaro.
-*   **Gradazione ISO-R**: contrasto (la gradazione della carta in camera oscura). Un numero più basso dà più contrasto; circa 110 è normale.
-*   **Auto** (la bacchetta, anche sulla barra della scheda Tono): **Densità automatica** e **Gradazione automatica** impostano luminosità e contrasto per ogni fotogramma, così un rullino stampa in modo uniforme. Un cursore mostra poi il valore automatico: spostalo per regolarlo, fai doppio clic per tornare indietro. Fai clic destro sulla bacchetta per attivarle o disattivarle entrambe. Il menu Auto contiene anche:
-    *   **Imposta obiettivi…**: la luminosità e il contrasto a cui punta Auto.
-    *   **Fissa densità/gradazione automatiche**: mantiene i valori automatici di questo fotogramma e disattiva Auto per esso.
-    *   **Mantieni il nero**: quando schiarisci le ombre, i neri più profondi restano neri.
-*   **Striscia di prova** (`Maiusc+T`): una griglia di versioni a diverse luminosità e contrasti. Fai clic su quella che preferisci. `Esc` la chiude.
-*   **Densità delle ombre** / **Densità delle alte luci**: scuriscono o schiariscono solo le ombre o le alte luci.
-*   **Aiuti alla stampa** (sezione ripiegabile):
-    *   **Globale / R / G / B**: R, G o B applica le gradazioni a un solo colore, per una dominante diversa tra ombre e alte luci. Chiudendo la sezione si torna a Globale.
+*   **Striscia di prova** (`Maiusc+T`): il fotogramma in una griglia di versioni più chiare, più scure, più dure e più morbide. Fai clic su quella che preferisci.
+*   **Densità di stampa**: spostala a destra per una stampa più chiara.
+*   **Gradazione ISO-R**: spostala a destra per più contrasto.
+*   **Densità delle ombre** / **Densità delle alte luci**: spostane una a destra per schiarire solo le ombre o solo le alte luci.
+*   **Auto** (la bacchetta): **Densità automatica** e **Gradazione automatica** impostano luminosità e contrasto per ogni fotogramma, così un rullino stampa in modo uniforme. Fai doppio clic su un cursore per tornare al valore automatico. Il menu della bacchetta ha anche **Imposta obiettivi…**, **Fissa densità/gradazione automatiche** e **Mantieni il nero**.
+*   **Aiuti alla stampa** (sezione ripiegabile): controlli da camera oscura per il lavoro fine.
+    *   **Globale / R / G / B**: applica i controlli di contrasto qui sotto a un solo colore.
     *   **Gradazione delle ombre** / **Gradazione delle alte luci**: contrasto solo nelle ombre o solo nelle alte luci.
     *   **Prelampeggiatura**: recupera il dettaglio nelle zone più luminose.
-    *   **Diffusione**: un alone morbido; le zone scure si espandono in quelle chiare.
-    *   **Maschera di contrasto**: apre le grandi zone scure e trattiene quelle grandi e chiare, conservando il dettaglio fine. In camera oscura, uno stampatore ottiene questo effetto con una maschera morbida e sfocata posta sul negativo. Nella stampa digitale, gli scanner Fujifilm Frontier ottengono un effetto simile con HyperTone. Le zone lontane dal grigio medio cambiano di più, quindi un fotogramma a basso contrasto cambia poco.
+    *   **Diffusione**: un alone morbido dalle zone chiare.
+    *   **Maschera di contrasto**: apre le grandi zone scure e trattiene quelle grandi e chiare.
 
-**Punto del bianco** e **Punto del nero** si trovano nel riquadro **Misurazione**, dentro il riquadro **Rullino** ([§10.3](#103-misurazione-negativo--positivo)).
+**Punto del bianco** e **Punto del nero** si trovano nel riquadro **Misurazione**, dentro il riquadro **Rullino**.
 
 ---
 
@@ -848,7 +845,7 @@ Esegue la scansione con una fotocamera su uno stativo di riproduzione, collegata
 *   **Pellicola** (con un Lento Dock): cosa fa il caricatore quando fai clic su Scansiona. **Fotogramma successivo** fa avanzare la pellicola di un fotogramma dopo ogni scansione. **Intera striscia** scansiona ogni fotogramma, poi espelle la striscia; Ferma la termina. Riprendi non sposta mai la pellicola. **Espelli** fa uscire la striscia. Il pulsante S del caricatore funziona come Scansiona.
 *   **Scatta Campo piatto**: dopo l'espulsione di un'intera striscia, fotografa il caricatore vuoto e lo salva come profilo di Campo piatto del rullino.
 
-<!-- panel:scan_light src:6e486298 -->
+<!-- panel:scan_light src:c68038b6 -->
 ### Preimpostazione
 
 Compare mentre è collegato uno Scanlight. Una preimpostazione contiene i livelli della luce e l'esposizione della fotocamera per un tipo di pellicola.

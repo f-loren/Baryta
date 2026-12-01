@@ -120,6 +120,12 @@ def _arrange_tone(tone) -> None:
         aids.addWidget(slider)
     _take(tone.ch_btn)
     tone.darkroom_fold = _lead_fold(layout, tone.aids_fold, tone.ch_btn)
+    # Brightness, Shadows and Highlights grow lighter to the right, as Contrast grows stronger: the
+    # values keep NegPy's density, where a higher number prints darker.
+    for slider in (tone.density_slider, tone.shadow_density_slider, tone.highlight_density_slider):
+        slider.slider.setInvertedAppearance(True)
+        slider.slider.setInvertedControls(True)
+        slider.set_default(slider.default_value())
     # Contrast reads as a plain number: the ISO-R unit means nothing outside a darkroom.
     for slider in (tone.grade_slider, tone.grade_trim_slider, tone.shadow_grade_slider, tone.highlight_grade_slider):
         slider.spin.setSuffix("")

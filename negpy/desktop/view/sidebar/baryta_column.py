@@ -7,6 +7,7 @@ Every card stays NegPy's own; this module only moves widgets after RightPanel bu
 keeps its own layout code.
 """
 
+import weakref
 from string import capwords
 
 import numpy as np
@@ -16,8 +17,10 @@ from PyQt6.QtCore import QEvent, QObject, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QColor, QPainter, QPainterPath, QPen, QTextDocumentFragment
 from PyQt6.QtWidgets import (
     QAbstractButton,
+    QBoxLayout,
     QGraphicsOpacityEffect,
     QHBoxLayout,
+    QLabel,
     QMenu,
     QScrollArea,
     QStackedWidget,
@@ -50,6 +53,8 @@ CROP_TAB = "geometry"
 # Frame tabs with no button, so Tone, Color, Finish and Dust fit in one row: Crop opens the first,
 # the toolbar's menu the others.
 HIDDEN_TABS = (CROP_TAB, "favourites", "history")
+# Words a sub-header keeps in capitals when it leaves all-caps.
+_ACRONYMS = {"LED", "RGB", "ICC", "DX", "RAW", "HDR", "ISO", "ISO-R", "UV", "IR", "LUT"}
 # (tab key, icon, tooltip) of the tabs the toolbar's menu opens, beside Undo and Redo.
 MENU_TABS = (
     ("favourites", "fa5s.star", tr("Your favorite controls from every card, on one page")),
@@ -68,7 +73,7 @@ def apply_column_layout(right) -> None:
         if not isinstance(section, TabHeader):
             _quiet_header(section)
         else:
-            _inset_tab_header(section)
+            _inset_tab_header(section, right.roll_section.isAncestorOf(section))
     cp = right.controls_panel
     # The faint charts behind the Tone, Filtration and Paper Response titles; Analysis shows the print.
     for chart in (cp.tone_histogram, cp.color_histogram, cp.paper_curve):
@@ -148,7 +153,9 @@ def _build_develop_column(right) -> None:
     col.addStretch(1)
     right.develop_scroll = QScrollArea()
     right.develop_scroll.setWidgetResizable(True)
+    right.develop_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     right.develop_scroll.setWidget(column)
+    _RowWrap(right.develop_scroll)
     page_layout.addWidget(right.develop_scroll, 1)
 
     right.crop_view = _CropView(right, browse, crop_header)
@@ -157,22 +164,43 @@ def _build_develop_column(right) -> None:
 
 
 def _title_case_folds(right) -> None:
-    """FoldButton upper-cases its label. The catalog still holds the label's own case."""
+    """FoldButton and section_subheader upper-case their label. The catalog still holds the label's own case."""
     from negpy.kernel.system import i18n
 
     own_case = {text.upper(): text for text in i18n._messages.values()}
+    sentence = i18n.language() != "en"
+
+    def own(text: str) -> str:
+        text = own_case.get(text, text)
+        if not text.isupper():
+            return text
+        words = [w if w in _ACRONYMS else w.lower() for w in text.split(" ")]
+        return " ".join(
+            [words[0][:1].upper() + words[0][1:]]
+            + (words[1:] if sentence else [capwords(w) if w not in _ACRONYMS else w for w in words[1:]])
+        )
+
     for fold in right.findChildren(FoldButton):
         if fold.text():
-            fold.setText(own_case.get(fold.text(), capwords(fold.text())))
+            fold.setText(own(fold.text()))
             fold.updateGeometry()
+    # section_subheader's rule; header_row trims its margin to 1px.
+    subheader_rule = f"color: {THEME.text_secondary}; font-weight: {THEME.weight_semibold}; margin-top:"
+    for label in right.findChildren(QLabel):
+        if subheader_rule in label.styleSheet() and label.text().isupper() and "<" not in label.text():
+            # Some sub-headers count their items, so their text changes after this.
+            # A weak reference, as a closure over the label would tie it to itself in a cycle.
+            ref = weakref.ref(label)
+            label.setText = lambda text, ref=ref: QLabel.setText(ref(), own(text))
+            label.setText(label.text())
 
 
 class _StateLine(QObject):
     """The tab header's 'n of m edited' line shows only while a card is edited, as the edited dot does."""
 
-    def __init__(self, header: TabHeader) -> None:
+    def __init__(self, header: TabHeader, whole: bool = False) -> None:
         super().__init__(header)
-        self._header = header
+        self._header, self._whole = header, whole
         header.edited_dot.installEventFilter(self)
         self._sync()
 
@@ -182,11 +210,15 @@ class _StateLine(QObject):
         return False
 
     def _sync(self) -> None:
-        self._header.title_label.setVisible(not self._header.edited_dot.isHidden())
+        edited = not self._header.edited_dot.isHidden()
+        self._header.title_label.setVisible(edited)
+        if self._whole:
+            # Inside the Roll card the header has nothing else to say: its title is the card's.
+            self._header.setVisible(edited)
 
 
-def _inset_tab_header(header: TabHeader) -> None:
-    _StateLine(header)
+def _inset_tab_header(header: TabHeader, whole: bool = False) -> None:
+    _StateLine(header, whole)
     """The state line and its tracks take the cards' inset, as the cards have no frame to reach the panel edge."""
     native = header._set_lead_visible
 
@@ -244,6 +276,55 @@ def _setup_row(right) -> QWidget:
     return row_widget
 
 
+class _RowWrap(QObject):
+    """The column never scrolls sideways. A row that leads with a label and does not fit the column
+    puts the label on a line of its own above the row, as a sub-header over its buttons."""
+
+    def __init__(self, scroll: QScrollArea) -> None:
+        super().__init__(scroll)
+        self._scroll, self._pending = scroll, False
+        scroll.viewport().installEventFilter(self)
+        scroll.widget().installEventFilter(self)
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        if self.__dict__ and not self._pending and event.type() in (QEvent.Type.Resize, QEvent.Type.Show):
+            self._pending = True
+            QTimer.singleShot(0, self.wrap)
+        return False
+
+    def wrap(self) -> None:
+        self._pending = False
+        if sip.isdeleted(self._scroll):
+            return
+        column, room = self._scroll.widget(), self._scroll.viewport().width()
+        # Hidden cards have no geometry to measure a row's inset by, so the column's own minimum decides.
+        rows = [row for row in column.findChildren(QHBoxLayout) if self._wrappable(row)]
+        for row in sorted(rows, key=lambda r: r.minimumSize().width(), reverse=True):
+            before = column.minimumSizeHint().width()
+            if before <= room:
+                return
+            self._unwrap_label(row)
+            if column.minimumSizeHint().width() >= before:
+                return  # The widest row was not what held the column wide.
+
+    @staticmethod
+    def _wrappable(row: QHBoxLayout) -> bool:
+        return row.count() > 1 and isinstance(row.itemAt(0).widget(), QLabel) and isinstance(row.parent(), QBoxLayout)
+
+    @staticmethod
+    def _unwrap_label(row: QHBoxLayout) -> None:
+        label, parent = row.itemAt(0).widget(), row.parent()
+        row.removeWidget(label)
+        parent.insertWidget(parent.indexOf(row), label)
+        if "margin-top: 1px;" in label.styleSheet():
+            # A header_row's top margin sits on the row; it goes back to the sub-header.
+            label.setStyleSheet(label.styleSheet().replace("margin-top: 1px;", f"margin-top: {THEME.space_xl}px;"))
+            margins = row.contentsMargins()
+            row.setContentsMargins(margins.left(), 0, margins.right(), margins.bottom())
+        for i in range(row.count()):
+            row.setStretch(i, 1)
+
+
 class _HistogramStrip(QWidget):
     """The print's histogram in the closed Analysis header, so the chart opens with a click on it."""
 
@@ -256,12 +337,12 @@ class _HistogramStrip(QWidget):
     def paintEvent(self, event) -> None:  # noqa: N802
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(THEME.bg_input))
-        painter.drawRoundedRect(self.rect(), THEME.radius_md, THEME.radius_md)
         counts = self._curve._output_counts
         if counts is None:
             return
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(THEME.bg_input))
+        painter.drawRoundedRect(self.rect(), THEME.radius_md, THEME.radius_md)
         # Log counts, so a strip this low still shows the tones beside the tallest peak.
         rows = np.log1p(np.asarray(counts, dtype=float))
         top = float(rows.max())
@@ -370,6 +451,19 @@ def add_tabs_to_menu(window) -> None:
         menu.insertAction(after, action)
         toolbar._menu_tip(action, tip, f"tab_{key}")
         action.triggered.connect(lambda _checked=False, key=key: window.right_panel.show_tab_by_key(key))
+
+
+def gate_frame_tools(window) -> None:
+    """Tools and the view choice act on an open frame, so they gray out while none is open."""
+    toolbar = window.toolbar
+
+    def sync() -> None:
+        has_frame = bool(toolbar.session.state.current_file_path)
+        toolbar.btn_tools.setEnabled(has_frame)
+        toolbar.source_choice.setEnabled(has_frame)
+
+    toolbar.session.state_changed.connect(sync)
+    sync()
 
 
 def tour_on_the_column(window) -> None:
