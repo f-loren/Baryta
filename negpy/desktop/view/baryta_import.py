@@ -1,11 +1,16 @@
 """Baryta's first views: one prompt in an empty window, then a new roll on the Light Table, with every frame converted."""
 
-from PyQt6.QtCore import QTimer
-from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QLabel, QPushButton
 
-from negpy.desktop.view.styles.templates import icon_text, wrap_tooltip
+from negpy.desktop.view.styles.templates import hint_label, icon_text, wrap_tooltip
+from negpy.desktop.view.styles.theme import THEME
 from negpy.features.exposure.analysis import STRIP_DENSITIES, STRIP_GRADES
 from negpy.kernel.system.i18n import tr
+from negpy.kernel.system.paths import get_resource_path
+
+LOGO_SIZE = 76
 
 
 def show_new_rolls_converted(window) -> None:
@@ -65,6 +70,8 @@ def one_prompt_on_first_launch(window) -> None:
     empty.load_btn.clicked.disconnect()
     empty.load_btn.clicked.connect(window.right_panel.library_tree.prompt_import_folder)
     empty.tour_btn.hide()
+    _welcome(empty)
+    _hide_strip_until_files(window)
     for button in window.right_panel.library_tree.empty_label.findChildren(QPushButton):
         button.hide()
 
@@ -76,3 +83,36 @@ def plain_strip_labels() -> list[tuple[str, str]]:
     # A higher ISO-R grade prints softer.
     grade = {0: tr("Harder"), last_g: tr("Softer")}
     return [(density.get(d, ""), grade.get(g, "")) for g in range(last_g + 1) for d in range(last_d + 1)]
+
+
+def _welcome(empty) -> None:
+    """The logo, the name and a sentence over the button, and the three steps of the work under it."""
+    layout = empty.layout()
+    logo = QLabel()
+    logo.setPixmap(QIcon(get_resource_path("media/icons/icon.svg")).pixmap(LOGO_SIZE, LOGO_SIZE))
+    title = QLabel(tr("Baryta"))
+    title.setStyleSheet(f"color: {THEME.text_primary}; font-size: {THEME.font_size_display}px; font-weight: {THEME.weight_semibold};")
+    lead = QLabel(tr("Develop your film scans into prints."))
+    lead.setStyleSheet(f"color: {THEME.text_secondary}; font-size: {THEME.font_size_header}px;")
+    for at, widget in enumerate((logo, title, lead)):
+        layout.insertWidget(at, widget, alignment=Qt.AlignmentFlag.AlignHCenter)
+    steps = hint_label(tr("1 Open a roll · 2 Check the contact sheet · 3 Fix the frames that stand out"))
+    steps.setWordWrap(False)
+    layout.addSpacing(THEME.space_xl)
+    layout.addWidget(steps, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+
+def _hide_strip_until_files(window) -> None:
+    """With no frame loaded the Film Strip is an empty band, so it stays closed. A saved choice to close it holds."""
+    from negpy.desktop.view.main_window import _STRIP_EXPANDED_KEY
+
+    session = window.controller.session
+
+    def sync() -> None:
+        wanted = bool(session.repo.get_global_setting(_STRIP_EXPANDED_KEY, True)) and bool(window.state.uploaded_files)
+        if wanted != window.film_strip_expanded():
+            window.set_film_strip_expanded(wanted, persist=False)
+
+    session.files_changed.connect(sync)
+    session.session_emptied.connect(sync)
+    sync()

@@ -159,6 +159,8 @@ class ThemeConfig:
     slider_track: str = "#5A5D61"
     # Top and bottom padding of a text or icon button; default_button_height() measures the result.
     button_pad_y: int = 9
+    # The empty window's title.
+    font_size_display: int = 22
     # The swatch a new user starts on, an index into canvas/toolbar.CANVAS_COLORS: Dark Gray, Light Gray by day.
     canvas_bg_default: int = 1
 
