@@ -164,3 +164,25 @@ QPushButton#collapsible_header:checked,
 QPushButton#collapsible_header[checkable="false"]:hover {
     background-color: transparent;
 }
+
+/* Dialogs sit on the card ground with room round their content. A native window keeps square corners. */
+QDialog,
+QMessageBox {
+    background-color: @bg_card;
+}
+
+QDialog {
+    padding: @space_xlpx;
+}
+
+QDialog#command_palette {
+    padding: 0px;
+}
+
+QMessageBox {
+    padding: @space_xlpx;
+}
+
+QMessageBox QLabel {
+    color: @text_secondary;
+}
