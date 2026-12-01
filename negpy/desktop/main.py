@@ -1,5 +1,6 @@
 from negpy.kernel.system.i18n import configure, install_qt_translations, tr
 from negpy.kernel.system.brand import APP_NAME, seed_defaults, use_plain_names
+from negpy.desktop.view.styles.baryta_icons import use_phosphor_icons
 import html
 import os
 import re
@@ -288,6 +289,7 @@ def main() -> None:
         repo.initialize()
         seed_defaults(repo)
         use_plain_names(configure(str(repo.get_global_setting("ui_language", "system") or "system")))
+        use_phosphor_icons()
         from negpy.desktop.view.styles.theme import apply_appearance
 
         apply_appearance(str(repo.get_global_setting("ui_appearance", "night") or "night"))

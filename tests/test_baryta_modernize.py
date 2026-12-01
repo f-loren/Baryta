@@ -24,3 +24,23 @@ def test_the_new_bar_is_the_stock_bar_without_export():
 def test_load_toolbar_items_keeps_export_off_the_new_bar():
     repo = _Repo({k: BARYTA_DEFAULTS[k] for k in ("toolbar_items", "toolbar_added_items")})
     assert "export" not in load_toolbar_items(repo)
+
+
+def test_every_icon_in_the_table_exists_in_phosphor():
+    import json
+    from pathlib import Path
+
+    import qtawesome
+
+    from negpy.desktop.view.styles.baryta_icons import PHOSPHOR
+
+    charmap = json.loads((Path(qtawesome.__file__).parent / "fonts" / "phosphor-charmap-1.3.0.json").read_text())
+    assert [name for name in PHOSPHOR.values() if name.removeprefix("ph.") not in charmap] == []
+
+
+def test_importing_the_icon_table_leaves_the_theme_alone():
+    import subprocess
+    import sys
+
+    code = "import sys, negpy.desktop.view.styles.baryta_icons; sys.exit('negpy.desktop.view.styles.theme' in sys.modules)"
+    assert subprocess.run([sys.executable, "-c", code]).returncode == 0
