@@ -7,18 +7,19 @@ Every card stays NegPy's own; this module only moves widgets after RightPanel bu
 keeps its own layout code.
 """
 
+from string import capwords
+
 import numpy as np
 import qtawesome as qta
 from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, QSize, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QAction, QPainter, QPainterPath, QPen, QTextDocumentFragment
+from PyQt6.QtGui import QAction, QColor, QPainter, QPainterPath, QPen, QTextDocumentFragment
 from PyQt6.QtWidgets import (
     QAbstractButton,
     QGraphicsOpacityEffect,
     QHBoxLayout,
     QMenu,
     QScrollArea,
-    QSizePolicy,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -30,6 +31,7 @@ from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.sidebar.scan_setup import ScanSetupSidebar
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection, make_section
 from negpy.desktop.view.widgets.elided_label import ElidedLabel
+from negpy.desktop.view.widgets.fold import FoldButton
 from negpy.desktop.view.widgets.overflow_bar import OverflowBar
 from negpy.desktop.view.widgets.panel_tab import PanelTab
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
@@ -41,6 +43,8 @@ ROLL_KEY = "baryta_roll"
 VIEW_GROUPS = ("export", "metadata")
 # The panel's first width, before the user drags it; the cards fit down to RightPanel's minimum.
 PANEL_WIDTH = 380
+# The closed Analysis card's histogram well.
+STRIP_HEIGHT = 26
 # The Frame tab that the top bar's Crop opens instead of a tab of its own.
 CROP_TAB = "geometry"
 # Frame tabs with no button, so Tone, Color, Finish and Dust fit in one row: Crop opens the first,
@@ -58,6 +62,7 @@ def apply_column_layout(right) -> None:
     right.group_switcher.hide()
     _build_develop_column(right)
     _cap_width(right)
+    _title_case_folds(right)
     for section in right.findChildren(CollapsibleSection):
         # A tab's header row is a toolbar, so its tracks stay in view.
         if not isinstance(section, TabHeader):
@@ -151,7 +156,37 @@ def _build_develop_column(right) -> None:
     _histogram_strip(right)
 
 
+def _title_case_folds(right) -> None:
+    """FoldButton upper-cases its label. The catalog still holds the label's own case."""
+    from negpy.kernel.system import i18n
+
+    own_case = {text.upper(): text for text in i18n._messages.values()}
+    for fold in right.findChildren(FoldButton):
+        if fold.text():
+            fold.setText(own_case.get(fold.text(), capwords(fold.text())))
+            fold.updateGeometry()
+
+
+class _StateLine(QObject):
+    """The tab header's 'n of m edited' line shows only while a card is edited, as the edited dot does."""
+
+    def __init__(self, header: TabHeader) -> None:
+        super().__init__(header)
+        self._header = header
+        header.edited_dot.installEventFilter(self)
+        self._sync()
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        if self.__dict__ and event.type() in (QEvent.Type.ShowToParent, QEvent.Type.HideToParent):
+            self._sync()
+        return False
+
+    def _sync(self) -> None:
+        self._header.title_label.setVisible(not self._header.edited_dot.isHidden())
+
+
 def _inset_tab_header(header: TabHeader) -> None:
+    _StateLine(header)
     """The state line and its tracks take the cards' inset, as the cards have no frame to reach the panel edge."""
     native = header._set_lead_visible
 
@@ -216,9 +251,14 @@ class _HistogramStrip(QWidget):
         super().__init__()
         self._curve = curve
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.setFixedHeight(STRIP_HEIGHT)
 
     def paintEvent(self, event) -> None:  # noqa: N802
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(THEME.bg_input))
+        painter.drawRoundedRect(self.rect(), THEME.radius_md, THEME.radius_md)
         counts = self._curve._output_counts
         if counts is None:
             return
@@ -227,8 +267,6 @@ class _HistogramStrip(QWidget):
         top = float(rows.max())
         if top <= 0:
             return
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         w, h = self.width(), self.height()
         for row, color in ((3, THEME.text_secondary), (0, THEME.channel_red), (1, THEME.channel_green), (2, THEME.channel_blue)):
             data = rows[row] / top
@@ -243,16 +281,37 @@ class _HistogramStrip(QWidget):
             painter.drawPath(path)
 
 
+class _StripPlacer(QObject):
+    """Lays the strip over the header between the title and the chevron, under the header's action icons,
+    which are faded but still take room in the header's row."""
+
+    def __init__(self, section: CollapsibleSection, strip: QWidget) -> None:
+        super().__init__(strip)
+        self._section, self._strip = section, strip
+        section.toggle_button.installEventFilter(self)
+        self._place()
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        if self.__dict__ and event.type() in (QEvent.Type.Resize, QEvent.Type.Show, QEvent.Type.LayoutRequest):
+            QTimer.singleShot(0, self._place)
+        return False
+
+    def _place(self) -> None:
+        if sip.isdeleted(self._strip):
+            return
+        header, title, chevron = self._section.toggle_button, self._section.title_label, self._section.chevron_label
+        left = title.geometry().right() + THEME.space_lg
+        right = (chevron.geometry().left() if chevron is not None else header.width()) - THEME.space_lg
+        self._strip.setGeometry(left, (header.height() - STRIP_HEIGHT) // 2, max(0, right - left), STRIP_HEIGHT)
+        self._strip.lower()
+
+
 def _histogram_strip(right) -> None:
     """Closed, the Analysis card shows the histogram in its header; open, the full chart."""
     section, curve = right.analysis_section, right.curve_widget
     strip = _HistogramStrip(curve)
-    header = section.toggle_button.layout()
-    at = header.indexOf(section.title_label) + 1
-    # The strip takes the room of the header's stretch.
-    if header.itemAt(at).spacerItem() is not None:
-        header.takeAt(at)
-    header.insertWidget(at, strip, 1)
+    strip.setParent(section.toggle_button)
+    _StripPlacer(section, strip)
     native = curve.set_output_histogram
 
     def set_output_histogram(bins) -> None:

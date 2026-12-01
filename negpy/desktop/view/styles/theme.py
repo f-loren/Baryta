@@ -159,6 +159,9 @@ class ThemeConfig:
     slider_track: str = "#5A5D61"
     # Top and bottom padding of a text or icon button; default_button_height() measures the result.
     button_pad_y: int = 9
+    # The current right-panel tab's chip. NegPy paints it in the accent.
+    tab_chip: str = "#724241"
+    tab_chip_text: str = "#FFFFFF"
     # The empty window's title.
     font_size_display: int = 22
     # The swatch a new user starts on, an index into canvas/toolbar.CANVAS_COLORS: Dark Gray, Light Gray by day.
@@ -177,8 +180,10 @@ NIGHT_COLORS: Dict[str, Any] = {
     "bg_selected": "#343639",
     "bg_hover": "#383A3D",
     "bg_menu_selected": "#404245",
-    "bg_checked": "#3A372F",
-    "bg_checked_hover": "#433F37",
+    "bg_checked": "#3E4043",
+    "bg_checked_hover": "#47494C",
+    "tab_chip": "#343639",
+    "tab_chip_text": "#ECE6D6",
     "border_checked": "#8C8678",
     "border_checked_hover": "#ECE6D6",
     "bg_primary": "#ECE6D6",
@@ -218,8 +223,10 @@ DAY_COLORS: Dict[str, str] = {
     "bg_selected": "#D6CCB6",
     "bg_hover": "#DCD3BF",
     "bg_menu_selected": "#CFC4AC",
-    "bg_checked": "#EBD6BC",
-    "bg_checked_hover": "#E3C8A6",
+    "bg_checked": "#D6CCB6",
+    "bg_checked_hover": "#CCC1A9",
+    "tab_chip": "#D6CCB6",
+    "tab_chip_text": "#141210",
     "border_checked": "#3B362E",
     "border_checked_hover": "#141210",
     "bg_primary": "#C8743A",
