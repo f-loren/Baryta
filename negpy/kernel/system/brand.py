@@ -16,6 +16,10 @@ BARYTA_DEFAULTS = {
     "library_autoload_folders": True,
     "section_expanded_analysis": False,
     "section_expanded_analysis_roll": False,
+    # NegPy's stock bar without the second Export: the top bar has one. The added-items record
+    # keeps load_toolbar_items from putting Export (and Roll Average) back.
+    "toolbar_items": ["prev", "position", "next", "zoom", "tools", "source"],
+    "toolbar_added_items": ["average", "export", "tools"],
 }
 # Languages that join a word to the next one (no spaces, or Korean particles), so a name has no word edge.
 _JOINED = ("ja", "ko", "zh_CN")
