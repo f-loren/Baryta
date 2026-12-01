@@ -216,6 +216,9 @@ class ExportConfig:
         )
         object.__setattr__(self, "output_mode", coerce_enum(ExportPresetOutputMode, self.output_mode, ExportPresetOutputMode.ABSOLUTE))
         object.__setattr__(self, "tiff_compression", coerce_enum(TiffCompression, self.tiff_compression, TiffCompression.ZIP))
+        # Free is a crop ratio; as a paper ratio it read as a square page.
+        if self.paper_aspect_ratio == AspectRatio.FREE:
+            object.__setattr__(self, "paper_aspect_ratio", AspectRatio.ORIGINAL)
 
 
 @dataclass
@@ -268,6 +271,8 @@ class ExportPreset:
         self.export_resolution_mode = coerce_enum(ExportResolutionMode, self.export_resolution_mode, ExportResolutionMode.ORIGINAL)
         self.output_mode = coerce_enum(ExportPresetOutputMode, self.output_mode, ExportPresetOutputMode.SAME_AS_SOURCE)
         self.tiff_compression = coerce_enum(TiffCompression, self.tiff_compression, TiffCompression.ZIP)
+        if self.paper_aspect_ratio == AspectRatio.FREE:
+            self.paper_aspect_ratio = AspectRatio.ORIGINAL
 
     def to_dict(self) -> Dict[str, Any]:
         return {

@@ -995,7 +995,7 @@ class MainWindow(QMainWindow):
             self.canvas.hud.update_info("", "")
             return
         self.canvas.hud.set_advisory(self._canvas_advisory())
-        w, h = st.original_res
+        h, w = st.original_res
         proof = ""
         if st.soft_proof_enabled:
             proof = os.path.splitext(os.path.basename(st.proof_icc_path))[0] if st.proof_icc_path else tr("Export profile")
@@ -1004,7 +1004,7 @@ class MainWindow(QMainWindow):
                 st.canvas_info_level,
                 st.config,
                 os.path.basename(st.current_file_path),
-                f"{w} x {h} px",
+                f"{w} × {h} px",
                 self.canvas.overlay.recipe(brief=st.canvas_info_level == INFO_BASIC, with_frame=False),
                 frame_position(self.controller.session.asset_model, st.selected_file_idx),
                 proof,
@@ -1089,12 +1089,20 @@ class MainWindow(QMainWindow):
                 return
         event.ignore()
 
+    def _import_dropped_folder(self, folder: str) -> None:
+        """A dropped folder becomes a roll, as on the Library; one that holds only subfolders
+        imports them, and the Library shows where they went."""
+        from negpy.services.assets.library import folder_counts
+
+        images, _ = folder_counts(folder)
+        if self.right_panel.library_tree.import_folder(folder) and not images:
+            self.show_library(False)
+
     def dropEvent(self, event) -> None:
         paths = [u.toLocalFile() for u in event.mimeData().urls()]
         if len(paths) == 1 and os.path.isdir(paths[0]):
-            # The same courtesy as Add folder: a dropped folder that only holds subfolders shows
-            # them rather than reporting that it found nothing.
-            self.file_browser.open_or_browse(paths[0])
+            # After the OS drag session ends, since the import can open a modal.
+            QTimer.singleShot(0, lambda: self._import_dropped_folder(paths[0]))
         elif paths:
             self.controller.request_asset_discovery(paths, auto_open=True, user_add=True)
         event.acceptProposedAction()
