@@ -26,7 +26,7 @@ def _image(tab, width: int, height: int = 38):
     return tab.grab().toImage()
 
 
-def test_a_checked_tab_takes_the_accent_chip(qapp):
+def test_a_checked_tab_takes_the_tab_chip(qapp):
     tab = PanelTab("mdi6.crop", "Geometry")
     # At its own minimum width the icon starts past the probe, whatever the font's metrics.
     width = PanelTab.min_width(["Geometry"], stacked=False)
@@ -34,8 +34,8 @@ def test_a_checked_tab_takes_the_accent_chip(qapp):
     rest = _image(tab, width).pixelColor(*probe).name()
     tab.setChecked(True)
 
-    assert rest != QColor(THEME.bg_primary).name()
-    assert _image(tab, width).pixelColor(*probe).name() == QColor(THEME.bg_primary).name()
+    assert rest != QColor(THEME.tab_chip).name()
+    assert _image(tab, width).pixelColor(*probe).name() == QColor(THEME.tab_chip).name()
 
 
 def test_the_edit_dot_stays_inside_the_chip_of_a_narrow_tab(qapp):
