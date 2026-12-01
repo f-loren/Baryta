@@ -1,0 +1,166 @@
+/* Baryta's look over NegPy's modern_dark.qss. load_stylesheet appends this file, so a rule here
+   wins over a NegPy rule of the same specificity. modern_dark.qss stays as NegPy ships it. */
+
+QDockWidget::title {
+    color: @text_primary;
+}
+
+/* A button at rest is a raised fill with no edge. */
+QPushButton {
+    background-color: @bg_header;
+    border: 1px solid transparent;
+    padding: @button_pad_ypx 12px;
+}
+
+QPushButton:hover {
+    background-color: @bg_selected;
+    border: 1px solid transparent;
+}
+
+QPushButton:pressed {
+    color: @text_primary;
+}
+
+QPushButton:checked,
+QPushButton:checked:hover {
+    border: 1px solid transparent;
+}
+
+QPushButton[checkable="true"]:hover:!checked {
+    background-color: @bg_selected;
+    border: 1px solid transparent;
+}
+
+QPushButton#scan_btn:pressed {
+    background-color: @bg_primary_hover;
+}
+
+QToolButton:hover {
+    background-color: @bg_selected;
+    border: 1px solid transparent;
+}
+
+QToolButton:checked,
+QToolButton:checked:hover {
+    border: 1px solid transparent;
+}
+
+QToolButton[boxed="true"] {
+    background-color: @bg_header;
+    border: 1px solid transparent;
+}
+
+QToolButton[boxed="true"]:hover {
+    background-color: @bg_selected;
+    border: 1px solid transparent;
+}
+
+QToolButton[filtering="true"],
+QToolButton[filtering="true"]:hover {
+    border: 1px solid transparent;
+}
+
+/* A panel slider paints its own track: a thin line, a fill from the default to the handle and a
+   tick at the default (_NoScrollSlider.paintEvent). The style draws only the handle over it. */
+QSlider[painted="true"]::groove:horizontal,
+QSlider[painted="true"]::sub-page:horizontal,
+QSlider#neutral_slider[painted="true"]::groove:horizontal,
+QSlider#cyan_slider[painted="true"]::groove:horizontal,
+QSlider#magenta_slider[painted="true"]::groove:horizontal,
+QSlider#yellow_slider[painted="true"]::groove:horizontal {
+    background: transparent;
+}
+
+/* The handle is a solid knob in the slider's color, with a 2px edge of panel ground. */
+QSlider::handle:horizontal {
+    background: @slider_handle;
+    border: 2px solid @bg_panel;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0;
+    border-radius: 10px;
+}
+
+QSlider::handle:horizontal:hover,
+QSlider::handle:horizontal:pressed {
+    background: @slider_handle;
+}
+
+QSlider::handle:horizontal:disabled {
+    background: @slider_disabled;
+}
+
+QSlider::sub-page:horizontal {
+    background: @bg_primary;
+    border-radius: 2px;
+}
+
+QSlider::sub-page:horizontal:disabled {
+    background: @border_color;
+}
+
+/* The top bar's Reset: the one red button, a dark safelight. */
+QPushButton#baryta_reset {
+    background-color: @bg_reset;
+    color: @mark_photo;
+}
+
+QPushButton#baryta_reset:hover,
+QPushButton#baryta_reset:pressed {
+    background-color: @bg_reset_hover;
+    border: 1px solid transparent;
+}
+
+/* text_on_accent is dark in Baryta: a highlight takes the body text. */
+QComboBox QAbstractItemView {
+    selection-color: @text_primary;
+}
+
+QComboBox QAbstractItemView::item:selected,
+QComboBox QAbstractItemView::item:hover,
+QMenu::item:selected {
+    color: @text_primary;
+}
+
+/* Sections sit on the panel ground; a hairline over each header splits them. */
+QFrame#collapsible_content {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+}
+
+/* The one accent fill in a panel. */
+QPushButton[primary="true"], QToolButton[primary="true"],
+QPushButton[primary="true"]:hover, QToolButton[primary="true"]:hover {
+    border: 1px solid transparent;
+}
+
+QPushButton[primary="true"]:pressed, QToolButton[primary="true"]:pressed {
+    background-color: @bg_primary_hover;
+    border: 1px solid transparent;
+}
+
+QPushButton[primary="true"]:disabled, QToolButton[primary="true"]:disabled {
+    background-color: @bg_header;
+    border: 1px solid transparent;
+}
+
+QPushButton#collapsible_header {
+    background-color: transparent;
+    border: none;
+    border-top: 1px solid @border_input;
+    border-radius: 0;
+}
+
+QPushButton#collapsible_header[checkable="true"]:!checked {
+    border-radius: 0;
+}
+
+QPushButton#collapsible_header:hover {
+    background-color: @header_veil_hover;
+}
+
+QPushButton#collapsible_header:checked,
+QPushButton#collapsible_header[checkable="false"]:hover {
+    background-color: transparent;
+}

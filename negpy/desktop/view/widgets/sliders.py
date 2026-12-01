@@ -37,7 +37,7 @@ _RESET_HINT = f'<div style="color:{THEME.text_secondary};">{tr("Double-click to 
 _EMIT_INTERVAL_MS = 33
 # Longest a moving drag waits for a render: without it a steady drag renders only when it pauses.
 _MAX_WAIT_MS = 66
-# Handle diameter; mirrors the QSlider::handle width plus its edge in modern_dark.qss.
+# Handle diameter; mirrors the QSlider::handle width plus its edge in baryta.qss.
 _HANDLE_W = 20
 _TRACK_H = 6
 _TICK_H = 14

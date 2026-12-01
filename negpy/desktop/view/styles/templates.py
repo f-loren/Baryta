@@ -104,9 +104,10 @@ def load_stylesheet() -> str:
     """modern_dark.qss with @theme tokens and icon placeholders resolved."""
     from negpy.kernel.system.paths import get_resource_path
 
-    qss_path = get_resource_path("negpy/desktop/view/styles/modern_dark.qss")
-    with open(qss_path, "r", encoding="utf-8") as f:
-        qss = f.read()
+    qss = ""
+    for name in ("modern_dark.qss", "baryta.qss"):
+        with open(get_resource_path(f"negpy/desktop/view/styles/{name}"), "r", encoding="utf-8") as f:
+            qss += f.read()
     # Longest token name first so a shorter one can't clobber its prefix. Ints substitute
     # bare, so a size token is written with its unit attached: `font-size: @font_size_basepx`.
     for f_ in sorted(dataclasses.fields(THEME), key=lambda f_: -len(f_.name)):
