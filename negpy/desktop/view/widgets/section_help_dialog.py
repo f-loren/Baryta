@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Optional
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor, QTextListFormat, QTextTable
+from PyQt6.QtGui import QColor, QFont, QTextBlockFormat, QTextCharFormat, QTextCursor, QTextFormat, QTextListFormat, QTextTable
 from PyQt6.QtWidgets import QDialog, QFrame, QHBoxLayout, QPushButton, QTextBrowser, QVBoxLayout, QWidget
 
 from negpy.desktop.view.styles.templates import pin_dialog_default
@@ -80,6 +80,13 @@ def guide_markdown(key: str) -> str:
     return brand(_guides().get(key, ""), _localized_guides("en").get(key, ""))
 
 
+def _fragments(block):
+    it = block.begin()
+    while not it.atEnd():
+        yield it.fragment()
+        it += 1
+
+
 class SectionHelpDialog(QDialog):
     """Modal reference for one panel, rendered from the user guide."""
 
@@ -92,7 +99,7 @@ class SectionHelpDialog(QDialog):
         self.resize(720, 720)
 
         root = QVBoxLayout(self)
-        root.setContentsMargins(18, 18, 18, 18)
+        root.setContentsMargins(THEME.space_2xl * 2, THEME.space_2xl * 2, THEME.space_2xl * 2, THEME.space_2xl)
         root.setSpacing(THEME.space_xl)
 
         self.body = QTextBrowser()
@@ -115,12 +122,34 @@ class SectionHelpDialog(QDialog):
         # The importer draws '*' items as hollow circles a full tab in; the app's lists are discs at a short indent.
         doc = self.body.document()
         doc.setIndentWidth(THEME.space_2xl + THEME.space_sm)
+        names = QTextCharFormat()
+        names.setForeground(QColor(THEME.text_primary))
+        lead = QTextCharFormat(names)
+        lead.setProperty(QTextFormat.Property.FontPixelSize, THEME.font_size_header)
         block = doc.begin()
         while block.isValid():
             if (lst := block.textList()) is not None and lst.format().style() != QTextListFormat.Style.ListDisc:
                 fmt = lst.format()
                 fmt.setStyle(QTextListFormat.Style.ListDisc)
                 lst.setFormat(fmt)
+            # The importer sets lines tight and items flush; a guide reads as a list of separate controls.
+            spacing = block.blockFormat()
+            spacing.setLineHeight(145, QTextBlockFormat.LineHeightTypes.ProportionalHeight.value)
+            in_list = block.textList() is not None
+            after_list = not in_list and block.previous().isValid() and block.previous().textList() is not None
+            spacing.setTopMargin(THEME.space_lg if after_list else 0)
+            spacing.setBottomMargin(THEME.space_md if in_list else THEME.space_xl)
+            QTextCursor(block).setBlockFormat(spacing)
+            # A bold control name, and the lead sentence, take the body's brighter ink.
+            bold = [(f.position(), f.length()) for f in _fragments(block) if f.charFormat().fontWeight() >= QFont.Weight.DemiBold]
+            ink = names
+            if block == doc.begin() and not in_list:
+                bold, ink = [(block.position(), block.length() - 1)], lead
+            for start, length in bold:
+                cursor = QTextCursor(doc)
+                cursor.setPosition(start)
+                cursor.setPosition(start + length, QTextCursor.MoveMode.KeepAnchor)
+                cursor.mergeCharFormat(ink)
             block = block.next()
         root.addWidget(self.body, stretch=1)
 
