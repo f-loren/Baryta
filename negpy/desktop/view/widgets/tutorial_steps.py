@@ -116,7 +116,7 @@ def build(window: "MainWindow") -> list[TutorialStep]:
             tr("The Screen"),
             tr(
                 "The picture is in the middle, the <b>Film Strip</b> under it, and the controls on the right. "
-                "<b>Scan</b>, <b>Library</b> and <b>Develop</b> pick what the right column shows. "
+                "<b>Pick</b>, <b>Develop</b> and <b>Export</b> on the top bar are the steps of the work. "
                 "Edits save by themselves."
             ),
             lambda w: w.menuWidget().phase,

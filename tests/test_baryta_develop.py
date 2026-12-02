@@ -1,4 +1,4 @@
-from conftest import FakeController, FakeRepo
+from conftest import FakeController, FakeRepo, FakeWindow
 
 
 def _right(**settings):
@@ -93,20 +93,36 @@ def test_contrast_shows_no_iso_r_unit(qapp) -> None:
 
 
 def test_the_top_bar_hides_scan_until_preferences_turn_it_on(qapp) -> None:
-    from types import SimpleNamespace
-
     from negpy.desktop.view.widgets.baryta_top_bar import SHOW_SCAN_SETTING, BarytaTopBar
 
     right = _right()
-    bar = BarytaTopBar(SimpleNamespace(controller=right.controller, right_panel=right))
-    assert bar.phase.findData("scan") == -1
-    right.show_tab_by_key("roll")
-    assert bar.phase.currentData() == "frame"
+    assert BarytaTopBar(FakeWindow(right)).scan_btn is None
 
     right = _right(**{SHOW_SCAN_SETTING: True})
-    bar = BarytaTopBar(SimpleNamespace(controller=right.controller, right_panel=right))
-    bar.phase.setCurrentIndex(bar.phase.findData("scan"))
-    assert right._group_keys[right.group_stack.currentIndex()] == "scan"
+    bar = BarytaTopBar(FakeWindow(right))
+    bar.scan_btn.click()
+    assert right._group_keys[right.group_stack.currentIndex()] == "scan" and bar.scan_btn.isChecked()
+
+
+def test_the_top_bar_steps_open_the_light_table_the_frame_and_export(qapp) -> None:
+    from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar
+
+    right = _right()
+    window = FakeWindow(right)
+    bar = BarytaTopBar(window)
+    group = lambda: right._group_keys[right.group_stack.currentIndex()]  # noqa: E731
+    bar.phase.setCurrentIndex(bar.phase.findData("pick"))
+    assert window.light_table_active() and group() in ("roll", "frame")
+    bar.phase.setCurrentIndex(bar.phase.findData("develop"))
+    assert not window.light_table_active() and group() == "frame"
+    bar.phase.setCurrentIndex(bar.phase.findData("export"))
+    assert group() == "export"
+    bar.library_btn.click()
+    bar.library_btn.click()
+    assert group() == "library" and bar.library_btn.isChecked() and bar.phase.currentData() == "export"
+    window.set_light_table(True)
+    right.show_tab_by_key("frame")
+    assert bar.phase.currentData() == "pick" and not bar.library_btn.isChecked()
 
 
 def test_plain_strip_labels_name_only_the_ends_of_each_ladder() -> None:

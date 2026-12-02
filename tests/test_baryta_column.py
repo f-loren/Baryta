@@ -1,6 +1,4 @@
-from types import SimpleNamespace
-
-from conftest import FakeController, FakeRepo
+from conftest import FakeController, FakeRepo, FakeWindow
 from negpy.desktop.view.sidebar.baryta_column import apply_column_layout
 
 
@@ -46,8 +44,8 @@ def test_export_and_metadata_open_behind_the_back_row(qapp) -> None:
     header = right.view_choice.parentWidget()
     right.show_tab_by_key("frame")
     assert header.isHidden()
-    bar = BarytaTopBar(SimpleNamespace(controller=right.controller, right_panel=right))
-    bar.export_btn.click()
+    bar = BarytaTopBar(FakeWindow(right))
+    bar.phase.setCurrentIndex(bar.phase.findData("export"))
     assert _shown_group(right) == "export" and not header.isHidden()
     right.view_choice.setCurrentIndex(right.view_choice.findData("metadata"))
     assert _shown_group(right) == "metadata"
@@ -116,7 +114,7 @@ def test_the_top_bar_crop_opens_crop_and_straighten_in_place_of_the_column(qapp)
     right = _column()
     crop = right.crop_view
     draw = right.controls_panel.autocrop_sidebar.manual_crop_btn
-    bar = BarytaTopBar(SimpleNamespace(controller=right.controller, right_panel=right))
+    bar = BarytaTopBar(FakeWindow(right))
     assert right._tab_buttons[right._tab_keys.index(CROP_TAB)] not in right.switcher.buttons
     right.show_tab_by_key("frame")
     right._switch_tab(right._tab_keys.index("color"))
@@ -162,8 +160,8 @@ def test_the_top_bar_crop_opens_develop_from_another_page(qapp) -> None:
     from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar
 
     right = _column()
-    bar = BarytaTopBar(SimpleNamespace(controller=right.controller, right_panel=right))
-    bar.export_btn.click()
+    bar = BarytaTopBar(FakeWindow(right))
+    bar.phase.setCurrentIndex(bar.phase.findData("export"))
     bar.crop_btn.click()
     assert _shown_group(right) == "frame" and right.crop_view.is_open
 

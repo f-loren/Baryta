@@ -29,18 +29,19 @@ Per la matematica dietro ogni passaggio, leggi [PIPELINE.md](PIPELINE.md).
 *   **Area di lavoro** (al centro): l'immagine. Scorri o pizzica per lo zoom, trascina per spostarti e fai doppio clic per passare da adatta a 100%. Il clic destro offre opzioni di visualizzazione, copia e incolla delle impostazioni, reimpostazioni e **Chiudi**.
 *   **Striscia pellicola** (sotto l'area di lavoro): i fotogrammi aperti in una riga. Trascinane il bordo superiore per ridimensionarla; `Ctrl+[` la ripiega.
 *   **Barra degli strumenti** (in basso): **Foto** contiene navigazione, zoom, **Strumenti** (ritaglio, prelievi, maschere, ritocco), il menu **Stampa** (Prima / Dopo e le sbirciate) ed **Esporta**. **Modifica barra degli strumenti…** aggiunge rotazione, annulla, **Media del rullino** e **Sovrapposizioni**. **Esporta** fa ciò che fa il pulsante del pannello Esporta, e la sua freccia sceglie i fotogrammi. **Rullino** contiene importazione, filtro, ordinamento e azioni del rullino della Striscia pellicola. Il menu **⋯** contiene tutte le azioni, comprese le **Preferenze…**.
-*   **Controlli** (a destra): una colonna. **Scansiona**, **Libreria** e **Sviluppa** nella barra in alto scelgono cosa mostra. Solo Sviluppa cambia l'immagine. Trascina il pannello dal bordo superiore per renderlo mobile.
+*   **Controlli** (a destra): una colonna. I passi nella barra in alto scelgono cosa mostra. Solo Sviluppa cambia l'immagine. Trascina il pannello dal bordo superiore per renderlo mobile.
 *   **Info fotogramma** (`I`): la striscia sopra l'area di lavoro. Mostra a sinistra nome file, pellicola e dimensioni, a destra la ricetta di stampa e al centro i messaggi. Un'operazione in corso riempie la barra lungo il bordo inferiore, un segmento per fotogramma per un lotto breve; **Interrompi** la ferma.
 
 **Maiusc+H** nasconde i pannelli, e **Reimposta la disposizione dei pannelli** (Preferenze → Interfaccia, oppure `Ctrl+Maiusc+L`) li ripristina. Quando non è aperto nulla, l'area di lavoro offre **Carica scansioni…** e **Fai la visita guidata**.
 
 ### Il flusso di lavoro
 
-1.  Fai clic su **Libreria**, poi importa una cartella come rullino. Un rullino nuovo si apre sul **Tavolo luminoso** e ogni fotogramma si converte da solo. Il primo fotogramma che apri mostra la **Striscia di prova**: fai clic sulla versione che preferisci.
-2.  Fai clic su **Sviluppa**, poi controlla **Configurazione** (tipo di pellicola e scanner) in cima alla colonna.
-3.  Fai clic su **Ritaglio** nella barra in alto, ritaglia e raddrizza, poi fai clic su **Fatto**. Poi fai clic su **Converti rullino**, così i fotogrammi si uniformano.
-4.  Nelle altre schede, imposta luminosità, contrasto e colore (**Colore**, **Tono**), l'aspetto (**Finitura**) e rimuovi la polvere (**Ritocco**).
-5.  Fai clic su **Esporta** nella barra in alto, poi su **Esporta fotogramma**.
+1.  Fai clic su **Libreria**, poi importa una cartella come rullino. Un rullino nuovo si apre sul **Tavolo luminoso** e ogni fotogramma si converte da solo.
+2.  In **Scegli**, segna i fotogrammi da tenere con **Tieni** e gli altri con **Scarta**.
+3.  Fai clic su **Sviluppa**. Il primo fotogramma che apri mostra la **Striscia di prova**: fai clic sulla versione che preferisci. Poi controlla **Configurazione** (tipo di pellicola e scanner) in cima alla colonna.
+4.  Fai clic su **Ritaglio** nella barra in alto, ritaglia e raddrizza, poi fai clic su **Fatto**. Poi fai clic su **Converti rullino**, così i fotogrammi si uniformano.
+5.  Nelle altre schede, imposta luminosità, contrasto e colore (**Colore**, **Tono**), l'aspetto (**Finitura**) e rimuovi la polvere (**Ritocco**).
+6.  Fai clic su **Esporta** nella barra in alto, poi su **Esporta fotogramma**.
 
 | Posto | Riquadri |
 |---|---|
@@ -59,7 +60,7 @@ Per la matematica dietro ogni passaggio, leggi [PIPELINE.md](PIPELINE.md).
 
 ### Barra in alto e comandi del rullino
 
-**Scansiona**, **Libreria** e **Sviluppa** scelgono cosa mostra la colonna di destra. La barra mostra anche il file aperto. **Reimposta** annulla le modifiche di questo fotogramma. **Esporta** apre le impostazioni di esportazione, con **Metadati** accanto; **‹** torna a Sviluppa.
+**Libreria** apre i tuoi rullini. **Scansiona** si aggiunge quando accendi **Mostra Scansiona** nelle Preferenze. Poi vengono i tre passi del lavoro. **Scegli** mostra il rullino sul Tavolo luminoso, dove tieni o scarti i fotogrammi. **Sviluppa** mostra il fotogramma aperto e i suoi controlli. **Esporta** apre le impostazioni di esportazione, con **Metadati** accanto; **‹** torna a Sviluppa. La barra mostra anche il file aperto, e **Reimposta** annulla le modifiche di questo fotogramma.
 
 Sotto **Configurazione**, **Converti rullino** misura ogni fotogramma perché tutto il rullino stampi uguale, come **Rianalizza** in Analisi del rullino. **Applica al rullino…** copia le impostazioni di questo fotogramma sui fotogrammi scelti o su tutto il rullino. Il riquadro **Rullino** contiene gli altri riquadri del rullino e parte chiuso. Il grafico di Analisi resta in alto mentre la colonna scorre.
 
