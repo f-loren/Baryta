@@ -54,16 +54,20 @@ h2{font:400 clamp(32px,4vw,44px)/1.1 var(--display);letter-spacing:-.01em;max-wi
 .changes div{padding-block:22px;border-top:1px solid var(--line)}
 .changes h3{font:600 16px var(--body)}
 .changes p{color:var(--text2);margin-top:6px;font-size:15px}
-.flow{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px;align-items:center;font-size:15px;list-style:none;padding:0}
-.flow li{background:var(--header);padding:9px 14px;border-radius:6px}
-.flow li+li::before{content:"→ ";color:var(--hint)}
+.steps{list-style:none;padding:0;margin-top:40px;display:grid;gap:72px}
+.step{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:20px 48px;align-items:start}
+.step h3{font:400 28px/1.15 var(--display)}
+.step p{color:var(--text2);margin-top:10px;font-size:15px;max-width:40ch}
+.step figure{margin:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
+.step img{display:block;width:100%;height:auto}
+.photo-credit{color:var(--hint);font-size:14px;margin-top:40px;max-width:70ch}
 pre{font:14px/1.7 var(--mono);background:var(--input);padding:18px 20px;border-radius:8px;overflow-x:auto;margin-top:28px;max-width:640px}
 pre .c{color:var(--hint)}
 code{font-family:var(--mono);font-size:.92em}
 .credits{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;margin-top:32px}
 .credits p{color:var(--text2);margin-bottom:12px;max-width:60ch}
 footer{margin-top:120px;padding-block:28px 48px;border-top:1px solid var(--line);color:var(--hint);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media (max-width:720px){.top nav{display:none}.credits{grid-template-columns:1fr;gap:0}.hero{padding-top:56px}section{padding-top:80px}}
+@media (max-width:720px){.top nav{display:none}.step{grid-template-columns:1fr;gap:16px}.steps{gap:56px}.credits{grid-template-columns:1fr;gap:0}.hero{padding-top:56px}section{padding-top:80px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 </style>
 </head>
@@ -84,7 +88,7 @@ footer{margin-top:120px;padding-block:28px 48px;border-top:1px solid var(--line)
 <div class="wrap">
   <header class="top">
     <a class="brand" href="./"><svg width="30" height="30" aria-hidden="true"><use href="#logo"/></svg>Baryta</a>
-    <nav aria-label="Sections"><a href="#changes">What changes</a><a href="#run">Run it</a><a href="#credits">Credits</a><a href="https://github.com/f-loren/baryta">GitHub</a></nav>
+    <nav aria-label="Sections"><a href="#workflow">Workflow</a><a href="#changes">What changes</a><a href="#run">Run it</a><a href="#credits">Credits</a><a href="https://github.com/f-loren/baryta">GitHub</a></nav>
   </header>
 
   <main>
@@ -121,6 +125,26 @@ footer{margin-top:120px;padding-block:28px 48px;border-top:1px solid var(--line)
       </svg>
     </div>
 
+    <section id="workflow">
+      <h2>From negative to finished picture</h2>
+      <p class="intro">Open a folder of scans. Baryta imports it as a roll and turns every frame positive before you start.</p>
+      <ol class="steps">
+        <li class="step">
+          <div><h3>Choose</h3><p>The Light Table shows the whole roll as positives. Keep the frames you like and reject the others.</p></div>
+          <figure><img src="media/choose.webp" width="2880" height="1400" loading="lazy" alt="The Light Table with nine converted frames of a roll, in rows"></figure>
+        </li>
+        <li class="step">
+          <div><h3>Develop</h3><p>Each frame has four tabs: Tone, Color, Finish and Dust. Start from a test strip, then set the sliders.</p></div>
+          <figure><img src="media/develop.webp" width="2880" height="1400" loading="lazy" alt="One frame open in Develop, with the Tone sliders Brightness, Contrast, Shadows and Highlights in the column"></figure>
+        </li>
+        <li class="step">
+          <div><h3>Export</h3><p>Pick Screen, Printer or Archive. Export the frame or the whole roll, each photo with its own edit.</p></div>
+          <figure><img src="media/export.webp" width="2880" height="1400" loading="lazy" alt="The Export column with the Screen preset chosen and the Export Roll button"></figure>
+        </li>
+      </ol>
+      <p class="photo-credit">Sample photos by Kojotisko, dedicated to the public domain (CC0 1.0), shown here as negatives made for the demonstration. Sources in <a href="https://github.com/f-loren/baryta/blob/main/site/media/CREDITS.md">CREDITS.md</a>.</p>
+    </section>
+
     <section id="changes">
       <h2>The same engine, a calmer darkroom</h2>
       <p class="intro">Baryta changes only the interface. Every conversion, control and export of NegPy is here, and the same settings give the same pixels.</p>
@@ -132,7 +156,6 @@ footer{margin-top:120px;padding-block:28px 48px;border-top:1px solid var(--line)
         <div><h3>Crop in the top bar</h3><p>Crop and straighten open in place of the column. Done closes them.</p></div>
         <div><h3>Night and Day</h3><p>A dark slate appearance and a cream one, chosen in Preferences.</p></div>
       </div>
-      <ol class="flow" aria-label="How you work on a roll"><li>Import a roll</li><li>Choose on the Light Table</li><li>Develop the frames</li><li>Export</li></ol>
     </section>
 
     <section id="run">
