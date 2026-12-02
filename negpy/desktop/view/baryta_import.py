@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import QLabel, QPushButton
 
 from negpy.desktop.view.styles.templates import hint_label, icon_text, wrap_tooltip
 from negpy.desktop.view.styles.theme import THEME
-from negpy.features.exposure.analysis import STRIP_DENSITIES, STRIP_GRADES
+from negpy.features.exposure import analysis
 from negpy.kernel.system.i18n import tr
 from negpy.kernel.system.paths import get_resource_path
 
@@ -84,11 +84,13 @@ def one_prompt_on_first_launch(window) -> None:
 
 def plain_strip_labels() -> list[tuple[str, str]]:
     """The Test Strip's (column, row) labels in words: only the ends of each ladder are named."""
-    last_d, last_g = len(STRIP_DENSITIES) - 1, len(STRIP_GRADES) - 1
-    density = {0: tr("Lighter"), last_d: tr("Darker")}
+    densities, last_g = analysis.STRIP_DENSITIES, len(analysis.STRIP_GRADES) - 1
+    # A lower density prints lighter, whichever way the ladder runs.
+    lighter, darker = densities.index(min(densities)), densities.index(max(densities))
+    density = {lighter: tr("Lighter"), darker: tr("Darker")}
     # A higher ISO-R grade prints softer.
     grade = {0: tr("Harder"), last_g: tr("Softer")}
-    return [(density.get(d, ""), grade.get(g, "")) for g in range(last_g + 1) for d in range(last_d + 1)]
+    return [(density.get(d, ""), grade.get(g, "")) for g in range(last_g + 1) for d in range(len(densities))]
 
 
 def _welcome(empty) -> None:

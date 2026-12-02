@@ -158,6 +158,20 @@ def test_plain_strip_labels_name_only_the_ends_of_each_ladder() -> None:
     assert pairs[1] == ("", "Harder")
 
 
+def test_the_strip_grows_lighter_to_the_right_like_brightness(monkeypatch) -> None:
+    from negpy.desktop.view.baryta_import import plain_strip_labels
+    from negpy.features.exposure import analysis
+    from negpy.kernel.system.brand import strip_lighter_to_the_right
+
+    monkeypatch.setattr(analysis, "STRIP_DENSITIES", analysis.STRIP_DENSITIES)
+    strip_lighter_to_the_right()
+    cells = analysis.strip_cells()
+    assert cells[0][2] == max(analysis.STRIP_DENSITIES) and cells[len(analysis.STRIP_DENSITIES) - 1][2] == min(analysis.STRIP_DENSITIES)
+    assert analysis.strip_nearest_cell(min(analysis.STRIP_DENSITIES), 115.0)[1] == len(analysis.STRIP_DENSITIES) - 1
+    pairs = plain_strip_labels()
+    assert pairs[0] == ("Darker", "Harder") and pairs[-1] == ("Lighter", "Softer")
+
+
 def test_seed_defaults_fills_only_unset_settings() -> None:
     from negpy.kernel.system.brand import BARYTA_DEFAULTS, seed_defaults
 

@@ -92,7 +92,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-15, macos-15-intel]
-    runs-on: ${{ matrix.os }}
+    # GitHub's hosted arm64 Macs are rarely free: Lorenzo's runs go to his Mac mini (self-hosted,
+    # label baryta). Fork PRs never reach it; for them the hosted arm64 job may time out without failing the run.
+    runs-on: ${{ matrix.os == 'macos-15' && (github.actor == 'f-loren' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON('["self-hosted","macOS","ARM64","baryta"]') || matrix.os }}
+    timeout-minutes: 45
+    continue-on-error: ${{ matrix.os == 'macos-15' && !(github.actor == 'f-loren' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
@@ -100,7 +104,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v10.3.2
         with:
-          enable-cache: true
+          enable-cache: ${{ runner.environment == 'github-hosted' }}
           cache-dependency-glob: "uv.lock"
 
       - name: Set up Python
@@ -110,7 +114,9 @@ jobs:
         working-directory: negpy_core
         run: rustup toolchain install
 
+      # On the self-hosted Mac mini its cleanup deletes ~/.cargo/bin/rustup, and the cache download is slower than a build.
       - uses: Swatinem/rust-cache@v2
+        if: runner.environment == 'github-hosted'
         with:
           workspaces: negpy_core
 

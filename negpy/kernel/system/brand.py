@@ -25,6 +25,14 @@ BARYTA_DEFAULTS = {
 _JOINED = ("ja", "ko", "zh_CN")
 
 
+def strip_lighter_to_the_right() -> None:
+    """Brightness grows lighter to the right, so the Test Strip's columns do too. The strip reads
+    the ladder at call time, so its renders, clicks and labels follow the reversed order."""
+    from negpy.features.exposure import analysis
+
+    setattr(analysis, "STRIP_DENSITIES", tuple(sorted(analysis.STRIP_DENSITIES, reverse=True)))
+
+
 class _Name(NamedTuple):
     in_source: re.Pattern
     plain: str
