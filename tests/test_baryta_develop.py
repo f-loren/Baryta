@@ -125,6 +125,29 @@ def test_the_top_bar_steps_open_the_light_table_the_frame_and_export(qapp) -> No
     assert bar.phase.currentData() == "pick" and not bar.library_btn.isChecked()
 
 
+def test_develop_shows_the_kept_frames_and_pick_the_whole_roll(qapp) -> None:
+    from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar
+
+    right = _right()
+    window = FakeWindow(right)
+    session = right.controller.session
+    session.state.uploaded_files = [{"name": n, "keeper": n == "a", "excluded": n == "b"} for n in "abc"]
+    model = session.asset_model
+    bar = BarytaTopBar(window)
+    bar.phase.setCurrentIndex(bar.phase.findData("pick"))
+    assert not bar.develop_btn.isHidden() and "1" in bar.develop_btn.text()
+    assert model.sheet_filter == "all"
+    bar.develop_btn.click()
+    assert model.sheet_filter == "keepers" and model.rowCount() == 1
+    assert bar.phase.currentData() == "develop" and bar.develop_btn.isHidden()
+    session.state.uploaded_files = [{"name": "a", "excluded": True}, {"name": "b"}]
+    bar._go("develop")
+    assert model.sheet_filter == "unrejected"
+    session.state.uploaded_files = [{"name": "a", "excluded": True}]
+    bar._count_kept()
+    assert not bar.develop_btn.isEnabled()
+
+
 def test_plain_strip_labels_name_only_the_ends_of_each_ladder() -> None:
     from negpy.desktop.view.baryta_import import plain_strip_labels
     from negpy.features.exposure.analysis import STRIP_DENSITIES, STRIP_GRADES
@@ -207,3 +230,77 @@ def test_the_tour_lights_roll_matching_when_the_toolbar_has_no_roll_average(qapp
     step = SimpleNamespace(title="Roll Average", target=None, pre_hook=None)
     window.tutorial_overlay.start([step])
     assert step.target(window) is right.controls_panel.baseline_section
+
+
+def test_the_develop_steps_walk_the_tabs_then_the_next_frame(qapp) -> None:
+    right = _right()
+    session = right.controller.session
+    session.state.uploaded_files = [{"name": n} for n in "abc"]
+    session.asset_model.refresh()
+    session.state.selected_file_idx = 0
+    steps = right.develop_steps
+    key = lambda: "geometry" if right.crop_view.is_open else right._tab_keys[right._active_index]  # noqa: E731
+    steps.go("roll")
+    assert not steps.back_btn.isEnabled() and not steps.copy_btn.isEnabled()
+    for expected in ("tone", "color", "finish", "retouch", "geometry"):
+        steps.next()
+        assert key() == expected
+    steps.next()
+    session.next_file.assert_called_once()
+    assert key() == "tone"
+    right.show_tab_by_key("color")
+    assert steps._step == "color"
+    session.state.selected_file_idx = 2
+    steps.go("geometry")
+    assert steps.next_btn.text().strip() == "Export" and steps.copy_btn.isEnabled()
+    steps.next()
+    assert right._group_keys[right.group_stack.currentIndex()] == "export"
+
+
+def test_copy_from_previous_takes_the_look_and_keeps_the_crop(qapp) -> None:
+    from dataclasses import replace
+
+    from negpy.domain.models import WorkspaceConfig
+
+    right = _right()
+    session = right.controller.session
+    session.state.uploaded_files = [{"name": n} for n in "ab"]
+    session.asset_model.refresh()
+    session.state.selected_file_idx = 1
+    previous = WorkspaceConfig()
+    previous = replace(previous, exposure=replace(previous.exposure, density=previous.exposure.density + 0.3))
+    session.config_for_asset.return_value = previous
+    current = replace(WorkspaceConfig(), geometry=replace(WorkspaceConfig().geometry, rotation=1))
+    session.state.config = current
+    right.develop_steps.copy_from_previous()
+    written = session.update_config.call_args[0][0]
+    assert written.exposure == previous.exposure and written.geometry == current.geometry
+
+
+def test_the_export_choices_write_the_form_and_follow_it(qapp) -> None:
+    from negpy.desktop.view.sidebar.baryta_export import KEYS, matching_choice
+
+    right = _right()
+    sidebar = right.export_sidebar
+    choice = sidebar._body.itemAt(0).widget()
+    for key in ("screens", "printing", "archive"):
+        choice.setCurrentIndex(KEYS.index(key))
+        assert matching_choice(sidebar.form.values(), sidebar.sidecars_enabled_btn.isChecked()) == key
+    assert sidebar.form.values()["export_fmt"] == "TIFF" and sidebar.sidecars_enabled_btn.isChecked()
+    choice.setCurrentIndex(KEYS.index("screens"))
+    assert sidebar.form.values()["export_target_long_edge_px"] == 2048 and not sidebar.sidecars_enabled_btn.isChecked()
+    sidebar.form.quality_spin.setValue(70)
+    sidebar.form.fmt_combo.setCurrentIndex(sidebar.form.fmt_combo.findData("PNG"))
+    assert choice.currentData() == "custom"
+
+
+def test_export_takes_the_kept_frames(qapp) -> None:
+    from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar
+
+    right = _right()
+    window = FakeWindow(right)
+    right.controller.session.state.uploaded_files = [{"name": n, "keeper": n == "a"} for n in "ab"]
+    bar = BarytaTopBar(window)
+    bar.phase.setCurrentIndex(bar.phase.findData("export"))
+    assert right.controller.session.asset_model.sheet_filter == "keepers"
+    assert right.export_sidebar._export_scope == "all"

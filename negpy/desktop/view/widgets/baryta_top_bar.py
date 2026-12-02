@@ -6,13 +6,13 @@ Every control drives a part of NegPy that already exists; the bar holds no state
 import os
 
 import qtawesome as qta
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QWidget
 
 from negpy.desktop.view.canvas.hud import INFO_BASIC
 from negpy.desktop.view.canvas.toolbar import frame_position
 from negpy.desktop.view.shortcut_registry import tooltip_with_shortcut
-from negpy.desktop.view.styles.templates import TOP_ROW_HEIGHT, labeled_action, labeled_toggle
+from negpy.desktop.view.styles.templates import TOP_ROW_HEIGHT, icon_text, labeled_action, labeled_toggle
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.elided_label import ElidedLabel
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
@@ -54,6 +54,11 @@ class BarytaTopBar(QWidget):
             data=STEPS,
         )
         self.phase.currentChanged.connect(lambda _i: self._go(self.phase.currentData()))
+        self.develop_btn = labeled_action(
+            "fa5s.sliders-h", tr("Develop"), tr("Develop the frames you keep, or every frame you did not reject"), primary=True
+        )
+        self.develop_btn.clicked.connect(lambda: self._go("develop"))
+        controller.session.files_changed.connect(self._count_kept)
         right.group_stack.currentChanged.connect(self._follow)
         window.central_stack.currentChanged.connect(self._follow)
         self._follow()
@@ -84,6 +89,7 @@ class BarytaTopBar(QWidget):
             row.addWidget(self.scan_btn)
         row.addWidget(self.library_btn)
         row.addWidget(self.phase)
+        row.addWidget(self.develop_btn)
         row.addWidget(self.file_label, 1)
         row.addWidget(self.position_label)
         row.addStretch(1)
@@ -99,13 +105,33 @@ class BarytaTopBar(QWidget):
         right = self._window.right_panel
         if step == "export":
             right.show_tab_by_key("export")
+            self._show_frames(step)
+            # Export takes every frame the strip shows: the kept ones.
+            right.export_sidebar._set_export_scope("all", persist=False)
         else:
+            from_pick = self._window.light_table_active()
             right.show_tab_by_key("roll" if step == "pick" else "frame")
             self._window.set_light_table(step == "pick")
-            if step == "develop":
-                # After the Roll key's own deferred scroll, so Develop opens on the tabs.
-                QTimer.singleShot(0, lambda: right.develop_scroll.verticalScrollBar().setValue(0))
+            self._show_frames(step)
+            if step == "develop" and from_pick:
+                right.develop_steps.go("roll")
         self._follow()
+
+    def _show_frames(self, step: str) -> None:
+        """Pick shows the whole roll; Develop and Export show the kept frames, or every frame not rejected."""
+        session = self._window.controller.session
+        files = session.state.uploaded_files
+        mode = "all" if step == "pick" else "keepers" if any(f.get("keeper") for f in files) else "unrejected"
+        self._window.file_browser._apply_sheet_filter(mode, save=False)
+        model = session.asset_model
+        if step == "develop" and session.state.selected_file_idx not in model.visible_actual_indices() and model.rowCount():
+            session.select_file(model.display_to_actual(0))
+
+    def _count_kept(self) -> None:
+        files = self._window.controller.session.state.uploaded_files
+        kept = sum(1 for f in files if f.get("keeper"))
+        self.develop_btn.setText(icon_text(tr("Develop {count} Kept", count=kept) if kept else tr("Develop All")))
+        self.develop_btn.setEnabled(any(not f.get("excluded") for f in files))
 
     def _follow(self, *_args) -> None:
         """Library and Scan check while their page shows; the steps keep the last step there."""
@@ -117,6 +143,8 @@ class BarytaTopBar(QWidget):
         step = {"export": "export", "metadata": "export", "roll": "develop", "frame": "develop"}.get(group)
         if step == "develop" and self._window.light_table_active():
             step = "pick"
+        self._count_kept()
+        self.develop_btn.setVisible(step == "pick")
         if step is not None:
             self.phase.blockSignals(True)
             self.phase.setCurrentIndex(self.phase.findData(step))

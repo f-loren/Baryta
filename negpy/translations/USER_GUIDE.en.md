@@ -37,10 +37,10 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 ### The workflow
 
 1.  Click **Library**, then import a folder as a roll. A new roll opens on the **Light Table**, and each frame converts itself.
-2.  In **Pick**, mark the frames to keep with **Keep** and the others with **Reject**.
-3.  Click **Develop**. The first frame you open shows the **Test Strip**: click the version you like. Under the tabs, check the **Setup** line (film type and scanner), and click **Change** to correct it.
-4.  Click **Crop** on the top bar, crop and straighten, then click **Done**.
-5.  On the tabs, set brightness and contrast (**Tone**), color (**Color**), the look (**Finish**), and remove dust (**Retouch**).
+2.  In **Pick**, mark the frames to keep with **Keep** and the others with **Reject**. Then click **Develop**.
+3.  Develop starts at the **Roll** card: set what all the kept frames share. Check the **Setup** line (film type and scanner), and click **Change** to correct it.
+4.  Click **Next** under the column. It walks each frame through **Tone**, **Color**, **Finish**, **Retouch** and **Crop**, then opens the next frame. The first frame shows the **Test Strip**: click the version you like.
+5.  **Copy from Previous** gives a frame the Tone, Color and Finish of the frame before it. Its crop and dust stay its own.
 6.  Click **Export** on the top bar, then **Export Frame**.
 
 | Place | Cards |
@@ -60,7 +60,7 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 ### Top bar and roll actions
 
-**Library** opens your rolls. **Scan** joins it when you turn on **Show Scan** in Preferences. Then come the three steps of the work. **Pick** shows the roll on the Light Table, where you keep or reject frames. **Develop** shows the open frame and its controls. **Export** opens the export settings, with **Metadata** beside them; **‹** goes back to Develop. The bar also shows the open file, and **Reset** discards this frame's edits.
+**Library** opens your rolls. **Scan** joins it when you turn on **Show Scan** in Preferences. Then come the three steps of the work. **Pick** shows the roll on the Light Table, where you keep or reject frames. Its **Develop** button counts the frames you keep. **Develop** shows the open frame and its controls, and the strip shows only the kept frames, or every frame you did not reject. **Export** opens the export settings, with **Metadata** beside them; **‹** goes back to Develop. The bar also shows the open file, and **Reset** discards this frame's edits.
 
 Under the tabs, one line names the film type and the scanner. **Change** opens the **Setup** card under it. **Apply to Roll…** copies this frame's settings to the selected frames or the whole roll. The **Roll** card holds the other roll cards and starts closed. **Reanalyze** in Roll Analysis measures every frame again, so that the whole roll prints alike. A closed **Analysis** card shows the histogram in its header: click it to open the chart.
 
@@ -719,6 +719,17 @@ A film stock sets the format, so set a format such as `6×7` after the stock.
 ## 12. Export tab
 
 The **Export** button is at the bottom of the tab. Above it, **File** holds the output settings and **Proof** the soft proof. The two icon tabs are **Presets** and **Alongside Exports**.
+
+### What the export is for
+
+At the top of **File**, pick one choice. It sets the format, size and color space below.
+
+*   **Screen**: a JPEG, 2048 px on the long side, in sRGB.
+*   **Printer**: a 16-bit TIFF at full size, in Adobe RGB.
+*   **Archive**: the same TIFF, with the edit file beside it.
+*   **Custom**: shows while your own settings match none of them. **More Options** holds every setting below.
+
+From the top bar, **Export** exports the kept frames, or every frame you did not reject.
 
 ### Output intent
 
