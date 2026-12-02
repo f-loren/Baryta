@@ -106,7 +106,7 @@ Velg den delen av bildet du vil beholde, selv eller med autobeskjæring.
 
 Autobeskjæring krever at skannerlyset eller holderen er den lyseste delen av skanningen. Den lar et bilde være i fred når bildet er like lyst som lyset, eller når neste bilde fyller en stor del av én side. Beskjær et slikt bilde selv, eller bruk **Filmkant** og juster innover.
 
-<!-- panel:geometry src:a9debe08 -->
+<!-- panel:geometry src:a8b59a1e -->
 ### 4.2 Rett opp
 
 Drei bildet og sett det i vater.
@@ -132,27 +132,24 @@ Korrigerer fargen i kopien, slik fargefiltrene i et forstørrelsesapparat i mør
 *   **Fjerning av fargestikk**: fjerner et fargestikk som er ulikt i de mørke og lyse delene av bildet. Den starter på 0,5 (halvparten) for fargenegativer og på 0 for dias. Blader, himmel og vann regnes ikke som grått, så de beholder fargen.
 *   **Filter**: et farget filter, som på kameraobjektivet for svart-hvitt-film. Det vises bare for et fargenegativ eller fargedias i S/H, og erstatter kontrollene ovenfor. Hvert filter gjør fargene motsatt av sin egen mørkere. Gul #8, Dyp gul #15, Oransje #21 og Rød #25 gjør en blå himmel mørkere, trinn for trinn. Rød gjør også blader mørke og hud blek. Gulgrønn #11 og Grønn #58 gjør blader lysere og hud mørkere. Ingen gir utseendet til en vanlig svart-hvitt-film.
 
-<!-- panel:tone src:9ed8d90b -->
+<!-- panel:tone src:b42caf7c -->
 ### 5.2 Tone: lyshet og kontrast
 
 Hvor lys eller mørk kopien er, og hvor mye kontrast den har.
 
-*   **Kopitetthet**: hvor lys eller mørk kopien er (eksponeringstiden i mørkerommet). Lavere er lysere.
-*   **ISO-R-gradering**: kontrast (papirgraderingen i mørkerommet). Et lavere tall gir mer kontrast; omtrent 110 er normalt.
-*   **Auto** (tryllestaven, også på linjen i fanen Tone): **Autotetthet** og **Autogradering** angir lyshet og kontrast for hvert bilde, så en rull kopieres jevnt. En glidebryter viser da den automatiske verdien: flytt den for å justere, og dobbeltklikk den for å gå tilbake. Høyreklikk tryllestaven for å slå begge på eller av. Auto-menyen har også:
-    *   **Angi mål…**: lysheten og kontrasten Auto sikter mot.
-    *   **Bak inn autotetthet/-gradering**: beholder de automatiske verdiene for dette bildet og slår av Auto for det.
-    *   **Hold svart**: når du gjør skyggene lysere, forblir de dypeste svarttonene svarte.
-*   **Prøvestripe** (`Shift+T`): et rutenett av versjoner med ulik lyshet og kontrast. Klikk den du liker. `Esc` lukker den.
-*   **Skyggetetthet** / **Høylystetthet**: gjør bare skyggene eller høylysene mørkere eller lysere.
-*   **Kopieringshjelpemidler** (fold):
-    *   **Global / R / G / B**: R, G eller B bruker graderingene på bare én farge, for et fargestikk som er ulikt i skygger og høylys. Når du lukker folden, går valget tilbake til Global.
-    *   **Skyggegradering** / **Høylysgradering**: kontrast bare i skyggene eller høylysene.
+*   **Prøvestripe** (`Shift+T`): bildet som et rutenett av lysere, mørkere, hardere og mykere versjoner. Klikk den du liker.
+*   **Kopitetthet**: flytt den til høyre for en lysere kopi.
+*   **ISO-R-gradering**: flytt den til høyre for mer kontrast.
+*   **Skyggetetthet** / **Høylystetthet**: flytt en til høyre for å gjøre bare skyggene eller bare høylysene lysere.
+*   **Auto** (tryllestaven): **Autotetthet** og **Autogradering** angir lyshet og kontrast for hvert bilde, så en rull kopieres jevnt. Dobbeltklikk en glidebryter for å gå tilbake til den automatiske verdien. Menyen til tryllestaven har også **Angi mål…**, **Bak inn autotetthet/-gradering** og **Hold svart**.
+*   **Kopieringshjelpemidler** (fold): mørkeromskontroller for fint arbeid.
+    *   **Global / R / G / B**: bruker kontrastkontrollene under på bare én farge.
+    *   **Skyggegradering** / **Høylysgradering**: kontrast bare i skyggene eller bare i høylysene.
     *   **Forbelysning**: henter tilbake detaljer i de lyseste områdene.
-    *   **Diffusjon**: en myk glød; mørke områder sprer seg inn i lyse.
-    *   **Kontrastmaske**: åpner store mørke områder og holder tilbake store lyse, og beholder fine detaljer. I mørkerommet får en kopist dette med en myk, uskarp maske lagt på negativet. I digital kopiering får Fujifilm Frontier-skannere en lignende virkning med HyperTone. Områder langt fra mellomgrå endres mest, så et bilde med lav kontrast endres lite.
+    *   **Diffusjon**: en myk glød fra de lyse områdene.
+    *   **Kontrastmaske**: åpner store mørke områder og holder tilbake store lyse.
 
-**Hvitpunkt** og **Svartpunkt** er på kortet **Lysmåling**, inne i kortet **Rull** ([§10.3](#103-metering-negative--positive)).
+**Hvitpunkt** og **Svartpunkt** er på kortet **Lysmåling**, inne i kortet **Rull**.
 
 <!-- panel:paper src:d8ee1b12 -->
 ### 6.1 Papirrespons: papiret
@@ -600,7 +597,7 @@ Skanner med et kamera på et reprostativ, koblet til med USB i **PC Remote**-mod
 *   **Film** (med en Lento Dock): hva holderen gjør når du klikker Skann. **Neste bilde** flytter filmen ett bilde etter hver skanning. **Hele stripen** skanner hvert bilde og mater så ut stripen; Stopp avslutter det. Ta på nytt flytter aldri filmen. **Mat ut** flytter stripen ut. S-knappen på holderen virker som Skann.
 *   **Ta flatfelt**: når en hel stripe er matet ut, fotograferes den tomme holderen og lagres som rullens flatfeltprofil.
 
-<!-- panel:scan_light src:6e486298 -->
+<!-- panel:scan_light src:c68038b6 -->
 ### Forhåndsinnstilling
 
 Vises mens en Scanlight er tilkoblet. En forhåndsinnstilling inneholder lysnivåene og kameraeksponeringen for én type film.

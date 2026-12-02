@@ -24,7 +24,12 @@
     "Retouch": "Dust",
     "Roll Analysis": "Roll Matching",
     "Digital (Adobe RGB)": "Neutral",
-    "Grade": "Contrast"
+    "Grade": "Contrast",
+    "Density × grade test strip": "Test Strip: brightness and contrast",
+    "How light or dark the print is, where lower is lighter.": "How light or dark the print is: move it right for a lighter print.",
+    "Contrast: a lower number gives more contrast, and about 110 is a normal print.": "How much contrast the print has: move it right for more contrast.",
+    "Darkens (positive) or lightens (negative) only the shadows, and Auto Grade can set it too.": "Lightens (right) or darkens (left) only the shadows, and Auto Contrast can set it too.",
+    "Darkens (positive) or lightens (negative) only the highlights, and Auto Grade can set it too.": "Lightens (right) or darkens (left) only the highlights, and Auto Contrast can set it too."
   },
   "de": {
     "Print Density": "Helligkeit",
@@ -49,7 +54,12 @@
     "Paper Response": "Abzugs-Look",
     "Retouch": "Staub",
     "Roll Analysis": "Rollenabgleich",
-    "Digital (Adobe RGB)": "Neutral"
+    "Digital (Adobe RGB)": "Neutral",
+    "Density × grade test strip": "Probestreifen: Helligkeit und Kontrast",
+    "How light or dark the print is, where lower is lighter.": "Wie hell oder dunkel der Abzug ist: nach rechts wird der Abzug heller.",
+    "Contrast: a lower number gives more contrast, and about 110 is a normal print.": "Wie viel Kontrast der Abzug hat: nach rechts gibt es mehr Kontrast.",
+    "Darkens (positive) or lightens (negative) only the shadows, and Auto Grade can set it too.": "Hellt nur die Schatten auf (rechts) oder dunkelt sie ab (links), und der Auto-Kontrast kann den Wert ebenfalls setzen.",
+    "Darkens (positive) or lightens (negative) only the highlights, and Auto Grade can set it too.": "Hellt nur die Lichter auf (rechts) oder dunkelt sie ab (links), und der Auto-Kontrast kann den Wert ebenfalls setzen."
   },
   "it": {
     "Print Density": "Luminosità",
@@ -86,7 +96,12 @@
     "Paper Response": "Resa di stampa",
     "Retouch": "Polvere",
     "Roll Analysis": "Uniformità del rullino",
-    "Digital (Adobe RGB)": "Neutra"
+    "Digital (Adobe RGB)": "Neutra",
+    "Density × grade test strip": "Striscia di prova: luminosità e contrasto",
+    "How light or dark the print is, where lower is lighter.": "Quanto è chiara o scura la stampa: verso destra la stampa schiarisce.",
+    "Contrast: a lower number gives more contrast, and about 110 is a normal print.": "Quanto contrasto ha la stampa: verso destra il contrasto aumenta.",
+    "Darkens (positive) or lightens (negative) only the shadows, and Auto Grade can set it too.": "Schiarisce (destra) o scurisce (sinistra) solo le ombre; anche il Contrasto automatico può impostarlo.",
+    "Darkens (positive) or lightens (negative) only the highlights, and Auto Grade can set it too.": "Schiarisce (destra) o scurisce (sinistra) solo le alte luci; anche il Contrasto automatico può impostarlo."
   },
   "ja": {
     "Print Density": "明るさ",
@@ -111,7 +126,12 @@
     "Retouch": "ゴミ取り",
     "Roll Analysis": "ロールの統一",
     "Digital (Adobe RGB)": "ニュートラル",
-    "Grade": "コントラスト"
+    "Grade": "コントラスト",
+    "Density × grade test strip": "テストストリップ：明るさとコントラスト",
+    "How light or dark the print is, where lower is lighter.": "プリントの明るさで、右に動かすと明るくなります。",
+    "Contrast: a lower number gives more contrast, and about 110 is a normal print.": "プリントのコントラストで、右に動かすと強くなります。",
+    "Darkens (positive) or lightens (negative) only the shadows, and Auto Grade can set it too.": "シャドウだけを明るく（右）または暗く（左）し、自動コントラストでも設定できます。",
+    "Darkens (positive) or lightens (negative) only the highlights, and Auto Grade can set it too.": "ハイライトだけを明るく（右）または暗く（左）し、自動コントラストでも設定できます。"
   },
   "ko": {
     "Print Density": "밝기",
@@ -135,7 +155,12 @@
     "Paper Response": "인화 룩",
     "Retouch": "먼지",
     "Roll Analysis": "롤 맞춤",
-    "Digital (Adobe RGB)": "중립"
+    "Digital (Adobe RGB)": "중립",
+    "Density × grade test strip": "테스트 스트립: 밝기와 대비",
+    "How light or dark the print is, where lower is lighter.": "인화의 밝기로, 오른쪽으로 움직이면 밝아집니다.",
+    "Contrast: a lower number gives more contrast, and about 110 is a normal print.": "인화의 대비로, 오른쪽으로 움직이면 강해집니다.",
+    "Darkens (positive) or lightens (negative) only the shadows, and Auto Grade can set it too.": "어두운 영역만 밝게(오른쪽) 또는 어둡게(왼쪽) 하며, 자동 대비도 이 값을 정할 수 있습니다.",
+    "Darkens (positive) or lightens (negative) only the highlights, and Auto Grade can set it too.": "밝은 영역만 밝게(오른쪽) 또는 어둡게(왼쪽) 하며, 자동 대비도 이 값을 정할 수 있습니다."
   },
   "nb": {
     "Print Density": "Lysstyrke",
@@ -160,7 +185,12 @@
     "Paper Response": "Kopiuttrykk",
     "Retouch": "Støv",
     "Roll Analysis": "Rullutjevning",
-    "Digital (Adobe RGB)": "Nøytral"
+    "Digital (Adobe RGB)": "Nøytral",
+    "Density × grade test strip": "Prøvestripe: lysstyrke og kontrast",
+    "How light or dark the print is, where lower is lighter.": "Hvor lys eller mørk kopien er: flytt den til høyre for en lysere kopi.",
+    "Contrast: a lower number gives more contrast, and about 110 is a normal print.": "Hvor mye kontrast kopien har: flytt den til høyre for mer kontrast.",
+    "Darkens (positive) or lightens (negative) only the shadows, and Auto Grade can set it too.": "Gjør bare skyggene lysere (høyre) eller mørkere (venstre), og autokontrast kan også angi den.",
+    "Darkens (positive) or lightens (negative) only the highlights, and Auto Grade can set it too.": "Gjør bare høylysene lysere (høyre) eller mørkere (venstre), og autokontrast kan også angi den."
   },
   "vi": {
     "Print Density": "Độ sáng",
@@ -184,7 +214,12 @@
     "Paper Response": "Phong cách bản in",
     "Retouch": "Bụi",
     "Roll Analysis": "Đồng bộ cuộn",
-    "Digital (Adobe RGB)": "Trung tính"
+    "Digital (Adobe RGB)": "Trung tính",
+    "Density × grade test strip": "Dải thử: độ sáng và độ tương phản",
+    "How light or dark the print is, where lower is lighter.": "Bản in sáng hay tối đến đâu: kéo sang phải để bản in sáng hơn.",
+    "Contrast: a lower number gives more contrast, and about 110 is a normal print.": "Bản in có bao nhiêu tương phản: kéo sang phải để tăng tương phản.",
+    "Darkens (positive) or lightens (negative) only the shadows, and Auto Grade can set it too.": "Làm sáng (phải) hoặc làm tối (trái) chỉ vùng tối, Tự động tương phản cũng có thể đặt giá trị này.",
+    "Darkens (positive) or lightens (negative) only the highlights, and Auto Grade can set it too.": "Làm sáng (phải) hoặc làm tối (trái) chỉ vùng sáng, Tự động tương phản cũng có thể đặt giá trị này."
   },
   "zh_CN": {
     "Print Density": "亮度",
@@ -209,6 +244,11 @@
     "Paper Response": "印相风格",
     "Roll Analysis": "胶卷统一",
     "Digital (Adobe RGB)": "中性",
-    "Grade": "对比度"
+    "Grade": "对比度",
+    "Density × grade test strip": "试条：亮度与对比度",
+    "How light or dark the print is, where lower is lighter.": "印相的明暗，向右拖动变亮。",
+    "Contrast: a lower number gives more contrast, and about 110 is a normal print.": "印相的对比度，向右拖动对比度变大。",
+    "Darkens (positive) or lightens (negative) only the shadows, and Auto Grade can set it too.": "只提亮（向右）或加深（向左）暗部，自动对比度也可以设置它。",
+    "Darkens (positive) or lightens (negative) only the highlights, and Auto Grade can set it too.": "只提亮（向右）或加深（向左）高光，自动对比度也可以设置它。"
   }
 }

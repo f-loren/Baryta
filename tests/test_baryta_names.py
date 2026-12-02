@@ -69,3 +69,11 @@ def test_every_local_name_matches_its_catalog(locale: str) -> None:
         forms = {catalog.get(term, ""): plain} if isinstance(plain, str) else plain
         for phrase in forms:
             assert phrase and phrase in texts, f"{locale}: {term!r} no longer reads {phrase!r} in the catalog"
+
+
+def test_tone_copy_follows_the_slider_direction(plain) -> None:
+    plain("it")
+    assert tr("Density × grade test strip") == "Striscia di prova: luminosità e contrasto"
+    assert "destra" in tr("How light or dark the print is, where lower is lighter.")
+    plain("en")
+    assert "lighter" not in tr("Contrast: a lower number gives more contrast, and about 110 is a normal print.")

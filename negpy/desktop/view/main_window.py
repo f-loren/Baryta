@@ -40,7 +40,7 @@ from negpy.desktop.view.update_notice import UpdateNotice
 from negpy.desktop.view.styles.templates import choice_label, hint_label, labeled_action
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar, hide_scan_until_shown, summary_only_above_photo
-from negpy.desktop.view.sidebar.baryta_column import add_tabs_to_menu, apply_column_layout, tour_on_the_column
+from negpy.desktop.view.sidebar.baryta_column import add_tabs_to_menu, apply_column_layout, gate_frame_tools, tour_on_the_column
 from negpy.desktop.view.baryta_contact_sheet import contact_sheet_look
 from negpy.desktop.view.baryta_import import one_prompt_on_first_launch, show_new_rolls_converted
 from negpy.desktop.view.widgets.collapsible import fit_pane
@@ -441,6 +441,7 @@ class MainWindow(QMainWindow):
         self._apply_strip_constraints(expanded)
         apply_column_layout(self.right_panel)
         add_tabs_to_menu(self)
+        gate_frame_tools(self)
         one_prompt_on_first_launch(self)
         contact_sheet_look(self)
         show_new_rolls_converted(self)

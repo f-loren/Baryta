@@ -318,22 +318,19 @@ Corrects the color of the print, as the color filters of a darkroom enlarger do.
 
 How light or dark the print is, and how much contrast it has.
 
-*   **Print Density**: how light or dark the print is (the darkroom's exposure time). Lower is lighter.
-*   **ISO-R Grade**: contrast (the darkroom's paper grade). A lower number gives more contrast; about 110 is normal.
-*   **Auto** (the wand, also on the Tone tab's bar): **Auto Density** and **Auto Grade** set brightness and contrast for each frame, so a roll prints evenly. A slider then shows the automatic value: move it to adjust, double-click it to go back. Right-click the wand to turn both on or off. The Auto menu also has:
-    *   **Set Targets…**: the brightness and contrast Auto aims for.
-    *   **Bake Auto Density/Grade**: keeps this frame's automatic values and turns Auto off for it.
-    *   **Hold Black**: when you lighten the shadows, the deepest blacks stay black.
-*   **Test Strip** (`Shift+T`): a grid of versions at different brightness and contrast. Click the one you like. `Esc` closes it.
-*   **Shadows Density** / **Highlights Density**: darken or lighten only the shadows or the highlights.
-*   **Printing Aids** (fold):
-    *   **Global / R / G / B**: R, G or B applies the grades to one color only, for a cast that differs between shadows and highlights. Closing the fold goes back to Global.
-    *   **Shadows Grade** / **Highlights Grade**: contrast in the shadows or the highlights only.
+*   **Test Strip** (`Shift+T`): the frame as a grid of lighter, darker, harder and softer versions. Click the one you like.
+*   **Print Density**: move it right for a lighter print.
+*   **ISO-R Grade**: move it right for more contrast.
+*   **Shadows Density** / **Highlights Density**: move one right to lighten only the shadows or only the highlights.
+*   **Auto** (the wand): **Auto Density** and **Auto Grade** set brightness and contrast for each frame, so a roll prints evenly. Double-click a slider to go back to the automatic value. The wand's menu also has **Set Targets…**, **Bake Auto Density/Grade** and **Hold Black**.
+*   **Printing Aids** (fold): darkroom controls for fine work.
+    *   **Global / R / G / B**: applies the contrast controls below to one color only.
+    *   **Shadows Grade** / **Highlights Grade**: contrast in the shadows or in the highlights only.
     *   **Preflash**: brings back detail in the brightest areas.
-    *   **Diffusion**: a soft glow; dark areas spread into bright ones.
-    *   **Contrast Mask**: opens up large dark areas and holds back large bright ones, and keeps fine detail. In the darkroom, a printer gets this with a soft, blurred mask placed on the negative. In digital printing, Fujifilm Frontier scanners get a similar effect with HyperTone. Areas far from mid-gray change most, so a low-contrast frame changes little.
+    *   **Diffusion**: a soft glow from the bright areas.
+    *   **Contrast Mask**: opens up large dark areas and holds back large bright ones.
 
-**White Point** and **Black Point** are on the **Metering** card, inside the **Roll** card ([§10.3](#103-metering-negative--positive)).
+**White Point** and **Black Point** are on the **Metering** card, inside the **Roll** card.
 
 ---
 

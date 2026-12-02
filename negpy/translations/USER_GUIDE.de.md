@@ -106,7 +106,7 @@ Wähle den Teil des Bildes, der bleibt, von Hand oder mit dem Auto-Zuschnitt.
 
 Der Auto-Zuschnitt braucht die Scannerlichtquelle oder den Halter als hellsten Teil des Scans. Er lässt ein Bild unverändert, wenn das Bild so hell ist wie die Lichtquelle oder das nächste Bild einen großen Teil einer Seite füllt. Schneide ein solches Bild von Hand zu oder nutze **Filmrand** und schneide nach innen.
 
-<!-- panel:geometry src:a9debe08 -->
+<!-- panel:geometry src:a8b59a1e -->
 ### 4.2 Geraderichten
 
 Drehe das Bild und richte es gerade aus.
@@ -132,27 +132,24 @@ Korrigiert die Farbe des Abzugs, wie die Farbfilter eines Vergrößerers in der 
 *   **Farbstichentfernung**: entfernt einen Farbstich, der in den dunklen und hellen Teilen des Bildes unterschiedlich ist. Der Start liegt bei 0,5 (halb) bei Farbnegativen und bei 0 bei Dias. Blätter, Himmel und Wasser gelten nicht als grau und behalten ihre Farbe.
 *   **Filter**: ein Farbfilter, wie er bei Schwarzweißfilm vor dem Kameraobjektiv sitzt. Er erscheint nur bei einem Farbnegativ oder Farbdia in S/W, und ersetzt die Regler darüber. Jeder Filter dunkelt die Farben ab, die seiner eigenen gegenüberliegen. Gelb #8, Tiefgelb #15, Orange #21 und Rot #25 machen einen blauen Himmel Schritt für Schritt dunkler. Rot macht außerdem Blätter dunkel und Haut blass. Gelbgrün #11 und Grün #58 machen Blätter heller und Haut dunkler. Keiner gibt den Look eines normalen Schwarzweißfilms.
 
-<!-- panel:tone src:9ed8d90b -->
+<!-- panel:tone src:b42caf7c -->
 ### 5.2 Tonwerte: Helligkeit und Kontrast
 
 Wie hell oder dunkel der Abzug ist und wie viel Kontrast er hat.
 
-*   **Abzugsdichte**: wie hell oder dunkel der Abzug ist (die Belichtungszeit in der Dunkelkammer). Niedriger ist heller.
-*   **ISO-R-Gradation**: Kontrast (die Papiergradation in der Dunkelkammer). Eine niedrigere Zahl gibt mehr Kontrast. Etwa 110 ist normal.
-*   **Auto** (der Zauberstab, auch in der Leiste des Tabs Ton): **Auto-Dichte** und **Auto-Gradation** stellen Helligkeit und Kontrast für jedes Bild ein, damit eine Rolle gleichmäßig abgezogen wird. Ein Regler zeigt dann den automatischen Wert: Bewege ihn zum Anpassen, doppelklicke darauf für den Rückweg. Ein Rechtsklick auf den Zauberstab schaltet beide ein oder aus. Das Auto-Menü enthält außerdem:
-    *   **Zielwerte festlegen…**: die Helligkeit und den Kontrast, die Auto anstrebt.
-    *   **Auto-Dichte/Gradation fixieren**: behält die automatischen Werte dieses Bildes und schaltet Auto dafür aus.
-    *   **Schwarz halten**: Wenn du die Schatten aufhellst, bleiben die tiefsten Schwarztöne schwarz.
-*   **Probestreifen** (`Shift+T`): ein Raster von Versionen mit unterschiedlicher Helligkeit und unterschiedlichem Kontrast. Klicke auf die, die dir gefällt. `Esc` schließt es.
-*   **Schattendichte** / **Lichterdichte**: dunkeln nur die Schatten oder nur die Lichter ab oder hellen sie auf.
-*   **Druckhilfen** (Falte):
-    *   **Global / R / G / B**: R, G oder B wendet die Gradationen nur auf eine Farbe an, für einen Farbstich, der in Schatten und Lichtern unterschiedlich ist. Beim Schließen der Falte springt die Auswahl auf Global zurück.
+*   **Probestreifen** (`Shift+T`): das Bild als Raster aus helleren, dunkleren, härteren und weicheren Versionen. Klicke auf die, die dir gefällt.
+*   **Abzugsdichte**: nach rechts für einen helleren Abzug.
+*   **ISO-R-Gradation**: nach rechts für mehr Kontrast.
+*   **Schattendichte** / **Lichterdichte**: nach rechts, um nur die Schatten oder nur die Lichter aufzuhellen.
+*   **Auto** (der Zauberstab): **Auto-Dichte** und **Auto-Gradation** stellen Helligkeit und Kontrast für jedes Bild ein, damit eine Rolle gleichmäßig abgezogen wird. Doppelklicke auf einen Regler, um zum automatischen Wert zurückzukehren. Das Menü des Zauberstabs hat auch **Zielwerte festlegen…**, **Auto-Dichte/Gradation fixieren** und **Schwarz halten**.
+*   **Druckhilfen** (Falte): Dunkelkammer-Regler für die Feinarbeit.
+    *   **Global / R / G / B**: wendet die Kontrastregler darunter nur auf eine Farbe an.
     *   **Schattengradation** / **Lichtergradation**: Kontrast nur in den Schatten oder nur in den Lichtern.
     *   **Vorbelichtung**: bringt Details in den hellsten Bereichen zurück.
-    *   **Diffusion**: ein weiches Glühen. Dunkle Bereiche breiten sich in helle aus.
-    *   **Kontrastmaske**: öffnet große dunkle Bereiche, hält große helle zurück und erhält feine Details. In der Dunkelkammer entsteht dieser Effekt mit einer weichen, unscharfen Maske auf dem Negativ. Beim digitalen Abzug erreichen Fujifilm-Frontier-Scanner mit HyperTone einen ähnlichen Effekt. Bereiche weit vom mittleren Grau ändern sich am meisten, daher ändert sich ein kontrastarmes Bild wenig.
+    *   **Diffusion**: ein weiches Glühen aus den hellen Bereichen.
+    *   **Kontrastmaske**: öffnet große dunkle Bereiche und hält große helle zurück.
 
-**Weißpunkt** und **Schwarzpunkt** findest du auf der Karte **Messung**, in der Karte **Rolle** ([§10.3](#103-metering-negative--positive)).
+**Weißpunkt** und **Schwarzpunkt** findest du auf der Karte **Messung**, in der Karte **Rolle**.
 
 <!-- panel:paper src:d8ee1b12 -->
 ### 6.1 Papierverhalten: das Papier
@@ -600,7 +597,7 @@ Scannt mit einer Kamera auf einem Reprostativ, per USB im Modus **PC Remote** ve
 *   **Film** (mit einem Lento Dock): was das Dock beim Klick auf Scan tut. **Nächstes Bild** transportiert den Film nach jedem Scan um ein Bild. **Ganzer Streifen** scannt jedes Bild und wirft den Streifen dann aus; Stopp beendet den Lauf. Neu aufnehmen bewegt den Film nie. **Auswerfen** transportiert den Streifen heraus. Die Taste S des Docks wirkt wie Scan.
 *   **Flat Field aufnehmen**: nimmt nach dem Auswerfen eines ganzen Streifens das leere Dock auf und speichert es als Flat-Field-Profil der Rolle.
 
-<!-- panel:scan_light src:6e486298 -->
+<!-- panel:scan_light src:c68038b6 -->
 ### Vorgabe
 
 Sichtbar, solange ein Scanlight verbunden ist. Eine Vorgabe enthält die Lichtwerte und die Kamerabelichtung für eine Filmart.
