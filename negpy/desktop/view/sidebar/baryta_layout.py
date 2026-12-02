@@ -67,6 +67,7 @@ def arrange_cards(panel) -> None:
     _quiet_lab(panel.lab_sidebar)
     _arrange_retouch(panel.retouch_sidebar)
     _name_strips(panel)
+    _join_tone_row(panel.tone_sidebar)
     from negpy.desktop.view.sidebar.baryta_combined import combine_cards, is_combined  # imports this module
 
     if is_combined(panel.controller.session.repo):
@@ -87,6 +88,20 @@ def _name_strips(panel) -> None:
         btn.setMaximumWidth(16777215)
         _take(btn)
         layout.insertWidget(0, btn)
+
+
+def _join_tone_row(tone) -> None:
+    """Test Strip grows along the row it shares with Auto."""
+    row = next(
+        item.layout()
+        for item in map(tone.layout.itemAt, range(tone.layout.count()))
+        if item.layout() and item.layout().indexOf(tone.auto_btn) >= 0
+    )
+    for i in reversed(range(row.count())):
+        if row.itemAt(i).spacerItem() is not None:
+            row.takeAt(i)
+    _take(tone.test_strip_btn)
+    row.insertWidget(0, tone.test_strip_btn, 1)
 
 
 def _arrange_tone(tone) -> None:

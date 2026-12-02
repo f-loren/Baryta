@@ -60,8 +60,14 @@ def test_each_proof_strip_leads_its_card_with_a_name(qapp) -> None:
 
     panel = _panel("classic")
     tone, color, paper = panel.tone_sidebar, panel.color_sidebar, panel.paper_sidebar
+    # Test Strip grows along the row it shares with Auto.
+    tone_row = next(
+        item.layout()
+        for item in map(tone.layout.itemAt, range(tone.layout.count()))
+        if item.layout() and item.layout().indexOf(tone.auto_btn) >= 0
+    )
     for btn, layout in (
-        (tone.test_strip_btn, tone.layout),
+        (tone.test_strip_btn, tone_row),
         (color.ring_btn, QWidget.layout(color.color_block)),
         (paper.paper_strip_btn, paper.layout),
     ):
