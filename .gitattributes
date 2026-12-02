@@ -1,0 +1,4 @@
+# Baryta's READMEs keep Baryta's text in a NegPy merge; NEGPY_README*.md hold NegPy's copy.
+# The "ours" driver needs: git config merge.ours.driver true
+README.md merge=ours
+README.it.md merge=ours

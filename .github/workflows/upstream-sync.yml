@@ -1,5 +1,6 @@
 # Merges each new NegPy release into Baryta's main. A clean merge that passes the tests lands on
 # main; a conflict or a red test opens an issue and leaves the sync branch for a person.
+# README.md and README.it.md stay Baryta's (.gitattributes); NEGPY_README*.md take NegPy's text.
 name: NegPy Sync
 
 on:
@@ -54,9 +55,15 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config merge.ours.driver true
           git checkout -b "sync/negpy-$TAG"
           if git merge --no-edit -m "Merge NegPy $TAG" "refs/upstream-tags/$TAG"; then
             echo "status=clean" >> "$GITHUB_OUTPUT"
+            git show "refs/upstream-tags/$TAG:README.md" > NEGPY_README.md
+            git show "refs/upstream-tags/$TAG:README.it.md" > NEGPY_README.it.md || git checkout -- NEGPY_README.it.md
+            if ! git diff --quiet; then
+              git commit -am "Copy the NegPy $TAG README"
+            fi
           else
             echo "conflicts=$(git diff --name-only --diff-filter=U | paste -sd ' ')" >> "$GITHUB_OUTPUT"
             git merge --abort
