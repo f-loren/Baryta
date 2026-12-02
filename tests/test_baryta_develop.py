@@ -125,6 +125,28 @@ def test_the_top_bar_steps_open_the_light_table_the_frame_and_export(qapp) -> No
     assert bar.phase.currentData() == "pick" and not bar.library_btn.isChecked()
 
 
+def test_develop_shows_the_kept_frames_and_pick_the_whole_roll(qapp) -> None:
+    from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar
+
+    right = _right()
+    window = FakeWindow(right)
+    session = right.controller.session
+    session.state.uploaded_files = [{"keeper": True}, {"excluded": True}, {}]
+    bar = BarytaTopBar(window)
+    bar.phase.setCurrentIndex(bar.phase.findData("pick"))
+    assert not bar.develop_btn.isHidden() and "1" in bar.develop_btn.text()
+    session.asset_model.set_sheet_filter.assert_called_with("all")
+    bar.develop_btn.click()
+    session.asset_model.set_sheet_filter.assert_called_with("keepers")
+    assert bar.phase.currentData() == "develop" and bar.develop_btn.isHidden()
+    session.state.uploaded_files = [{"excluded": True}, {}]
+    bar._go("develop")
+    session.asset_model.set_sheet_filter.assert_called_with("unrejected")
+    session.state.uploaded_files = [{"excluded": True}]
+    bar._count_kept()
+    assert not bar.develop_btn.isEnabled()
+
+
 def test_plain_strip_labels_name_only_the_ends_of_each_ladder() -> None:
     from negpy.desktop.view.baryta_import import plain_strip_labels
     from negpy.features.exposure.analysis import STRIP_DENSITIES, STRIP_GRADES

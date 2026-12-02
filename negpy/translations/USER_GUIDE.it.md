@@ -37,7 +37,7 @@ Per la matematica dietro ogni passaggio, leggi [PIPELINE.md](PIPELINE.md).
 ### Il flusso di lavoro
 
 1.  Fai clic su **Libreria**, poi importa una cartella come rullino. Un rullino nuovo si apre sul **Tavolo luminoso** e ogni fotogramma si converte da solo.
-2.  In **Scegli**, segna i fotogrammi da tenere con **Tieni** e gli altri con **Scarta**.
+2.  In **Scegli**, segna i fotogrammi da tenere con **Tieni** e gli altri con **Scarta**. Poi fai clic su **Sviluppa**.
 3.  Fai clic su **Sviluppa**. Il primo fotogramma che apri mostra la **Striscia di prova**: fai clic sulla versione che preferisci. Poi controlla **Configurazione** (tipo di pellicola e scanner) in cima alla colonna.
 4.  Fai clic su **Ritaglio** nella barra in alto, ritaglia e raddrizza, poi fai clic su **Fatto**. Poi fai clic su **Converti rullino**, così i fotogrammi si uniformano.
 5.  Nelle altre schede, imposta luminosità, contrasto e colore (**Colore**, **Tono**), l'aspetto (**Finitura**) e rimuovi la polvere (**Ritocco**).
@@ -60,7 +60,7 @@ Per la matematica dietro ogni passaggio, leggi [PIPELINE.md](PIPELINE.md).
 
 ### Barra in alto e comandi del rullino
 
-**Libreria** apre i tuoi rullini. **Scansiona** si aggiunge quando accendi **Mostra Scansiona** nelle Preferenze. Poi vengono i tre passi del lavoro. **Scegli** mostra il rullino sul Tavolo luminoso, dove tieni o scarti i fotogrammi. **Sviluppa** mostra il fotogramma aperto e i suoi controlli. **Esporta** apre le impostazioni di esportazione, con **Metadati** accanto; **‹** torna a Sviluppa. La barra mostra anche il file aperto, e **Reimposta** annulla le modifiche di questo fotogramma.
+**Libreria** apre i tuoi rullini. **Scansiona** si aggiunge quando accendi **Mostra Scansiona** nelle Preferenze. Poi vengono i tre passi del lavoro. **Scegli** mostra il rullino sul Tavolo luminoso, dove tieni o scarti i fotogrammi. Il suo pulsante **Sviluppa** conta i fotogrammi che tieni. **Sviluppa** mostra il fotogramma aperto e i suoi controlli, e la striscia mostra solo i fotogrammi tenuti, o tutti quelli che non hai scartato. **Esporta** apre le impostazioni di esportazione, con **Metadati** accanto; **‹** torna a Sviluppa. La barra mostra anche il file aperto, e **Reimposta** annulla le modifiche di questo fotogramma.
 
 Sotto **Configurazione**, **Converti rullino** misura ogni fotogramma perché tutto il rullino stampi uguale, come **Rianalizza** in Analisi del rullino. **Applica al rullino…** copia le impostazioni di questo fotogramma sui fotogrammi scelti o su tutto il rullino. Il riquadro **Rullino** contiene gli altri riquadri del rullino e parte chiuso. Il grafico di Analisi resta in alto mentre la colonna scorre.
 

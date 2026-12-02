@@ -37,7 +37,7 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 ### The workflow
 
 1.  Click **Library**, then import a folder as a roll. A new roll opens on the **Light Table**, and each frame converts itself.
-2.  In **Pick**, mark the frames to keep with **Keep** and the others with **Reject**.
+2.  In **Pick**, mark the frames to keep with **Keep** and the others with **Reject**. Then click **Develop**.
 3.  Click **Develop**. The first frame you open shows the **Test Strip**: click the version you like. Under the tabs, check the **Setup** line (film type and scanner), and click **Change** to correct it.
 4.  Click **Crop** on the top bar, crop and straighten, then click **Done**.
 5.  On the tabs, set brightness and contrast (**Tone**), color (**Color**), the look (**Finish**), and remove dust (**Retouch**).
@@ -60,7 +60,7 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 ### Top bar and roll actions
 
-**Library** opens your rolls. **Scan** joins it when you turn on **Show Scan** in Preferences. Then come the three steps of the work. **Pick** shows the roll on the Light Table, where you keep or reject frames. **Develop** shows the open frame and its controls. **Export** opens the export settings, with **Metadata** beside them; **‹** goes back to Develop. The bar also shows the open file, and **Reset** discards this frame's edits.
+**Library** opens your rolls. **Scan** joins it when you turn on **Show Scan** in Preferences. Then come the three steps of the work. **Pick** shows the roll on the Light Table, where you keep or reject frames. Its **Develop** button counts the frames you keep. **Develop** shows the open frame and its controls, and the strip shows only the kept frames, or every frame you did not reject. **Export** opens the export settings, with **Metadata** beside them; **‹** goes back to Develop. The bar also shows the open file, and **Reset** discards this frame's edits.
 
 Under the tabs, one line names the film type and the scanner. **Change** opens the **Setup** card under it. **Apply to Roll…** copies this frame's settings to the selected frames or the whole roll. The **Roll** card holds the other roll cards and starts closed. **Reanalyze** in Roll Analysis measures every frame again, so that the whole roll prints alike. A closed **Analysis** card shows the histogram in its header: click it to open the chart.
 
