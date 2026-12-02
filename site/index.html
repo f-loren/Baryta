@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baryta · Film negatives, printed the easy way</title>
+<meta name="description" content="Baryta turns scans of film negatives and slides into finished pictures. It runs the engine of NegPy with a simpler interface. Free software under the GPL.">
+<meta property="og:title" content="Baryta">
+<meta property="og:description" content="Film negatives, printed the easy way. The engine of NegPy with a simpler interface.">
+<meta name="theme-color" content="#1C1E20">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/Newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Night appearance of the app (theme.NIGHT_COLORS). One column, centered hero, then left-aligned sections. */
+@font-face{font-family:Newsreader;src:url(fonts/Newsreader.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/Inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/JetBrainsMono.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{
+  color-scheme:dark;
+  --bg:#1C1E20;--input:#16181A;--header:#2A2C2F;--sel:#343639;--line:#2C2E31;
+  --text:#ECE6D6;--text2:#BDB7A8;--hint:#A39D8F;--accent:#ECE6D6;--on-accent:#151515;
+  --display:Newsreader,Georgia,serif;--body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:max(24px,env(safe-area-inset-left,0px)) max(24px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;padding-block:20px}
+.brand{display:flex;align-items:center;gap:10px;font:400 22px var(--display);text-decoration:none}
+.top nav{display:flex;gap:24px;font-size:14px;color:var(--text2)}
+.top nav a{text-decoration:none}
+.top nav a:hover{color:var(--text)}
+.hero{text-align:center;padding-block:88px 56px}
+h1{font:400 clamp(44px,7vw,84px)/1.02 var(--display);letter-spacing:-.02em;text-wrap:balance;max-width:14ch;margin-inline:auto}
+.lede{color:var(--text2);font-size:19px;max-width:56ch;margin:24px auto 0;text-wrap:pretty}
+.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:15px;text-decoration:none;border-radius:6px;padding:11px 18px;transition:background-color .15s ease-out}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:#FFFFFF}
+.btn.ghost{background:var(--header)}
+.btn.ghost:hover{background:var(--sel)}
+.status{margin-top:18px;font-size:14px;color:var(--hint)}
+.shot{margin:24px auto 0;max-width:1000px;border-radius:12px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);border:1px solid var(--line)}
+.shot svg{display:block;width:100%;height:auto}
+section{padding-top:104px}
+h2{font:400 clamp(32px,4vw,44px)/1.1 var(--display);letter-spacing:-.01em;max-width:20ch;text-wrap:balance}
+.intro{color:var(--text2);max-width:60ch;margin-top:14px}
+.changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 48px;margin-top:40px}
+.changes div{padding-block:22px;border-top:1px solid var(--line)}
+.changes h3{font:600 16px var(--body)}
+.changes p{color:var(--text2);margin-top:6px;font-size:15px}
+.flow{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px;align-items:center;font-size:15px;list-style:none;padding:0}
+.flow li{background:var(--header);padding:9px 14px;border-radius:6px}
+.flow li+li::before{content:"→ ";color:var(--hint)}
+pre{font:14px/1.7 var(--mono);background:var(--input);padding:18px 20px;border-radius:8px;overflow-x:auto;margin-top:28px;max-width:640px}
+pre .c{color:var(--hint)}
+code{font-family:var(--mono);font-size:.92em}
+.credits{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;margin-top:32px}
+.credits p{color:var(--text2);margin-bottom:12px;max-width:60ch}
+footer{margin-top:120px;padding-block:28px 48px;border-top:1px solid var(--line);color:var(--hint);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (max-width:720px){.top nav{display:none}.credits{grid-template-columns:1fr;gap:0}.hero{padding-top:56px}section{padding-top:80px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3A3A"/><stop offset="1" stop-color="#121212"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 100 100">
+      <path d="M28 9H72C86 9 91 14 91 28V72C91 86 86 91 72 91H28C14 91 9 86 9 72V28C9 14 14 9 28 9Z" fill="url(#lbg)"/>
+      <g transform="translate(50 50) scale(.86) translate(-51 -48)">
+        <path d="M22 52L38 66V74L22 60Z" fill="#8C8C8C"/><path d="M38 66L72 58V66L38 74Z" fill="#B5B5B5"/>
+        <path d="M72 58L80 40V48L72 66Z" fill="#6E6E6E"/><path d="M30 32L62 22L80 40L72 58L38 66L22 52Z" fill="#FFFFFF"/>
+      </g>
+    </symbol>
+    <symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  </defs>
+</svg>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><svg width="30" height="30" aria-hidden="true"><use href="#logo"/></svg>Baryta</a>
+    <nav aria-label="Sections"><a href="#changes">What changes</a><a href="#run">Run it</a><a href="#credits">Credits</a><a href="https://github.com/f-loren/baryta">GitHub</a></nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Film negatives, printed the easy way</h1>
+      <p class="lede">Baryta turns scans of your negatives and slides into finished pictures. It runs the engine of NegPy with a simpler interface, made for people who scan their own film.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#run">Run Baryta from source</a>
+        <a class="btn ghost" href="https://github.com/f-loren/baryta"><svg width="16" height="16" aria-hidden="true"><use href="#gh"/></svg>View on GitHub</a>
+      </div>
+      <p class="status">Early development. No release builds yet. Free software under the GPL.</p>
+    </div>
+
+    <div class="shot" role="img" aria-label="Sketch of the Baryta window: the photo with the frames of the roll under it, and one column of controls on the right">
+      <svg viewBox="0 0 1000 600">
+        <rect width="1000" height="600" fill="#1C1E20"/>
+        <rect width="1000" height="44" fill="#1F2325"/>
+        <rect x="18" y="13" width="54" height="18" rx="5" fill="#2A2C2F"/><rect x="78" y="13" width="64" height="18" rx="5" fill="#343639"/><rect x="148" y="13" width="64" height="18" rx="5" fill="#2A2C2F"/>
+        <rect x="900" y="11" width="82" height="22" rx="6" fill="#ECE6D6"/>
+        <rect x="0" y="44" width="620" height="556" fill="#3A3A3A"/>
+        <rect x="70" y="100" width="480" height="320" fill="#ECE6D6"/>
+        <rect x="80" y="110" width="460" height="300" fill="#2C2E31"/>
+        <path d="M80 330L200 250L290 310L390 220L540 330V410H80Z" fill="#4A4C4F"/>
+        <circle cx="450" cy="170" r="26" fill="#5A5D61"/>
+        <g fill="#2A2C2F"><rect x="70" y="470" width="86" height="58"/><rect x="166" y="470" width="86" height="58"/><rect x="262" y="470" width="86" height="58" stroke="#ECE6D6" stroke-width="2"/><rect x="358" y="470" width="86" height="58"/><rect x="454" y="470" width="86" height="58"/></g>
+        <g transform="translate(646 66)">
+          <rect width="330" height="30" rx="8" fill="#2A2C2F"/><rect x="2" y="2" width="80" height="26" rx="6" fill="#ECE6D6"/>
+          <g font-family="Inter,sans-serif" font-size="12" fill="#BDB7A8"><text x="0" y="72">Brightness</text><text x="0" y="132">Contrast</text><text x="0" y="192">Shadows</text><text x="0" y="252">Highlights</text><text x="0" y="312">Saturation</text></g>
+          <g fill="#5A5D61"><rect y="84" width="330" height="6" rx="3"/><rect y="144" width="330" height="6" rx="3"/><rect y="204" width="330" height="6" rx="3"/><rect y="264" width="330" height="6" rx="3"/><rect y="324" width="330" height="6" rx="3"/></g>
+          <g fill="#ECE6D6"><rect x="165" y="84" width="40" height="6"/><circle cx="205" cy="87" r="10"/><rect x="120" y="144" width="45" height="6"/><circle cx="120" cy="147" r="10"/><circle cx="165" cy="207" r="10"/><rect x="165" y="264" width="70" height="6"/><circle cx="235" cy="267" r="10"/><circle cx="165" cy="327" r="10"/></g>
+          <rect y="380" width="330" height="1" fill="#2C2E31"/><text y="410" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#BDB7A8">Roll</text>
+          <rect y="440" width="330" height="1" fill="#2C2E31"/><text y="470" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#BDB7A8">Presets</text>
+        </g>
+      </svg>
+    </div>
+
+    <section id="changes">
+      <h2>The same engine, a calmer darkroom</h2>
+      <p class="intro">Baryta changes only the interface. Every conversion, control and export of NegPy is here, and the same settings give the same pixels.</p>
+      <div class="changes">
+        <div><h3>One column</h3><p>The controls are in one column, in the order you work on a roll: setup, convert, roll, then each frame.</p></div>
+        <div><h3>Plain names</h3><p>The controls have everyday names, for example Brightness for Print Density.</p></div>
+        <div><h3>A roll opens converted</h3><p>A new roll opens on the Light Table with every frame already turned positive.</p></div>
+        <div><h3>Test strips first</h3><p>Tone, Color and Print Look start with a strip of versions. You pick one by eye.</p></div>
+        <div><h3>Crop in the top bar</h3><p>Crop and straighten open in place of the column. Done closes them.</p></div>
+        <div><h3>Night and Day</h3><p>A dark slate appearance and a cream one, chosen in Preferences.</p></div>
+      </div>
+      <ol class="flow" aria-label="How you work on a roll"><li>Import a roll</li><li>Choose on the Light Table</li><li>Develop the frames</li><li>Export</li></ol>
+    </section>
+
+    <section id="run">
+      <h2>Run it</h2>
+      <p class="intro">You need <a href="https://docs.astral.sh/uv/">uv</a> and <a href="https://rustup.rs/">rustup</a>. The full steps for macOS, Windows and Linux are in <a href="https://github.com/f-loren/baryta/blob/main/CONTRIBUTING.md#development-setup">CONTRIBUTING.md</a>.</p>
+<pre><code>git clone https://github.com/f-loren/baryta.git
+cd baryta
+make install   <span class="c"># dependencies and the Rust core</span>
+make run       <span class="c"># start Baryta</span></code></pre>
+      <p class="intro">Baryta keeps its data in <code>Documents/Baryta</code>. It does not share edits or settings with an installed NegPy.</p>
+    </section>
+
+    <section id="credits">
+      <h2>Built on NegPy</h2>
+      <div class="credits">
+        <div>
+          <p>Baryta is a fork of <a href="https://github.com/marcinz606/NegPy">NegPy</a> by <a href="https://github.com/marcinz606">marcinz606</a> and the <a href="https://github.com/marcinz606/NegPy/graphs/contributors">NegPy contributors</a>. The engine, the documentation and the translations are their work.</p>
+          <p>Baryta and NegPy are free software under the <a href="https://github.com/f-loren/baryta/blob/main/LICENSE">GNU General Public License version 3</a>. They come with no warranty.</p>
+        </div>
+        <div>
+          <p>If Baryta is useful to you, <a href="https://ko-fi.com/marcinzawalski">buy the author of NegPy a roll of film</a>.</p>
+          <p>Report a problem with Baryta in the <a href="https://github.com/f-loren/baryta/issues">Baryta issues</a>, not in NegPy's tracker.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>Baryta · GPL-3.0</span><span>A fork of <a href="https://github.com/marcinz606/NegPy">NegPy</a></span></footer>
+</div>
+</body>
+</html>
