@@ -2172,6 +2172,9 @@ class CanvasOverlay(QWidget):
                     continue
                 box = cell.adjusted(inset, inset, -inset, -inset)
                 painter.setFont(bold if on_axis else plain)
+                # A word wider than the patch is elided, not cut at both edges by the wrap.
+                metrics = painter.fontMetrics()
+                text = " ".join(metrics.elidedText(word, Qt.TextElideMode.ElideRight, int(box.width())) for word in text.split())
                 painter.setPen(with_alpha(THEME.mark_shadow, 190))
                 painter.drawText(box.translated(1.0, 1.0), flags, text)
                 painter.setPen(QColor(THEME.mark_photo) if on_axis else _LABEL_DIM)
