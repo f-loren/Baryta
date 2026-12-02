@@ -183,3 +183,22 @@ def pytest_runtestloop(session):
         GPUDevice.destroy_singleton()
     except Exception:
         pass
+
+
+class FakeWindow:
+    """What the top bar reads from MainWindow: the controller, the right panel and the Light Table switch."""
+
+    def __init__(self, right) -> None:
+        from PyQt6.QtWidgets import QStackedWidget, QWidget
+
+        self.controller = right.controller
+        self.right_panel = right
+        self.central_stack = QStackedWidget()
+        self.central_stack.addWidget(QWidget())
+        self.central_stack.addWidget(QWidget())
+
+    def light_table_active(self) -> bool:
+        return self.central_stack.currentIndex() == 1
+
+    def set_light_table(self, on: bool) -> None:
+        self.central_stack.setCurrentIndex(int(on))

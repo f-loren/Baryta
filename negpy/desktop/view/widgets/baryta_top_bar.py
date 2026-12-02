@@ -1,4 +1,4 @@
-"""Baryta's top bar: the three phases of the work, the open file, Crop, the frame's Reset, and Export.
+"""Baryta's top bar: Library, the three steps of the work (Pick, Develop, Export), the open file, Crop and Reset.
 
 Every control drives a part of NegPy that already exists; the bar holds no state of its own.
 """
@@ -6,7 +6,7 @@ Every control drives a part of NegPy that already exists; the bar holds no state
 import os
 
 import qtawesome as qta
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QWidget
 
 from negpy.desktop.view.canvas.hud import INFO_BASIC
@@ -22,8 +22,7 @@ from negpy.services.assets import rolls
 # Scan shows on the top bar only once Preferences turns it on: most users scan with another app.
 SHOW_SCAN_SETTING = "baryta_show_scan"
 SUMMARY_ROW_HEIGHT = 28
-# Right panel group -> phase. Groups that belong to no phase (Metadata, Export) leave the choice as it is.
-_PHASE_OF_GROUP = {"scan": "scan", "library": "library", "roll": "frame", "frame": "frame"}
+STEPS = ("pick", "develop", "export")
 
 
 class BarytaTopBar(QWidget):
@@ -34,23 +33,30 @@ class BarytaTopBar(QWidget):
         right = window.right_panel
         self.setFixedHeight(TOP_ROW_HEIGHT)
 
-        phases = [
-            ("scan", ("fa5s.camera", tr("Scan"))),
-            ("library", ("mdi6.bookshelf", tr("Library"))),
-            ("frame", ("fa5s.sliders-h", tr("Develop"))),
-        ]
-        if not controller.session.repo.get_global_setting(SHOW_SCAN_SETTING, False):
-            phases = phases[1:]
-            if right._group_keys[right.group_stack.currentIndex()] == "scan":
-                right.show_tab_by_key("library")
-        self.phase = SegmentedChoice(
-            tuple(choice for _key, choice in phases),
-            tr("Scan film, pick a roll, or edit the open frame") if len(phases) == 3 else tr("Pick a roll, or edit the open frame"),
-            data=tuple(key for key, _choice in phases),
+        self.scan_btn = None
+        if controller.session.repo.get_global_setting(SHOW_SCAN_SETTING, False):
+            self.scan_btn = labeled_toggle("fa5s.camera", tr("Scan"), False, tr("Scan film with a camera or a film scanner"))
+            self.scan_btn.clicked.connect(lambda: self._show_page("scan"))
+        elif right._group_keys[right.group_stack.currentIndex()] == "scan":
+            right.show_tab_by_key("library")
+        self.library_btn = labeled_toggle(
+            "mdi6.bookshelf", tr("Library"), False, tr("Open a roll, or import a folder of scans as a new roll")
         )
-        self.phase.currentChanged.connect(lambda _i: right.show_tab_by_key(self.phase.currentData()))
-        right.group_stack.currentChanged.connect(self._follow_panel)
-        self._follow_panel(right.group_stack.currentIndex())
+        self.library_btn.clicked.connect(lambda: self._show_page("library"))
+
+        self.phase = SegmentedChoice(
+            (
+                ("mdi6.check-circle-outline", tr("Pick")),
+                ("fa5s.sliders-h", tr("Develop")),
+                ("fa5s.file-export", tr("Export")),
+            ),
+            tr("Pick the frames to keep, develop them, then export them"),
+            data=STEPS,
+        )
+        self.phase.currentChanged.connect(lambda _i: self._go(self.phase.currentData()))
+        right.group_stack.currentChanged.connect(self._follow)
+        window.central_stack.currentChanged.connect(self._follow)
+        self._follow()
 
         self.file_label = ElidedLabel("")
         self.file_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
@@ -70,31 +76,50 @@ class BarytaTopBar(QWidget):
         self.reset_btn.setObjectName("baryta_reset")
         self.reset_btn.setIcon(qta.icon("fa5s.history", color=THEME.mark_photo))
         self.reset_btn.clicked.connect(controller.session.reset_settings)
-        self.export_btn = labeled_action(
-            "fa5s.file-export",
-            tr("Export"),
-            tr("Open the export settings and the metadata, with the button that exports this frame"),
-            primary=True,
-        )
-        self.export_btn.clicked.connect(lambda: right.show_tab_by_key("export"))
 
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, THEME.space_sm)
         row.setSpacing(THEME.space_sm)
+        if self.scan_btn is not None:
+            row.addWidget(self.scan_btn)
+        row.addWidget(self.library_btn)
         row.addWidget(self.phase)
         row.addWidget(self.file_label, 1)
         row.addWidget(self.position_label)
         row.addStretch(1)
         row.addWidget(self.crop_btn)
         row.addWidget(self.reset_btn)
-        row.addWidget(self.export_btn)
 
-    def _follow_panel(self, index: int) -> None:
+    def _show_page(self, key: str) -> None:
+        self._window.right_panel.show_tab_by_key(key)
+        self._follow()
+
+    def _go(self, step: str) -> None:
+        """Pick is the roll on the Light Table, Develop the open frame, Export the export settings."""
+        right = self._window.right_panel
+        if step == "export":
+            right.show_tab_by_key("export")
+        else:
+            right.show_tab_by_key("roll" if step == "pick" else "frame")
+            self._window.set_light_table(step == "pick")
+            if step == "develop":
+                # After the Roll key's own deferred scroll, so Develop opens on the tabs.
+                QTimer.singleShot(0, lambda: right.develop_scroll.verticalScrollBar().setValue(0))
+        self._follow()
+
+    def _follow(self, *_args) -> None:
+        """Library and Scan check while their page shows; the steps keep the last step there."""
         keys = self._window.right_panel._group_keys
-        phase = _PHASE_OF_GROUP.get(keys[index]) if 0 <= index < len(keys) else None
-        if phase is not None:
+        group = keys[self._window.right_panel.group_stack.currentIndex()]
+        self.library_btn.setChecked(group == "library")
+        if self.scan_btn is not None:
+            self.scan_btn.setChecked(group == "scan")
+        step = {"export": "export", "metadata": "export", "roll": "develop", "frame": "develop"}.get(group)
+        if step == "develop" and self._window.light_table_active():
+            step = "pick"
+        if step is not None:
             self.phase.blockSignals(True)
-            self.phase.setCurrentIndex(self.phase.findData(phase))
+            self.phase.setCurrentIndex(self.phase.findData(step))
             self.phase.blockSignals(False)
 
     def _toggle_crop(self) -> None:
