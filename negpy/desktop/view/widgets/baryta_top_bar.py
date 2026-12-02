@@ -175,8 +175,12 @@ def summary_only_above_photo(window) -> None:
     native = hud.update_info
 
     def update_info(left: str, right: str) -> None:
-        if window.state.canvas_info_level == INFO_BASIC:
+        basic = window.state.canvas_info_level == INFO_BASIC
+        if basic:
             left, right = right, ""
+        # The summary takes the empty right label's share, so a status message does not cut it.
+        hud.layout().setStretchFactor(hud.lbl_left, 2 if basic else 1)
+        hud.layout().setStretchFactor(hud.lbl_right, 0 if basic else 1)
         native(left, right)
 
     hud.update_info = update_info

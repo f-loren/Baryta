@@ -275,17 +275,12 @@ class MainWindow(QMainWindow):
             self._schedule_onboarding()
             return
         paths = self.controller.saved_session_paths()
+        # Baryta reopens the last session without a question, as the first launch asks none.
         if paths:
-            reply = QMessageBox.question(
-                self,
-                tr("Restore Session"),
-                tr("Reopen your last session ({value})?", value=count_of(len(paths), "file")),
-            )
-            if reply == QMessageBox.StandardButton.Yes:
-                self.controller.restore_session()
-                self.file_browser.restore_hot_folder(True)
-                self._schedule_onboarding()
-                return
+            self.controller.restore_session()
+            self.file_browser.restore_hot_folder(True)
+            self._schedule_onboarding()
+            return
         self.file_browser.restore_hot_folder(False)
         self.show_library(ask_if_unset=False)
         self._schedule_onboarding()
