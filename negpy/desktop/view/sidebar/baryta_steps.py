@@ -83,6 +83,7 @@ class DevelopSteps(QWidget):
         if self._is_last_frame():
             self._right.crop_view.close()
             self._right.show_tab_by_key("export")
+            self._right.export_sidebar._set_export_scope("all", persist=False)
             return
         self._session.next_file()
         self.go(STEPS[1])

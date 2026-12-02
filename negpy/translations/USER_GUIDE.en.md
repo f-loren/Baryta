@@ -720,6 +720,17 @@ A film stock sets the format, so set a format such as `6×7` after the stock.
 
 The **Export** button is at the bottom of the tab. Above it, **File** holds the output settings and **Proof** the soft proof. The two icon tabs are **Presets** and **Alongside Exports**.
 
+### What the export is for
+
+At the top of **File**, pick one choice. It sets the format, size and color space below.
+
+*   **Screen**: a JPEG, 2048 px on the long side, in sRGB.
+*   **Printer**: a 16-bit TIFF at full size, in Adobe RGB.
+*   **Archive**: the same TIFF, with the edit file beside it.
+*   **Custom**: shows while your own settings match none of them. **More Options** holds every setting below.
+
+From the top bar, **Export** exports the kept frames, or every frame you did not reject.
+
 ### Output intent
 
 *   **Print** (default): the picture as you see it.

@@ -201,6 +201,7 @@ PHOSPHOR = {
     "mdi6.lightbulb-outline": "ph.lightbulb",
     "mdi6.magnify-plus-outline": "ph.magnifying-glass-plus",
     "mdi6.math-log": "ph.math-operations",
+    "mdi6.archive-outline": "ph.archive",
     "mdi6.monitor": "ph.monitor",
     "mdi6.numeric-5-box-outline": "ph.number-square-five",
     "mdi6.palette-outline": "ph.palette",

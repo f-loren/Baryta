@@ -275,3 +275,32 @@ def test_copy_from_previous_takes_the_look_and_keeps_the_crop(qapp) -> None:
     right.develop_steps.copy_from_previous()
     written = session.update_config.call_args[0][0]
     assert written.exposure == previous.exposure and written.geometry == current.geometry
+
+
+def test_the_export_choices_write_the_form_and_follow_it(qapp) -> None:
+    from negpy.desktop.view.sidebar.baryta_export import KEYS, matching_choice
+
+    right = _right()
+    sidebar = right.export_sidebar
+    choice = sidebar._body.itemAt(0).widget()
+    for key in ("screens", "printing", "archive"):
+        choice.setCurrentIndex(KEYS.index(key))
+        assert matching_choice(sidebar.form.values(), sidebar.sidecars_enabled_btn.isChecked()) == key
+    assert sidebar.form.values()["export_fmt"] == "TIFF" and sidebar.sidecars_enabled_btn.isChecked()
+    choice.setCurrentIndex(KEYS.index("screens"))
+    assert sidebar.form.values()["export_target_long_edge_px"] == 2048 and not sidebar.sidecars_enabled_btn.isChecked()
+    sidebar.form.quality_spin.setValue(70)
+    sidebar.form.fmt_combo.setCurrentIndex(sidebar.form.fmt_combo.findData("PNG"))
+    assert choice.currentData() == "custom"
+
+
+def test_export_takes_the_kept_frames(qapp) -> None:
+    from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar
+
+    right = _right()
+    window = FakeWindow(right)
+    right.controller.session.state.uploaded_files = [{"name": n, "keeper": n == "a"} for n in "ab"]
+    bar = BarytaTopBar(window)
+    bar.phase.setCurrentIndex(bar.phase.findData("export"))
+    assert right.controller.session.asset_model.sheet_filter == "keepers"
+    assert right.export_sidebar._export_scope == "all"

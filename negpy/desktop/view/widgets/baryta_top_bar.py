@@ -105,6 +105,9 @@ class BarytaTopBar(QWidget):
         right = self._window.right_panel
         if step == "export":
             right.show_tab_by_key("export")
+            self._show_frames(step)
+            # Export takes every frame the strip shows: the kept ones.
+            right.export_sidebar._set_export_scope("all", persist=False)
         else:
             from_pick = self._window.light_table_active()
             right.show_tab_by_key("roll" if step == "pick" else "frame")
@@ -115,7 +118,7 @@ class BarytaTopBar(QWidget):
         self._follow()
 
     def _show_frames(self, step: str) -> None:
-        """Pick shows the whole roll; Develop shows the kept frames, or every frame not rejected."""
+        """Pick shows the whole roll; Develop and Export show the kept frames, or every frame not rejected."""
         session = self._window.controller.session
         files = session.state.uploaded_files
         mode = "all" if step == "pick" else "keepers" if any(f.get("keeper") for f in files) else "unrejected"

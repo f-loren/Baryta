@@ -723,6 +723,17 @@ Una pellicola imposta il formato, quindi imposta un formato come `6×7` dopo la 
 
 Il pulsante **Esporta** è in fondo alla scheda. Sopra di esso, **File** contiene le impostazioni di uscita e **Prova** la prova a video. Le due schede a icona sono **Preimpostazioni** e **Accanto alle esportazioni**.
 
+### A cosa serve l'esportazione
+
+In cima a **File**, scegli una voce. Imposta formato, dimensione e spazio colore qui sotto.
+
+*   **Schermo**: un JPEG, 2048 px sul lato lungo, in sRGB.
+*   **Stampante**: un TIFF a 16 bit a grandezza piena, in Adobe RGB.
+*   **Archivio**: lo stesso TIFF, con il file della modifica accanto.
+*   **Personalizzato**: compare quando le tue impostazioni non corrispondono a nessuna delle tre. **Altre opzioni** contiene tutte le impostazioni qui sotto.
+
+Dalla barra in alto, **Esporta** esporta i fotogrammi tenuti, o tutti quelli che non hai scartato.
+
 ### Intento di uscita
 
 *   **Stampa** (predefinito): l'immagine come la vedi.
