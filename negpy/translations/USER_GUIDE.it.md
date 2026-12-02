@@ -38,9 +38,9 @@ Per la matematica dietro ogni passaggio, leggi [PIPELINE.md](PIPELINE.md).
 
 1.  Fai clic su **Libreria**, poi importa una cartella come rullino. Un rullino nuovo si apre sul **Tavolo luminoso** e ogni fotogramma si converte da solo.
 2.  In **Scegli**, segna i fotogrammi da tenere con **Tieni** e gli altri con **Scarta**. Poi fai clic su **Sviluppa**.
-3.  Fai clic su **Sviluppa**. Il primo fotogramma che apri mostra la **Striscia di prova**: fai clic sulla versione che preferisci. Poi controlla **Configurazione** (tipo di pellicola e scanner) in cima alla colonna.
-4.  Fai clic su **Ritaglio** nella barra in alto, ritaglia e raddrizza, poi fai clic su **Fatto**. Poi fai clic su **Converti rullino**, così i fotogrammi si uniformano.
-5.  Nelle altre schede, imposta luminosità, contrasto e colore (**Colore**, **Tono**), l'aspetto (**Finitura**) e rimuovi la polvere (**Ritocco**).
+3.  Sviluppa parte dal riquadro **Rullino**: imposta quello che i fotogrammi tenuti hanno in comune. Controlla **Configurazione** (tipo di pellicola e scanner) e fai clic su **Cambia** per correggerla.
+4.  Fai clic su **Avanti** sotto la colonna. Porta ogni fotogramma per **Tono**, **Colore**, **Finitura**, **Ritocco** e **Ritaglio**, poi apre il fotogramma dopo. Il primo fotogramma mostra la **Striscia di prova**: fai clic sulla versione che preferisci.
+5.  **Copia dal precedente** dà a un fotogramma Tono, Colore e Finitura del fotogramma prima. Il suo ritaglio e la sua polvere restano suoi.
 6.  Fai clic su **Esporta** nella barra in alto, poi su **Esporta fotogramma**.
 
 | Posto | Riquadri |

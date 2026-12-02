@@ -6,7 +6,7 @@ Every control drives a part of NegPy that already exists; the bar holds no state
 import os
 
 import qtawesome as qta
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QWidget
 
 from negpy.desktop.view.canvas.hud import INFO_BASIC
@@ -106,12 +106,12 @@ class BarytaTopBar(QWidget):
         if step == "export":
             right.show_tab_by_key("export")
         else:
+            from_pick = self._window.light_table_active()
             right.show_tab_by_key("roll" if step == "pick" else "frame")
             self._window.set_light_table(step == "pick")
             self._show_frames(step)
-            if step == "develop":
-                # After the Roll key's own deferred scroll, so Develop opens on the tabs.
-                QTimer.singleShot(0, lambda: right.develop_scroll.verticalScrollBar().setValue(0))
+            if step == "develop" and from_pick:
+                right.develop_steps.go("roll")
         self._follow()
 
     def _show_frames(self, step: str) -> None:

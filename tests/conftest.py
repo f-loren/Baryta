@@ -114,13 +114,14 @@ class FakeController:
     def __init__(self, repo=None):
         from unittest.mock import MagicMock
 
-        from negpy.desktop.session import AppState
+        from negpy.desktop.session import AppState, AssetListModel
 
         self._mock = MagicMock()
         self.state = AppState()
         self.session = self._mock.session
         self.session.repo = repo if repo is not None else FakeRepo()
         self.session.state = self.state
+        self.session.asset_model = AssetListModel(self.state)
         self.config_updated = self._mock.config_updated
         self.image_updated = self._mock.image_updated
         self.tool_sync_requested = self._mock.tool_sync_requested

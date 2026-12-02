@@ -31,6 +31,7 @@ from PyQt6.QtWidgets import (
 from negpy.desktop.session import ToolMode
 from negpy.desktop.view.styles.templates import icon_button, labeled_toggle, section_subheader, with_alpha
 from negpy.desktop.view.styles.theme import THEME
+from negpy.desktop.view.sidebar.baryta_steps import DevelopSteps
 from negpy.desktop.view.sidebar.scan_setup import ScanSetupSidebar
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection, make_section
 from negpy.desktop.view.widgets.elided_label import ElidedLabel
@@ -160,6 +161,8 @@ def _build_develop_column(right) -> None:
 
     right.crop_view = _CropView(right, browse, crop_header)
     back.clicked.connect(right.crop_view.close)
+    right.develop_steps = DevelopSteps(right)
+    page_layout.addWidget(right.develop_steps)
     _histogram_strip(right)
 
 
