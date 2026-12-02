@@ -4,6 +4,7 @@ from typing import Any, Optional
 import negpy_core
 import numpy as np
 from negpy.domain.types import LUMA_R, LUMA_G, LUMA_B
+from negpy.kernel.image import hash_cache
 from negpy.kernel.system.logging import get_logger
 
 logger = get_logger(__name__)
@@ -273,6 +274,9 @@ def file_hashes(file_path: str) -> tuple[str, str]:
     Files <= 2 MiB have no interior, so both digests are equal — those identities are
     unchanged by the interior sampling and need no migration.
     """
+    cached = hash_cache.get(file_path)
+    if cached is not None:
+        return cached
     try:
         file_size = os.path.getsize(file_path)
         hasher = hashlib.sha256()
@@ -297,7 +301,9 @@ def file_hashes(file_path: str) -> tuple[str, str]:
                     f.seek(_HEAD_TAIL + i * step)
                     hasher.update(f.read(_INTERIOR_CHUNK))
 
-        return hasher.hexdigest(), legacy.hexdigest()
+        digests = hasher.hexdigest(), legacy.hexdigest()
+        hash_cache.put(file_path, *digests)
+        return digests
     except Exception as e:
         import uuid
 

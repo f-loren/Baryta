@@ -287,6 +287,9 @@ def main() -> None:
         repo = StorageRepository(APP_CONFIG.edits_db_path, APP_CONFIG.settings_db_path)
         repo.initialize()
         seed_defaults(repo)
+        from negpy.kernel.image import hash_cache
+
+        hash_cache.enable(os.path.join(os.path.dirname(APP_CONFIG.edits_db_path), "hash_cache.db"))
         use_plain_names(configure(str(repo.get_global_setting("ui_language", "system") or "system")))
         from negpy.desktop.view.styles.theme import apply_appearance
 

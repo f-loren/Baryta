@@ -43,6 +43,8 @@ Edits persist in SQLite (`edits.db`, keyed by content hash), optionally mirrored
 
 **Bump `BOUNDS_VERSION`** (`features/exposure/normalization.py`) in any change that alters measured bounds for unchanged settings, together with `THUMBNAIL_RENDER_VERSION`; `test_a_changed_bounds_analysis_bumps_bounds_version` fails on an unbumped one.
 
+**Fingerprint cache** (`kernel/image/hash_cache.py`): `file_hashes` reuses a stored fingerprint while a file keeps its path, size and mtime. The app enables it at startup (`hash_cache.db` beside `edits.db`); tests and headless renders run without it. A file written in the last two seconds is never stored.
+
 **Composite membership** (`services/assets/composites.py`): the files of a stitch or HDR merge are a user decision that no file records. It is stored per primary path and lives until the composite is dissolved. `_persist_session` upserts, never rewrites: the open files are one folder, the store is all of them.
 
 **Rolls** (`services/assets/rolls.py`): a Roll is the Library's only unit; folders are an import mechanism, not a live view. A roll holds defaults for some cards (`ROLL_DEFAULT_FIELDS`, one `(config section, fields)` pair per card; `controls_panel._SECTION_CARDS` for a section that drives two cards). A frame that diverges is locked on that card until Roll pushes it back out. A card holds the roll's or the rig's values, never one frame's crop or placement: the crop and its settings, rotation, easel movements and capture frame number stay per-frame.
