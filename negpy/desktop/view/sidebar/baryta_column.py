@@ -33,6 +33,7 @@ from negpy.desktop.view.styles.templates import icon_button, labeled_toggle, sec
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.sidebar.baryta_export import export_choices
 from negpy.desktop.view.sidebar.baryta_steps import DevelopSteps
+from negpy.desktop.view.sidebar.baryta_zones import groups_in, tabs_in
 from negpy.desktop.view.sidebar.scan_setup import ScanSetupSidebar
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection, make_section
 from negpy.desktop.view.widgets.elided_label import ElidedLabel
@@ -45,16 +46,16 @@ from negpy.kernel.system.i18n import tr
 
 ROLL_KEY = "baryta_roll"
 # Groups that open behind the back row, in its choice order.
-VIEW_GROUPS = ("export", "metadata")
+VIEW_GROUPS = groups_in("back_row")
 # The panel's first width, before the user drags it; the cards fit down to RightPanel's minimum.
 PANEL_WIDTH = 380
 # The closed Analysis card's histogram well.
 STRIP_HEIGHT = 26
 # The Frame tab that the top bar's Crop opens instead of a tab of its own.
-CROP_TAB = "geometry"
+CROP_TAB = tabs_in("crop")[0]
 # Frame tabs with no button, so Tone, Color, Finish and Dust fit in one row: Crop opens the first,
 # the toolbar's menu the others.
-HIDDEN_TABS = (CROP_TAB, "favourites", "history")
+HIDDEN_TABS = (CROP_TAB, *tabs_in("menu"))
 # Words a sub-header keeps in capitals when it leaves all-caps.
 _ACRONYMS = {"LED", "RGB", "ICC", "DX", "RAW", "HDR", "ISO", "ISO-R", "UV", "IR", "LUT"}
 # (tab key, icon, tooltip) of the tabs the toolbar's menu opens, beside Undo and Redo.
