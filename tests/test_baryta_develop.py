@@ -357,3 +357,26 @@ def test_export_takes_the_kept_frames(qapp) -> None:
     assert right.controller.session.asset_model.sheet_filter == "keepers"
     assert right.export_sidebar._export_scope == "all"
 
+
+def test_an_armed_tool_shows_its_row_in_a_pill_over_the_photo(qapp) -> None:
+    from PyQt6.QtWidgets import QWidget
+
+    from negpy.desktop.view.canvas.baryta_tool_pill import tool_row_on_the_photo
+
+    window = FakeWindow(_right())
+    window.canvas = QWidget()
+    window.canvas._raise_floating_widgets = lambda: None
+    window.canvas.resize(900, 600)
+    toolbar = window.toolbar
+    tool_row_on_the_photo(window)
+    assert toolbar._tool_row.parentWidget() is window.tool_pill
+    assert window.tool_pill.isHidden()
+    toolbar._tool_row.show()
+    toolbar._shown_rows = (True, False, False, False)
+    toolbar._sync_rows()
+    assert not window.tool_pill.isHidden()
+    # The bar keeps its own row while the tool row is in the pill.
+    assert not toolbar._view_row.isHidden()
+    assert toolbar._shown_rows == (True, False, False, False)
+    toolbar._tool_row.hide()
+    assert window.tool_pill.isHidden()
