@@ -1,7 +1,7 @@
 """Baryta's grouping of the per-frame cards into Frame tabs, and its order inside them.
 
-The cards stay NegPy's own; only this table says which tab holds which card, so an upstream merge
-touches one place. A tab key keeps its upstream name where the tab keeps its job, because shortcuts
+The cards stay NegPy's own; baryta_zones.CARD_ZONES says which tab holds which card, so an upstream
+merge touches one place. A tab key keeps its upstream name where the tab keeps its job, because shortcuts
 and the saved tab resolve by key. arrange_cards moves controls only inside their own card, so each
 card's Reset, edited marks and roll values still cover what it shows.
 """
@@ -10,6 +10,7 @@ from PyQt6.QtCore import QEvent, QObject
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QLayout, QPushButton, QVBoxLayout, QWidget
 
 from negpy.desktop.view.styles.templates import icon_text, labeled_action, section_subheader, tool_toggle_qss
+from negpy.desktop.view.sidebar.baryta_zones import CARD_ZONES, FRAME_TAB_CARDS
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.fold import Fold
 from negpy.kernel.system.i18n import tr
@@ -17,19 +18,14 @@ from negpy.kernel.system.i18n import tr
 
 def frame_tabs() -> list[tuple[str, str, list[str]]]:
     """(key, title, card section attributes on ControlsPanel), in tab order."""
-    return [
-        ("geometry", tr("Geometry"), ["autocrop_section", "geometry_section"]),
-        ("tone", tr("Tone"), ["tone_section"]),
-        ("color", tr("Color"), ["color_section"]),
-        ("finish", tr("Finish"), ["paper_section", "lab_section", "finish_section", "toning_section", "altproc_section"]),
-        ("retouch", tr("Retouch"), ["retouch_section", "local_section"]),
-    ]
+    titles = {"geometry": tr("Geometry"), "tone": tr("Tone"), "color": tr("Color"), "finish": tr("Finish"), "retouch": tr("Retouch")}
+    return [(key, titles[key], list(CARD_ZONES[key])) for key in FRAME_TAB_CARDS]
 
 
 # A one-card tab has no header; Tone keeps one for Pick Better.
 HEADED_TABS = ("tone",)
 # The Roll tab's cards set once per scanning rig, under one sub-header at the bottom.
-RIG_CARDS = ("demosaic_section", "optics_section", "sensor_section")
+RIG_CARDS = CARD_ZONES["rig"]
 
 
 def add_rig_cards(panel, layout) -> None:
