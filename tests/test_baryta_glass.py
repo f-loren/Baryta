@@ -24,13 +24,20 @@ def test_text_reads_on_the_glass_over_the_worst_frame(qapp, appearance) -> None:
         object.__setattr__(theme.THEME, key, colors[key])
     try:
         frame = QImage(8, 8, QImage.Format.Format_RGB32)
-        frame.fill(QColor(theme.THEME.mark_photo if appearance == "night" else theme.THEME.mark_shadow))
+        frame.fill(QColor(theme.THEME.mark_photo))
         ground = baryta_glass.ambient_pixmap(frame, 64, 64).toImage().pixelColor(32, 32)
         for key in ("text_primary", "text_secondary", "text_hint"):
             assert _contrast(QColor(getattr(theme.THEME, key)), ground) >= 4.5, key
     finally:
         for key in ("bg_dark", "text_primary", "text_secondary", "text_hint"):
             object.__setattr__(theme.THEME, key, theme.NIGHT_COLORS[key])
+
+
+def test_the_glass_shows_the_photo(qapp) -> None:
+    frame = QImage(8, 8, QImage.Format.Format_RGB32)
+    frame.fill(QColor("#C04020"))
+    tint = baryta_glass.ambient_pixmap(frame, 64, 64).toImage().pixelColor(32, 32)
+    assert tint.red() - tint.blue() >= 12
 
 
 def test_the_glass_clears_containers_only() -> None:

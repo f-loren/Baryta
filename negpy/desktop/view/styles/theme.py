@@ -161,7 +161,7 @@ class ThemeConfig:
     tab_chip_text: str = "#FFFFFF"
     # The empty window's title.
     font_size_display: int = 22
-    # The swatch a new user starts on, an index into canvas/toolbar.CANVAS_COLORS: Dark Gray, Light Gray by day.
+    # The swatch a new user starts on, an index into canvas/toolbar.CANVAS_COLORS: Dark Gray.
     canvas_bg_default: int = 1
 
 
@@ -209,58 +209,44 @@ BARYTA_SPACING: Dict[str, Any] = {"space_sm": 6, "space_md": 9, "space_lg": 12, 
 
 THEME = ThemeConfig(**NIGHT_COLORS, **BARYTA_SPACING)
 
-# Day: a light smoke-gray ground, an amber accent and black text. Semantic text colors go darker to
-# keep 4.5:1 on the gray; the slider takes a darker amber to keep 3:1 against its track.
+# Day: Night a step lighter, still darker than middle gray, with an amber accent between yellow and orange.
+# Night's text carries over; the hint and the colored text go lighter to keep 4.5:1 on the lighter ground.
 DAY_COLORS: Dict[str, str] = {
-    "bg_dark": "#EBEDEF",
-    "bg_panel": "#EBEDEF",
-    "bg_input": "#E0E2E4",
-    "bg_card": "#F5F7F9",
-    "bg_header": "#DDDFE1",
-    "bg_selected": "#CBCDCF",
-    "bg_hover": "#D2D4D6",
-    "bg_menu_selected": "#C3C5C7",
-    "bg_checked": "#CBCDCF",
-    "bg_checked_hover": "#C0C2C4",
-    "tab_chip": "#CBCDCF",
-    "tab_chip_text": "#121314",
-    "border_checked": "#373738",
-    "border_checked_hover": "#121314",
+    "bg_dark": "#2C2E30",
+    "bg_panel": "#2C2E30",
+    "bg_input": "#26282A",
+    "bg_card": "#323437",
+    "bg_header": "#3A3C3F",
+    "bg_selected": "#444649",
+    "bg_hover": "#484A4D",
+    "bg_menu_selected": "#505255",
+    "bg_checked": "#4E5053",
+    "bg_checked_hover": "#57595C",
+    "tab_chip": "#444649",
+    "bg_accent_muted": "#3A3935",
+    "border_input": "#3C3E41",
+    "border_primary": "#46484B",
+    "border_color": "#56585C",
+    "border_hover": "#66686C",
+    "slider_disabled": "#7E7A72",
+    "text_hint": "#B3AD9F",
+    "error_text": "#FF8484",
+    "warn_amber": "#CFA03C",
+    "status_success": "#38BE90",
+    "channel_red_text": "#FF8787",
+    "channel_blue_text": "#7CA9FF",
+    "text_muted": "#6F6B63",
+    "slider_track": "#6A6D71",
     "bg_primary": "#E0A030",
     "bg_primary_hover": "#E8B04C",
-    "border_scope_frame": "#B08A4A",
-    "mark_edited": "#A87A1E",
     "progress_fill": "#E0A030",
-    "bg_accent_muted": "#D5D7D9",
-    "border_input": "#D2D4D6",
-    "border_primary": "#C7C9CB",
-    "border_color": "#B7B9BB",
-    "border_hover": "#A3A5A7",
-    "border_focus": "#676869",
-    "border_indicator": "#868788",
-    "slider_disabled": "#A9ABAD",
-    "slider_handle": "#946510",
-    "slider_fill": "#946510",
-    "slider_track": "#B7B9BB",
-    "text_on_accent": "#121314",
-    "text_primary": "#121314",
-    "text_secondary": "#373738",
-    "text_hint": "#575859",
-    "text_muted": "#9B9B9C",
-    "text_unit": "#676869",
-    "warn_amber": "#7C5913",
-    "error": "#C62828",
-    "error_text": "#B3261E",
-    "status_success": "#1A6D50",
-    "channel_red_text": "#BA2525",
-    "channel_green_text": "#286D2B",
-    "channel_blue_text": "#1460B8",
+    "slider_handle": "#E0A030",
+    "slider_fill": "#E0A030",
     "surface_reveal_flash": "rgba(224, 160, 48, 0.30)",
-    "surface_hover_faint": "#0C000000",
-    "surface_overlay": "rgba(237,237,239,0.92)",
-    "header_veil": "rgba(223,223,225,0.55)",
-    "header_veil_hover": "rgba(205,205,207,0.62)",
-    "surface_overlay_hover": "rgba(205,205,207,0.92)",
+    "surface_overlay": "rgba(44,47,50,0.88)",
+    "header_veil": "rgba(58,60,63,0.55)",
+    "header_veil_hover": "rgba(68,70,73,0.62)",
+    "surface_overlay_hover": "rgba(68,70,73,0.88)",
 }
 APPEARANCES = ("night", "day")
 
@@ -272,7 +258,6 @@ def apply_appearance(name: str) -> None:
         for key, value in DAY_COLORS.items():
             # THEME is frozen against stray edits; this is the one sanctioned change, at startup.
             object.__setattr__(THEME, key, value)
-        object.__setattr__(THEME, "canvas_bg_default", 4)
     global SCENE_COLORS
     SCENE_COLORS = _scene_colors()
 

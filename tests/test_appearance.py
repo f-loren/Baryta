@@ -31,8 +31,8 @@ def test_day_scene_colors_follow_the_day_tokens():
     saved, scenes = dataclasses.asdict(theme.THEME), theme.SCENE_COLORS
     try:
         theme.apply_appearance("day")
-        assert theme.scene_color(2) == DAY_COLORS["status_success"]
-        assert theme.scene_color(3) == DAY_COLORS["warn_amber"]
+        assert theme.scene_color(2) == DAY.status_success
+        assert theme.scene_color(3) == DAY.warn_amber
     finally:
         for name, value in saved.items():
             object.__setattr__(theme.THEME, name, value)
@@ -48,8 +48,10 @@ def test_day_text_reads_on_every_ground():
 
 
 def test_day_accent_text_and_slider_fill_read():
-    for fill in ("bg_primary", "bg_primary_hover", "bg_checked", "bg_checked_hover"):
+    for fill in ("bg_primary", "bg_primary_hover"):
         assert _ratio(DAY.text_on_accent, getattr(DAY, fill)) >= 4.5, fill
+    for fill in ("bg_checked", "bg_checked_hover"):
+        assert _ratio(DAY.text_primary, getattr(DAY, fill)) >= 4.5, fill
     assert _ratio(DAY.slider_fill, DAY.bg_selected) >= 3.0
 
 
@@ -69,7 +71,7 @@ def test_day_slider_values_take_the_day_text_color():
     saved, scenes = dataclasses.asdict(theme.THEME), theme.SCENE_COLORS
     try:
         theme.apply_appearance("day")
-        assert f"color: {DAY_COLORS['text_primary']};" in slider_value_qss()
+        assert f"color: {DAY.text_primary};" in slider_value_qss()
     finally:
         for name, value in saved.items():
             object.__setattr__(theme.THEME, name, value)

@@ -905,7 +905,7 @@ Shows the whole strip, to place and pick the frames before the scan. **Apply Fra
 ### Interface
 
 *   **Language**: English, Simplified Chinese, Japanese, Korean, German, Vietnamese, Norwegian Bokmål or Italian, after a restart.
-*   **Appearance**: **Night**, a dark ground, or **Day**, a light smoke-gray ground with an amber accent, after a restart.
+*   **Appearance**: **Night**, a dark ground, or **Day**, a lighter dark-gray ground with an amber accent, after a restart.
 *   **Card layout**: **Classic** keeps each control on its own card. **Combined** puts Chroma on the Color card and the Alternative Processes under Paper Response, after a restart.
 *   **Glass** (on at first): a blurred copy of the photo behind the top bar, the panels and the toolbar, after a restart. The canvas keeps its own background.
 *   **UI scale**: 80% to 120%, after a restart.
