@@ -5,10 +5,11 @@ QDockWidget::title {
     color: @text_primary;
 }
 
-/* A button at rest is a raised fill with no edge. */
+/* A button at rest is a raised fill with no edge, 32 px tall with the default padding. */
 QPushButton {
     background-color: @bg_header;
     border: 1px solid transparent;
+    border-radius: 8px;
     padding: @button_pad_ypx 12px;
 }
 
@@ -100,17 +101,6 @@ QSlider::sub-page:horizontal:disabled {
 }
 
 /* The top bar's Reset: the one red button, a dark safelight. */
-QPushButton#baryta_reset {
-    background-color: @bg_reset;
-    color: @mark_photo;
-}
-
-QPushButton#baryta_reset:hover,
-QPushButton#baryta_reset:pressed {
-    background-color: @bg_reset_hover;
-    border: 1px solid transparent;
-}
-
 /* text_on_accent is dark in Baryta: a highlight takes the body text. */
 QComboBox QAbstractItemView {
     selection-color: @text_primary;

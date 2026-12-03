@@ -16,6 +16,8 @@ BARYTA_DEFAULTS = {
     "library_autoload_folders": True,
     "section_expanded_analysis": False,
     "section_expanded_analysis_roll": False,
+    # The top bar names the open frame, so the line of frame info above the photo starts off.
+    "canvas_info_level": 0,
     # NegPy's stock bar without the second Export: the top bar has one. The added-items record
     # keeps load_toolbar_items from putting Export (and Roll Average) back.
     "toolbar_items": ["prev", "position", "next", "zoom", "tools", "source"],

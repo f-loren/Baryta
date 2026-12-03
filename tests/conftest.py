@@ -188,7 +188,7 @@ def pytest_runtestloop(session):
 
 
 class FakeWindow:
-    """What the top bar reads from MainWindow: the controller, the right panel, the Light Table switch and the sheet filter."""
+    """What the top bar reads from MainWindow: the controller, the right panel, the canvas bar, the Light Table switch and the sheet filter."""
 
     def __init__(self, right) -> None:
         from PyQt6.QtWidgets import QStackedWidget, QWidget
@@ -200,6 +200,9 @@ class FakeWindow:
         self.central_stack.addWidget(QWidget())
         model = right.controller.session.asset_model
         self.file_browser = SimpleNamespace(_apply_sheet_filter=lambda mode, save=True: model.set_sheet_filter(mode))
+        from negpy.desktop.view.canvas.toolbar import ActionToolbar
+
+        self.toolbar = ActionToolbar(right.controller)
 
     def light_table_active(self) -> bool:
         return self.central_stack.currentIndex() == 1

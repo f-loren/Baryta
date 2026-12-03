@@ -50,7 +50,6 @@ def test_day_text_reads_on_every_ground():
 def test_day_accent_text_and_slider_fill_read():
     for fill in ("bg_primary", "bg_primary_hover", "bg_checked", "bg_checked_hover"):
         assert _ratio(DAY.text_on_accent, getattr(DAY, fill)) >= 4.5, fill
-    assert _ratio(DAY.mark_photo, DAY.bg_reset) >= 4.5
     assert _ratio(DAY.slider_fill, DAY.bg_selected) >= 3.0
 
 
