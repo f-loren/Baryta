@@ -18,11 +18,13 @@ BARYTA_DEFAULTS = {
     "section_expanded_analysis_roll": False,
     # The top bar names the open frame, so the line of frame info above the photo starts off.
     "canvas_info_level": 0,
-    # NegPy's stock bar without the second Export: the top bar has one. The added-items record
-    # keeps load_toolbar_items from putting Export (and Roll Average) back.
-    "toolbar_items": ["prev", "position", "next", "zoom", "tools", "source"],
+    # The bar under the photo keeps Zoom: the strip moves between frames, and Tools and Print or
+    # Peek are in the ⋯ menu. The added-items record keeps load_toolbar_items from putting them back.
+    "toolbar_items": ["zoom"],
     "toolbar_added_items": ["average", "export", "tools"],
 }
+# A stored value equal to an earlier Baryta default was never the user's choice, so it takes the new one.
+FORMER_DEFAULTS = {"toolbar_items": (["prev", "position", "next", "zoom", "tools", "source"],)}
 # Languages that join a word to the next one (no spaces, or Korean particles), so a name has no word edge.
 _JOINED = ("ja", "ko", "zh_CN")
 
@@ -52,7 +54,8 @@ def _word(term: str, edges: bool = True) -> re.Pattern:
 def seed_defaults(repo) -> None:
     """Save BARYTA_DEFAULTS that the user has not set, so Preferences shows them and they can change."""
     for key, value in BARYTA_DEFAULTS.items():
-        if repo.get_global_setting(key) is None:
+        stored = repo.get_global_setting(key)
+        if stored is None or stored in FORMER_DEFAULTS.get(key, ()):
             repo.save_global_setting(key, value)
 
 

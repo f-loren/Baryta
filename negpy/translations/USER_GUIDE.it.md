@@ -224,7 +224,7 @@ Una scena è un gruppo di fotogrammi scattati con la stessa luce. Ha un proprio 
 
 ---
 
-<!-- panel:analysis src:7afa1351 -->
+<!-- panel:analysis src:71bcb0cd -->
 ## 3. Lettura dell'analisi
 
 Questa lettura descrive il fotogramma corrente mentre lo modifichi.
@@ -246,9 +246,9 @@ I triangoli negli angoli superiori avvisano quando le ombre diventano nero puro 
 
 #### Zone e collocazione delle zone
 
-La **scala di grigi a gradini** stampa 21 gradini di grigio; i gradini che si fondono nel nero o nel bianco sono toni persi. La **striscia delle zone** mostra quanta parte del fotogramma cade in ogni zona, da 0 (nero) passando per V (grigio medio) fino a X (bianco). Fai doppio clic su di essa (o premi `Maiusc+Z`) per la **Sovrapposizione delle zone**, che colora l'immagine per zona.
+La **scala di grigi a gradini** stampa 21 gradini di grigio; i gradini che si fondono nel nero o nel bianco sono toni persi. La **striscia delle zone** mostra quanta parte del fotogramma cade in ogni zona, da 0 (nero) passando per V (grigio medio) fino a X (bianco). Fai doppio clic su di essa (o premi `Maiusc+Z`) per la **Sovrapposizione delle zone**, che colora l'immagine per zona. A riquadro chiuso, la striscia delle zone resta sotto la sua intestazione.
 
-Fai clic su una zona della striscia, poi su un punto dell'immagine, e NegPy imposta la stampa in modo che quel punto stampi in quella zona. Un segnaposto imposta la Densità di stampa; un secondo imposta anche la Gradazione ISO-R. **Colloca le zone** (o Invio) applica il risultato; `Esc` annulla.
+Fai clic su una zona della striscia, poi su un punto dell'immagine: quel punto stampa in quella zona. Un segnaposto imposta la Densità di stampa; un secondo imposta anche la Gradazione ISO-R. **Colloca le zone** (o Invio) applica il risultato; `Esc` annulla.
 
 #### Letture
 
@@ -905,7 +905,7 @@ Menu **⋯** → **Preferenze…** (`Ctrl+,`). Le modifiche si applicano subito;
 ### Interfaccia
 
 *   **Lingua**: inglese, cinese semplificato, giapponese, coreano, tedesco, vietnamita, norvegese bokmål o italiano, dopo un riavvio.
-*   **Aspetto**: **Notte**, fondo scuro, o **Giorno**, fondo crema con accento arancione, dopo un riavvio.
+*   **Aspetto**: **Notte**, fondo scuro, o **Giorno**, fondo grigio scuro più chiaro con accento ambra, dopo un riavvio.
 *   **Disposizione dei riquadri**: **Classica** tiene ogni controllo nel suo riquadro. **Combinata** mette la Croma nel riquadro Colore e i Processi alternativi sotto Risposta della carta, dopo un riavvio.
 *   **Scala dell'interfaccia**: dall'80% al 120%, dopo un riavvio.
 *   **Sfondo dell'area di lavoro**: dal nero al bianco. Il grigio medio è il migliore per valutare una stampa.

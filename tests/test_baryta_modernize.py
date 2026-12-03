@@ -16,14 +16,26 @@ class _Repo:
         self.values.update(values)
 
 
-def test_the_new_bar_is_the_stock_bar_without_export():
-    assert BARYTA_DEFAULTS["toolbar_items"] == [i for i in DEFAULT_TOOLBAR_IDS if i != "export"]
+def test_the_bar_under_the_photo_keeps_zoom_only():
+    assert BARYTA_DEFAULTS["toolbar_items"] == ["zoom"]
+    assert set(BARYTA_DEFAULTS["toolbar_items"]) <= set(DEFAULT_TOOLBAR_IDS)
     assert BARYTA_DEFAULTS["toolbar_added_items"] == sorted(_ADDED_IDS)
 
 
 def test_load_toolbar_items_keeps_export_off_the_new_bar():
     repo = _Repo({k: BARYTA_DEFAULTS[k] for k in ("toolbar_items", "toolbar_added_items")})
-    assert "export" not in load_toolbar_items(repo)
+    assert load_toolbar_items(repo) == ["zoom"]
+
+
+def test_an_earlier_baryta_default_bar_takes_the_new_one():
+    from negpy.kernel.system.brand import FORMER_DEFAULTS, seed_defaults
+
+    repo = _Repo({"toolbar_items": list(FORMER_DEFAULTS["toolbar_items"][0])})
+    seed_defaults(repo)
+    assert repo.values["toolbar_items"] == ["zoom"]
+    repo = _Repo({"toolbar_items": ["zoom", "tools"]})
+    seed_defaults(repo)
+    assert repo.values["toolbar_items"] == ["zoom", "tools"]
 
 
 def test_every_icon_in_the_table_exists_in_phosphor():

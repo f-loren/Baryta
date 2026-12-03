@@ -93,6 +93,15 @@ def test_the_closed_analysis_card_shows_the_histogram_strip(qapp) -> None:
     assert right.histogram_strip.isHidden()
 
 
+def test_the_zone_strip_stays_under_the_closed_analysis_header(qapp) -> None:
+    right = _right()
+    right.analysis_section.set_expanded(False)
+    assert right.zone_strip.parentWidget() is not right.chart_well
+    assert right.zone_strip not in right.chart_well.shown()
+    right.analysis_section.set_expanded(True)
+    assert right.zone_strip.parentWidget() is right.chart_well
+
+
 def test_contrast_shows_no_iso_r_unit(qapp) -> None:
     tone = _right().controls_panel.tone_sidebar
     assert tone.grade_slider.spin.suffix() == ""
@@ -277,20 +286,25 @@ def test_the_develop_steps_walk_the_tabs_then_the_next_frame(qapp) -> None:
     session.asset_model.refresh()
     session.state.selected_file_idx = 0
     steps = right.develop_steps
-    key = lambda: "geometry" if right.crop_view.is_open else right._tab_keys[right._active_index]  # noqa: E731
-    steps.go("roll")
-    assert not steps.back_btn.isEnabled() and not steps.copy_btn.isEnabled()
-    for expected in ("tone", "color", "finish", "retouch", "geometry"):
+    key = lambda: right._tab_keys[right._active_index]  # noqa: E731
+    steps.go("tone")
+    assert steps.back_btn.isHidden() and not steps.copy_btn.isHidden() and not steps.copy_btn.isEnabled()
+    for expected in ("color", "finish", "retouch"):
         steps.next()
-        assert key() == expected
+        assert key() == expected and not steps.back_btn.isHidden() and steps.copy_btn.isHidden()
+    assert steps.next_btn.text().strip() == "Next Photo"
     steps.next()
     session.next_file.assert_called_once()
     assert key() == "tone"
-    right.show_tab_by_key("color")
-    assert steps._step == "color"
+    right.show_tab_by_key("finish")
+    assert steps._step == "finish"
+    right.roll_sheet.open()
+    assert steps.back_btn.isHidden() and steps.copy_btn.isHidden() and "Tone" in steps.next_btn.text()
+    steps.next()
+    assert not right.roll_sheet.is_open and key() == "tone"
     session.state.selected_file_idx = 2
-    steps.go("geometry")
-    assert steps.next_btn.text().strip() == "Export" and steps.copy_btn.isEnabled()
+    steps.go("retouch")
+    assert steps.next_btn.text().strip() == "Export"
     steps.next()
     assert right._group_keys[right.group_stack.currentIndex()] == "export"
 
@@ -342,3 +356,48 @@ def test_export_takes_the_kept_frames(qapp) -> None:
     bar.phase.setCurrentIndex(bar.phase.findData("export"))
     assert right.controller.session.asset_model.sheet_filter == "keepers"
     assert right.export_sidebar._export_scope == "all"
+
+
+def test_an_armed_tool_shows_its_row_in_a_pill_over_the_photo(qapp) -> None:
+    from PyQt6.QtWidgets import QWidget
+
+    from negpy.desktop.view.canvas.baryta_tool_pill import tool_row_on_the_photo
+
+    window = FakeWindow(_right())
+    window.canvas = QWidget()
+    window.canvas._raise_floating_widgets = lambda: None
+    window.canvas.resize(900, 600)
+    toolbar = window.toolbar
+    tool_row_on_the_photo(window)
+    assert toolbar._tool_row.parentWidget() is window.tool_pill
+    assert window.tool_pill.isHidden()
+    toolbar._tool_row.show()
+    toolbar._shown_rows = (True, False, False, False)
+    toolbar._sync_rows()
+    assert not window.tool_pill.isHidden()
+    # The bar keeps its own row while the tool row is in the pill.
+    assert not toolbar._view_row.isHidden()
+    assert toolbar._shown_rows == (True, False, False, False)
+    toolbar._tool_row.hide()
+    assert window.tool_pill.isHidden()
+
+
+def test_a_narrow_canvas_drops_the_tool_hint_without_a_layout_loop(qapp) -> None:
+    from PyQt6.QtWidgets import QApplication, QWidget
+
+    from negpy.desktop.view.canvas.baryta_tool_pill import tool_row_on_the_photo
+
+    window = FakeWindow(_right())
+    window.canvas = QWidget()
+    window.canvas._raise_floating_widgets = lambda: None
+    window.canvas.resize(300, 400)
+    window.canvas.show()
+    tool_row_on_the_photo(window)
+    window.toolbar.tool_hint.setText("A long hint " * 10)
+    window.toolbar._tool_row.show()
+    for _ in range(20):
+        QApplication.processEvents()
+    assert not window.toolbar.tool_hint.isVisibleTo(window.toolbar._tool_row)
+    window.canvas.resize(3000, 400)
+    QApplication.processEvents()
+    assert window.toolbar.tool_hint.isVisibleTo(window.toolbar._tool_row)
