@@ -39,15 +39,15 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 1.  Click **Library**, then import a folder as a roll. A new roll opens on the **Light Table**, and each frame converts itself.
 2.  In **Pick**, mark the frames to keep with **Keep** and the others with **Reject**. Then click **Develop**.
-3.  Develop starts at the **Roll** card: set what all the kept frames share. Check the **Setup** line (film type and scanner), and click **Change** to correct it.
+3.  In Develop, click **Roll** to set what all the kept frames share. Check **Setup** (film type and scanner) there.
 4.  Click **Next** under the column. It walks each frame through **Tone**, **Color**, **Finish**, **Retouch** and **Crop**, then opens the next frame. The first frame shows the **Test Strip**: click the version you like.
 5.  **Copy from Previous** gives a frame the Tone, Color and Finish of the frame before it. Its crop and dust stay its own.
 6.  Click **Export** on the top bar, then **Export Frame**.
 
 | Place | Cards |
 |---|---|
-| **Develop** | the tabs, then Setup · Roll · Presets below them |
-| **Develop › Roll** | Roll Analysis · Metering · Fade Restoration · Frame Assembly · Scanner Setup (Raw Decode · Optics · Calibration) |
+| **Develop** | the Roll line, then the tabs |
+| **Develop › Roll** | Setup · Apply to Roll · Roll Matching · Presets · Laboratory (Metering · Fade Restoration · Frame Assembly · Scanner Setup: Raw Decode · Optics · Calibration) |
 | **Crop** (top bar) | Crop · Straighten |
 | **Develop › Tone** | Tone |
 | **Develop › Color** | Filtration |
@@ -63,7 +63,7 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 **Library** opens your rolls. Then come the three steps of the work. **Pick** shows the roll on the Light Table, where you keep or reject frames. Its **Develop** button counts the frames you keep. **Develop** shows the open frame and its controls, and the strip shows only the kept frames, or every frame you did not reject. **Export** opens the export settings, with **Metadata** beside them; **‹** goes back to Develop. The bar also shows the open file. **Before / After** splits the picture against the default conversion. In the **⋯** menu, **Reset This Photo…** discards this frame's edits after it asks, and **Scan** shows after you turn on **Show Scan** in Preferences.
 
-Under the tabs, one line names the film type and the scanner. **Change** opens the **Setup** card under it. **Apply to Roll…** copies this frame's settings to the selected frames or the whole roll. The **Roll** card holds the other roll cards and starts closed. **Reanalyze** in Roll Analysis measures every frame again, so that the whole roll prints alike. A closed **Analysis** card shows the histogram in its header: click it to open the chart.
+Above the tabs, one line names the film type and the scanner. **Roll** opens the Roll sheet in place of the tabs: **Setup**, **Apply to Roll…**, **Roll Matching**, **Presets** and the **Laboratory** fold. **Apply to Roll…** copies this frame's settings to the selected frames or the whole roll. **Laboratory** holds the roll cards that you set once, or never. **‹** or a tab goes back to the tabs. **Reanalyze** in Roll Analysis measures every frame again, so that the whole roll prints alike. A closed **Analysis** card shows the histogram in its header: click it to open the chart.
 
 ### Using the controls
 
@@ -332,7 +332,7 @@ How light or dark the print is, and how much contrast it has.
     *   **Diffusion**: a soft glow from the bright areas.
     *   **Contrast Mask**: opens up large dark areas and holds back large bright ones.
 
-**White Point** and **Black Point** are on the **Metering** card, inside the **Roll** card.
+**White Point** and **Black Point** are on the **Metering** card, in the **Laboratory** fold of the **Roll** sheet.
 
 ---
 
@@ -498,11 +498,11 @@ Every change you made, newest on top (the last 100). **Now** marks the current s
 
 ---
 
-## 10. Setup and the Roll card
+## 10. Setup and the Roll sheet
 
-These cards hold what the frames of a roll share: the film, how it was scanned and the roll's measurements. **Setup** leads the Develop column, and the other cards are in the **Roll** card under it. Each card has the Frame / Roll pair ([§1](#frame-or-roll)). The line at the top of the Roll card lists the cards this frame changes for itself.
+These cards hold what the frames of a roll share: the film, how it was scanned and the roll's measurements. **Roll**, above the tabs, opens them: **Setup** leads, then **Roll Matching**, **Presets** and the **Laboratory** fold with the other cards. Each card has the Frame / Roll pair ([§1](#frame-or-roll)). The line over Roll Matching lists the cards this frame changes for itself.
 
-The **Scanner Setup** cards at the bottom (Raw Decode, Optics, Calibration) hold settings you make once for a scanning setup.
+The **Scanner Setup** cards at the bottom of Laboratory (Raw Decode, Optics, Calibration) hold settings you make once for a scanning setup.
 
 <!-- panel:film -->
 ### 10.1 Setup

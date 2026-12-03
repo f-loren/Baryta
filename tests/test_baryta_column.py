@@ -19,22 +19,26 @@ def test_develop_holds_setup_and_roll_settings_over_the_frame_tabs(qapp) -> None
     cp = right.controls_panel
     assert right.group_switcher.isHidden()
     develop = right.group_stack.widget(right._group_keys.index("frame"))
-    for widget in (cp.film_section, right.roll_section, cp.presets_section, right.switcher, right.stack):
+    for widget in (cp.film_section, right.roll_body, cp.presets_section, right.switcher, right.stack):
         assert develop.isAncestorOf(widget)
-    for card in (cp.baseline_section, cp.process_section, cp.fade_section, cp.assembly_section, cp.optics_section):
-        assert right.roll_section.isAncestorOf(card)
-    assert not right.roll_section.isAncestorOf(cp.film_section)
+    for card in (cp.baseline_section, cp.presets_section):
+        assert right.roll_body.isAncestorOf(card) and not right.lab_fold.isAncestorOf(card)
+    for card in (cp.process_section, cp.fade_section, cp.assembly_section, cp.demosaic_section, cp.optics_section, cp.sensor_section):
+        assert right.lab_fold.isAncestorOf(card)
+    assert not right.roll_body.isAncestorOf(cp.film_section)
 
 
 def test_the_roll_tab_and_a_roll_card_open_develop(qapp) -> None:
     right = _column()
     right.show_tab_by_key("scan")
     right.show_tab_by_key("roll")
-    assert _shown_group(right) == "frame"
-    right.roll_section.set_expanded(False)
+    assert _shown_group(right) == "frame" and right.roll_sheet.is_open
+    right.show_tab_by_key("tone")
+    assert not right.roll_sheet.is_open
+    right.lab_fold.set_open(False)
     right.show_tab_by_key("scan")
     right.reveal_widget(right.controls_panel.fade_section)
-    assert _shown_group(right) == "frame" and right.roll_section.toggle_button.isChecked()
+    assert _shown_group(right) == "frame" and right.roll_sheet.is_open and right.lab_fold.is_open()
 
 
 def test_export_and_metadata_open_behind_the_back_row(qapp) -> None:
@@ -216,7 +220,7 @@ def test_the_roll_card_shows_its_tab_header_only_while_a_card_is_edited(qapp) ->
     from negpy.desktop.view.widgets.tab_header import TabHeader
 
     right = _column()
-    header = next(h for h in right.findChildren(TabHeader) if right.roll_section.isAncestorOf(h))
+    header = next(h for h in right.findChildren(TabHeader) if right.roll_body.isAncestorOf(h))
     header.edited_dot.hide()
     assert header.isHidden()
     header.edited_dot.show()

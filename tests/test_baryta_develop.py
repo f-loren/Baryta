@@ -42,27 +42,33 @@ def test_apply_to_roll_offers_every_frame_card(qapp, monkeypatch) -> None:
     assert set(asked[0]) >= {"color", "tone", "paper", "lab", "retouch", "local", "autocrop", "geometry"}
 
 
-def test_the_column_leads_with_the_tabs_and_ends_with_setup_roll_and_presets(qapp) -> None:
+def test_the_column_leads_with_the_roll_line_and_the_sheet_holds_setup_roll_matching_and_presets(qapp) -> None:
     right = _right()
     cp = right.controls_panel
     column = right.develop_scroll.widget().layout()
     order = [column.itemAt(i).widget() for i in range(column.count()) if column.itemAt(i).widget()]
-    assert order.index(right.switcher.parentWidget()) < order.index(right.develop_browse)
+    assert order.index(right.setup_summary.parentWidget()) < order.index(right.switcher.parentWidget())
+    assert right.develop_browse.isHidden()
     browse = right.develop_browse.layout()
     widgets = [browse.itemAt(i).widget() for i in range(browse.count())]
-    assert widgets.index(cp.film_section) < widgets.index(right.roll_section) < widgets.index(cp.presets_section)
+    assert widgets.index(cp.film_section) < widgets.index(right.roll_body)
+    body = right.roll_body.layout()
+    cards = [body.itemAt(i).widget() for i in range(body.count())]
+    assert cards.index(cp.baseline_section) < cards.index(cp.presets_section) < cards.index(right.lab_fold)
 
 
-def test_setup_is_one_line_and_change_opens_its_card(qapp) -> None:
+def test_roll_opens_the_sheet_in_place_of_the_tabs(qapp) -> None:
     right = _right()
-    film = right.controls_panel.film_section
-    assert film.isHidden()
     assert "·" in right.setup_summary.text()
-    right.setup_change_btn.setChecked(True)
-    assert not film.isHidden()
-    right.setup_change_btn.setChecked(False)
+    right.roll_btn.click()
+    assert right.roll_sheet.is_open and right.switcher.parentWidget().isHidden()
+    assert not right.develop_browse.isHidden() and right.roll_btn.isChecked()
+    right.roll_btn.click()
+    assert not right.roll_sheet.is_open and right.develop_browse.isHidden()
     right.reveal_widget(right.controls_panel.scan_setup_sidebar.light_btn)
-    assert not film.isHidden() and right.setup_change_btn.isChecked()
+    assert right.roll_sheet.is_open
+    right.reveal_widget(right.controls_panel.tone_section)
+    assert not right.roll_sheet.is_open
 
 
 def test_four_tabs_show_and_favorites_and_history_open_without_a_button(qapp) -> None:
@@ -238,12 +244,11 @@ def test_with_show_scan_off_nothing_reaches_the_scan_group(qapp) -> None:
     assert [s.title for s in started] == ["Tone"]
 
 
-def test_the_roll_key_opens_develop_on_the_roll_card(qapp) -> None:
+def test_the_roll_key_opens_develop_on_the_roll_sheet(qapp) -> None:
     right = _right()
-    right.roll_section.set_expanded(False)
     right.show_tab_by_key("roll")
     assert right._group_keys[right.group_stack.currentIndex()] == "frame"
-    assert right.roll_section.toggle_button.isChecked()
+    assert right.roll_sheet.is_open
 
 
 def test_the_tour_lights_roll_matching_when_the_toolbar_has_no_roll_average(qapp) -> None:

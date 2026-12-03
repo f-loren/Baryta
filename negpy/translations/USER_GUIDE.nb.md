@@ -132,7 +132,7 @@ Korrigerer fargen i kopien, slik fargefiltrene i et forstørrelsesapparat i mør
 *   **Fjerning av fargestikk**: fjerner et fargestikk som er ulikt i de mørke og lyse delene av bildet. Den starter på 0,5 (halvparten) for fargenegativer og på 0 for dias. Blader, himmel og vann regnes ikke som grått, så de beholder fargen.
 *   **Filter**: et farget filter, som på kameraobjektivet for svart-hvitt-film. Det vises bare for et fargenegativ eller fargedias i S/H, og erstatter kontrollene ovenfor. Hvert filter gjør fargene motsatt av sin egen mørkere. Gul #8, Dyp gul #15, Oransje #21 og Rød #25 gjør en blå himmel mørkere, trinn for trinn. Rød gjør også blader mørke og hud blek. Gulgrønn #11 og Grønn #58 gjør blader lysere og hud mørkere. Ingen gir utseendet til en vanlig svart-hvitt-film.
 
-<!-- panel:tone src:b42caf7c -->
+<!-- panel:tone src:0db718dd -->
 ### 5.2 Tone: lyshet og kontrast
 
 Hvor lys eller mørk kopien er, og hvor mye kontrast den har.
@@ -149,7 +149,7 @@ Hvor lys eller mørk kopien er, og hvor mye kontrast den har.
     *   **Diffusjon**: en myk glød fra de lyse områdene.
     *   **Kontrastmaske**: åpner store mørke områder og holder tilbake store lyse.
 
-**Hvitpunkt** og **Svartpunkt** er på kortet **Lysmåling**, inne i kortet **Rull**.
+**Hvitpunkt** og **Svartpunkt** er på kortet **Lysmåling**, i **Laboratorium** på arket **Rull**.
 
 <!-- panel:paper src:d8ee1b12 -->
 ### 6.1 Papirrespons: papiret
