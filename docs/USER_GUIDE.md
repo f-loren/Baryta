@@ -26,11 +26,12 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 ### Screen layout
 
+*   **Top bar**: **Library**, **Pick**, **Develop** and **Export**, the open frame, **Undo**, **Redo**, **Crop**, **Before / After** and the **⋯** menu. The **⋯** menu holds every action: **Find**, **Favorites**, **History**, **Reset This Photo…**, **Preferences…** and **Help**.
 *   **Canvas** (center): the picture. Scroll or pinch to zoom, drag to pan, and double-click to switch between fit and 100%. Right-click for view options, copy and paste of settings, resets and **Unload**.
 *   **Film Strip** (under the canvas): the open frames in one row. Drag its top edge to resize it; `Ctrl+[` folds it away.
-*   **Toolbar** (bottom): **Photo** holds navigation, zoom, **Tools** (crop, pickers, masks, retouching), the **Print** menu (Before / After and the peeks) and **Export**. **Edit Toolbar…** adds rotate, undo, **Roll Average** and **Overlays**. **Export** does what the Export panel's button does, and its chevron picks the frames. **Roll** holds the Film Strip's import, filter, sort and roll actions. The **⋯** menu holds every action, **Preferences…** included.
+*   **Toolbar** (bottom): **Photo** holds navigation, zoom, **Tools** (crop, pickers, masks, retouching), the **Print** menu (Before / After and the peeks) and **Export**. **Edit Toolbar…** adds rotate, undo, **Roll Average** and **Overlays**. **Export** does what the Export panel's button does, and its chevron picks the frames. **Roll** holds the Film Strip's import, filter, sort and roll actions.
 *   **Controls** (right): one column. The steps on the top bar pick what it shows. Only Develop changes the picture. Drag the panel by its top edge to float it.
-*   **Frame Info** (`I`): the strip above the canvas. It shows the file name, film and size on the left, the print recipe on the right, and messages in the middle. A running job fills the bar along its bottom edge, one segment per frame for a short batch; **Abort** stops it.
+*   **Frame Info** (`I`): the strip above the canvas, off until you turn it on. It shows the file name, film and size on the left, the print recipe on the right, and messages in the middle. A running job fills the bar along its bottom edge, one segment per frame for a short batch; **Abort** stops it.
 
 **Shift+H** hides the panels, and **Reset Panel Layout** (Preferences → Interface, or `Ctrl+Shift+L`) restores them. With nothing open, the canvas offers **Open a Folder of Scans…**.
 
@@ -60,7 +61,7 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 ### Top bar and roll actions
 
-**Library** opens your rolls. **Scan** joins it when you turn on **Show Scan** in Preferences. Then come the three steps of the work. **Pick** shows the roll on the Light Table, where you keep or reject frames. Its **Develop** button counts the frames you keep. **Develop** shows the open frame and its controls, and the strip shows only the kept frames, or every frame you did not reject. **Export** opens the export settings, with **Metadata** beside them; **‹** goes back to Develop. The bar also shows the open file, and **Reset** discards this frame's edits.
+**Library** opens your rolls. Then come the three steps of the work. **Pick** shows the roll on the Light Table, where you keep or reject frames. Its **Develop** button counts the frames you keep. **Develop** shows the open frame and its controls, and the strip shows only the kept frames, or every frame you did not reject. **Export** opens the export settings, with **Metadata** beside them; **‹** goes back to Develop. The bar also shows the open file. **Before / After** splits the picture against the default conversion. In the **⋯** menu, **Reset This Photo…** discards this frame's edits after it asks, and **Scan** shows after you turn on **Show Scan** in Preferences.
 
 Under the tabs, one line names the film type and the scanner. **Change** opens the **Setup** card under it. **Apply to Roll…** copies this frame's settings to the selected frames or the whole roll. The **Roll** card holds the other roll cards and starts closed. **Reanalyze** in Roll Analysis measures every frame again, so that the whole roll prints alike. A closed **Analysis** card shows the histogram in its header: click it to open the chart.
 
@@ -97,7 +98,7 @@ A new frame gets the roll's film type, and the crop, print stock and Lab setting
 *   **Grain Focuser** (`Shift+L`, **Overlays** menu): a magnifier at the pointer that shows the exported pixels at their true size, with a sharpness number.
 *   **Reference View** (`Shift+R`): pins this frame beside the canvas, to match other frames to it.
 *   **Probe at Cursor** (`Shift+I`, **Overlays** menu): shows the density and zone under the pointer.
-*   **Find** (`Ctrl+K`): finds any slider, card or action by name, or by another app's word (*contrast* finds **ISO-R Grade**).
+*   **Find** (`Ctrl+K`, **⋯** menu): finds any slider, card or action by name, or by another app's word (*contrast* finds **ISO-R Grade**).
 
 `Esc` closes any peek, split or test strip.
 

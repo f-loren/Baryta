@@ -92,19 +92,22 @@ def test_contrast_shows_no_iso_r_unit(qapp) -> None:
     assert tone.grade_slider.spin.suffix() == ""
 
 
-def test_the_top_bar_hides_scan_until_preferences_turn_it_on(qapp) -> None:
+def test_scan_opens_from_the_more_menu_once_preferences_turn_it_on(qapp) -> None:
     from negpy.desktop.view.widgets.baryta_top_bar import SHOW_SCAN_SETTING, BarytaTopBar
 
+    def scan_action(bar):
+        return next((a for a in bar.more_btn.menu().actions() if a.text() == "Scan"), None)
+
     right = _right()
-    assert BarytaTopBar(FakeWindow(right)).scan_btn is None
+    assert scan_action(BarytaTopBar(FakeWindow(right))) is None
 
     right = _right(**{SHOW_SCAN_SETTING: True})
     bar = BarytaTopBar(FakeWindow(right))
-    bar.scan_btn.click()
-    assert right._group_keys[right.group_stack.currentIndex()] == "scan" and bar.scan_btn.isChecked()
+    scan_action(bar).trigger()
+    assert right._group_keys[right.group_stack.currentIndex()] == "scan"
 
 
-def test_the_top_bar_steps_open_the_light_table_the_frame_and_export(qapp) -> None:
+def test_the_top_bar_steps_open_the_library_the_light_table_the_frame_and_export(qapp) -> None:
     from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar
 
     right = _right()
@@ -117,12 +120,28 @@ def test_the_top_bar_steps_open_the_light_table_the_frame_and_export(qapp) -> No
     assert not window.light_table_active() and group() == "frame"
     bar.phase.setCurrentIndex(bar.phase.findData("export"))
     assert group() == "export"
-    bar.library_btn.click()
-    bar.library_btn.click()
-    assert group() == "library" and bar.library_btn.isChecked() and bar.phase.currentData() == "export"
+    bar.phase.setCurrentIndex(bar.phase.findData("library"))
+    assert group() == "library" and bar.phase.currentData() == "library"
     window.set_light_table(True)
     right.show_tab_by_key("frame")
-    assert bar.phase.currentData() == "pick" and not bar.library_btn.isChecked()
+    assert bar.phase.currentData() == "pick"
+
+
+def test_the_more_menu_asks_before_it_resets_the_photo(qapp, monkeypatch) -> None:
+    from PyQt6.QtWidgets import QMessageBox
+
+    from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar
+
+    right = _right()
+    bar = BarytaTopBar(FakeWindow(right))
+    reset = next(a for a in bar.more_btn.menu().actions() if a.text() == "Reset This Photo…")
+    session = right.controller.session
+    monkeypatch.setattr(QMessageBox, "exec", lambda box: None)
+    reset.trigger()
+    session.reset_settings.assert_not_called()
+    monkeypatch.setattr(QMessageBox, "clickedButton", lambda box: next(b for b in box.buttons() if b.text() == "Reset"))
+    reset.trigger()
+    session.reset_settings.assert_called_once()
 
 
 def test_develop_shows_the_kept_frames_and_pick_the_whole_roll(qapp) -> None:

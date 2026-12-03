@@ -286,7 +286,7 @@ class PreferencesDialog(QDialog):
             "fa5s.camera",
             tr("Show Scan"),
             bool(self.repo.get_global_setting(SHOW_SCAN_SETTING, False)),
-            tr("Show Scan on the top bar, to scan film with a camera or a scanner from this app, applied when NegPy starts again."),
+            tr("Show Scan in the ⋯ menu, to scan film with a camera or a scanner from this app, applied when NegPy starts again."),
         )
         self.show_scan_btn.toggled.connect(self._on_show_scan_changed)
         grid.addWidget(field_label(tr("Scan")), row, 0)

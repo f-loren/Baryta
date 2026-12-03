@@ -149,16 +149,13 @@ class ThemeConfig:
     )
 
     # Baryta's tokens, which NegPy's own code never reads.
-    # The top bar's Reset: a dark safelight red, under the lightness of a bright red.
-    bg_reset: str = "#7A241C"
-    bg_reset_hover: str = "#6B2019"
     # The slider handle's knob and the track's fill up to it.
     slider_handle: str = "#ECE6D6"
     slider_fill: str = "#ECE6D6"
     # The empty track, light enough to read on the panel at rest.
     slider_track: str = "#5A5D61"
     # Top and bottom padding of a text or icon button; default_button_height() measures the result.
-    button_pad_y: int = 9
+    button_pad_y: int = 7
     # The current right-panel tab's chip. NegPy paints it in the accent.
     tab_chip: str = "#724241"
     tab_chip_text: str = "#FFFFFF"
