@@ -30,7 +30,7 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 *   **Canvas** (center): the picture. Scroll or pinch to zoom, drag to pan, and double-click to switch between fit and 100%. Right-click for view options, copy and paste of settings, resets and **Unload**.
 *   **Film Strip** (under the canvas): the open frames in one row. Drag its top edge to resize it; `Ctrl+[` folds it away.
 *   **Toolbar** (bottom): **Photo** holds zoom. **Tools** (crop, pickers, masks, retouching) and **View** (Before / After and the peeks) are in the **⋯** menu. **Edit Toolbar…** puts navigation, rotate, **Tools**, the **Print** menu, **Roll Average**, **Overlays** and **Export** on the bar.
-*   **Tool bar** (over the picture): an active canvas tool shows its name, a hint, its slider, **Undo**, **Redo** and **Done**. **Done** keeps the changes and closes the tool. **Roll** holds the Film Strip's import, filter, sort and roll actions.
+*   **Tool row** (over the picture): an active canvas tool shows its name, a hint, its slider, **Undo**, **Redo** and **Done**. **Done** keeps the changes and closes the tool. **Roll** holds the Film Strip's import, filter, sort and roll actions.
 *   **Glass**: a blurred copy of the open photo shows behind the bars and the column. Turn it off in Preferences.
 *   **Controls** (right): one column. The steps on the top bar pick what it shows. Only Develop changes the picture. Drag the panel by its top edge to float it.
 *   **Frame Info** (`I`): the strip above the canvas, off until you turn it on. It shows the file name, film and size on the left, the print recipe on the right, and messages in the middle. A running job fills the bar along its bottom edge, one segment per frame for a short batch; **Abort** stops it.

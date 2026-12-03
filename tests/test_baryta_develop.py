@@ -380,3 +380,24 @@ def test_an_armed_tool_shows_its_row_in_a_pill_over_the_photo(qapp) -> None:
     assert toolbar._shown_rows == (True, False, False, False)
     toolbar._tool_row.hide()
     assert window.tool_pill.isHidden()
+
+
+def test_a_narrow_canvas_drops_the_tool_hint_without_a_layout_loop(qapp) -> None:
+    from PyQt6.QtWidgets import QApplication, QWidget
+
+    from negpy.desktop.view.canvas.baryta_tool_pill import tool_row_on_the_photo
+
+    window = FakeWindow(_right())
+    window.canvas = QWidget()
+    window.canvas._raise_floating_widgets = lambda: None
+    window.canvas.resize(300, 400)
+    window.canvas.show()
+    tool_row_on_the_photo(window)
+    window.toolbar.tool_hint.setText("A long hint " * 10)
+    window.toolbar._tool_row.show()
+    for _ in range(20):
+        QApplication.processEvents()
+    assert not window.toolbar.tool_hint.isVisibleTo(window.toolbar._tool_row)
+    window.canvas.resize(3000, 400)
+    QApplication.processEvents()
+    assert window.toolbar.tool_hint.isVisibleTo(window.toolbar._tool_row)

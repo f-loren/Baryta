@@ -37,9 +37,12 @@ class ToolPill(QWidget):
         room = canvas.width() - 2 * THEME.space_lg
         hint = getattr(self.row, "_baryta_hint", None)
         if hint is not None:
-            hint.setVisible(True)
-            if self.sizeHint().width() > room:
-                hint.setVisible(False)
+            # Decided from size hints, never by trying: each toggle asks for a layout, which calls place again.
+            gap = self.row.layout().spacing() + hint.sizeHint().width()
+            bare = self.sizeHint().width() - (gap if hint.isVisibleTo(self.row) else 0)
+            fits = bare + gap <= room
+            if hint.isVisibleTo(self.row) != fits:
+                hint.setVisible(fits)
         size = self.sizeHint()
         width = min(size.width(), room)
         self.setGeometry((canvas.width() - width) // 2, canvas.height() - size.height() - THEME.space_lg, width, size.height())

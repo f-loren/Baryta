@@ -45,7 +45,7 @@ def ground_is_dark() -> bool:
 
 
 def ambient_pixmap(frame: QImage, width: int, height: int) -> QPixmap:
-    small = frame.scaled(AMBIENT_WIDTH, max(1, AMBIENT_WIDTH * frame.height() // max(1, frame.width())))
+    small = frame.scaledToWidth(AMBIENT_WIDTH)
     pixmap = QPixmap(width, height)
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
@@ -74,14 +74,15 @@ class _Ambient(QObject):
         window.controller.image_updated.connect(self.refresh)
 
     def refresh(self) -> None:
-        """A new frame, or the first picture of one, takes a new ambient; an edit keeps it."""
-        state = self._window.controller.state
-        key = (state.current_file_path, self._frame is None)
-        frame = self._window.canvas._navigator_image()
-        if frame is None or frame.isNull() or key == self._key:
+        """A new frame takes a new ambient; an edit keeps it."""
+        path = self._window.controller.state.current_file_path
+        if path == self._key:
             return
-        self._key = (state.current_file_path, False)
-        self._frame = frame.copy()
+        frame = self._window.canvas._navigator_image()
+        if frame is None or frame.isNull():
+            return
+        self._key = path
+        self._frame = frame.scaledToWidth(AMBIENT_WIDTH)
         self._pixmap = None
         self._window.update()
 
