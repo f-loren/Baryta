@@ -132,7 +132,7 @@ Korrigiert die Farbe des Abzugs, wie die Farbfilter eines Vergrößerers in der 
 *   **Farbstichentfernung**: entfernt einen Farbstich, der in den dunklen und hellen Teilen des Bildes unterschiedlich ist. Der Start liegt bei 0,5 (halb) bei Farbnegativen und bei 0 bei Dias. Blätter, Himmel und Wasser gelten nicht als grau und behalten ihre Farbe.
 *   **Filter**: ein Farbfilter, wie er bei Schwarzweißfilm vor dem Kameraobjektiv sitzt. Er erscheint nur bei einem Farbnegativ oder Farbdia in S/W, und ersetzt die Regler darüber. Jeder Filter dunkelt die Farben ab, die seiner eigenen gegenüberliegen. Gelb #8, Tiefgelb #15, Orange #21 und Rot #25 machen einen blauen Himmel Schritt für Schritt dunkler. Rot macht außerdem Blätter dunkel und Haut blass. Gelbgrün #11 und Grün #58 machen Blätter heller und Haut dunkler. Keiner gibt den Look eines normalen Schwarzweißfilms.
 
-<!-- panel:tone src:b42caf7c -->
+<!-- panel:tone src:0db718dd -->
 ### 5.2 Tonwerte: Helligkeit und Kontrast
 
 Wie hell oder dunkel der Abzug ist und wie viel Kontrast er hat.
@@ -149,7 +149,7 @@ Wie hell oder dunkel der Abzug ist und wie viel Kontrast er hat.
     *   **Diffusion**: ein weiches Glühen aus den hellen Bereichen.
     *   **Kontrastmaske**: öffnet große dunkle Bereiche und hält große helle zurück.
 
-**Weißpunkt** und **Schwarzpunkt** findest du auf der Karte **Messung**, in der Karte **Rolle**.
+**Weißpunkt** und **Schwarzpunkt** findest du auf der Karte **Messung**, im Bereich **Labor** des Blatts **Rolle**.
 
 <!-- panel:paper src:d8ee1b12 -->
 ### 6.1 Papierverhalten: das Papier

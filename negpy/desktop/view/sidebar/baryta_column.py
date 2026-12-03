@@ -1,8 +1,9 @@
 """Layout A: the top bar's phases pick the page, so the right panel shows one column and no tabs.
 
-Develop holds the Roll tab's cards above the Frame tabs in one scroll: Setup leads as the film
-card, the other roll cards fold into the Roll card, then Presets and the Frame tabs. The Roll tab
-opens the top of that column. Crop and Straighten, Export and Metadata open behind a back row.
+Develop leads with one line that names the film and the rig, and its Roll button, then the Frame tabs.
+Roll opens the Roll sheet in place of the tabs: Setup, Apply to Roll, Roll Matching, Presets and the
+Laboratory fold with the other roll cards. The Roll tab opens the sheet. Crop and Straighten, Export
+and Metadata open behind a back row.
 Every card stays NegPy's own; this module only moves widgets after RightPanel builds them, so an upstream merge
 keeps its own layout code.
 """
@@ -35,16 +36,17 @@ from negpy.desktop.view.sidebar.baryta_export import export_choices
 from negpy.desktop.view.sidebar.baryta_steps import DevelopSteps
 from negpy.desktop.view.sidebar.baryta_zones import groups_in, tabs_in
 from negpy.desktop.view.sidebar.scan_setup import ScanSetupSidebar
-from negpy.desktop.view.widgets.collapsible import CollapsibleSection, make_section
+from negpy.desktop.view.widgets.collapsible import CollapsibleSection
 from negpy.desktop.view.widgets.elided_label import ElidedLabel
-from negpy.desktop.view.widgets.fold import FoldButton
+from negpy.desktop.view.widgets.fold import FoldButton, group_fold
 from negpy.desktop.view.widgets.overflow_bar import OverflowBar
 from negpy.desktop.view.widgets.panel_tab import PanelTab
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.tab_header import TabHeader
 from negpy.kernel.system.i18n import tr
 
-ROLL_KEY = "baryta_roll"
+# The fold of the roll cards that a roll needs once, or never: Metering to Calibration.
+LAB_KEY = "baryta_laboratory"
 # Groups that open behind the back row, in its choice order.
 VIEW_GROUPS = groups_in("back_row")
 # The panel's first width, before the user drags it; the cards fit down to RightPanel's minimum.
@@ -77,7 +79,7 @@ def apply_column_layout(right) -> None:
         if not isinstance(section, TabHeader):
             _quiet_header(section)
         else:
-            _inset_tab_header(section, right.roll_section.isAncestorOf(section))
+            _inset_tab_header(section, right.roll_body.isAncestorOf(section))
     cp = right.controls_panel
     # The faint charts behind the Tone, Filtration and Paper Response titles; Analysis shows the print.
     for chart in (cp.tone_histogram, cp.color_histogram, cp.paper_curve):
@@ -90,13 +92,14 @@ def apply_column_layout(right) -> None:
     native_switch = right._switch_group
 
     def switch_group(index: int) -> None:
-        if keys[index] == "roll":
+        sheet = keys[index] == "roll"
+        if sheet:
             index = keys.index("frame")
-            right.roll_section.expand()
-            QTimer.singleShot(0, lambda: right.develop_scroll.ensureWidgetVisible(right.roll_section, 0, 0))
         if keys[index] != "frame":
             right.crop_view.close()
         native_switch(index)
+        if sheet:
+            right.roll_sheet.open()
         key = keys[index]
         header.setVisible(key in VIEW_GROUPS)
         if key in VIEW_GROUPS:
@@ -106,14 +109,18 @@ def apply_column_layout(right) -> None:
 
     right._switch_group = switch_group
     switch_group(right._active_group)
+    # NegPy starts on its Roll tab; Develop starts on the Frame tabs.
+    right.roll_sheet.close()
 
 
 def _build_develop_column(right) -> None:
     cp = right.controls_panel
     keys = right._group_keys
-    roll_body = right.group_stack.widget(keys.index("roll")).takeWidget()
-    roll_body.layout().removeWidget(cp.film_section)
-    right.roll_section = make_section(right.controller.session.repo, tr("Roll"), ROLL_KEY, roll_body, "mdi6.filmstrip")
+    right.roll_body = right.group_stack.widget(keys.index("roll")).takeWidget()
+    roll_layout = right.roll_body.layout()
+    roll_layout.removeWidget(cp.film_section)
+    roll_layout.setContentsMargins(0, 0, 0, 0)
+    _laboratory(right)
 
     page_layout = right.group_stack.widget(keys.index("frame")).layout()
     actions = page_layout.itemAt(0).widget()
@@ -136,23 +143,18 @@ def _build_develop_column(right) -> None:
     browse_layout.setContentsMargins(0, 0, 0, 0)
     browse_layout.setSpacing(THEME.space_lg)
     actions.layout().setContentsMargins(THEME.space_xl, 0, THEME.space_xl, 0)
-    for widget in (_setup_row(right), cp.film_section, actions, right.roll_section, cp.presets_section):
+    for widget in (cp.film_section, actions, right.roll_body):
         browse_layout.addWidget(widget)
     right.develop_browse = browse
 
-    back = icon_button("fa5s.chevron-left", tr("Back to Develop"))
-    crop_header = QWidget()
-    row = QHBoxLayout(crop_header)
-    row.setContentsMargins(0, 0, 0, 0)
-    row.setSpacing(THEME.space_sm)
-    row.addWidget(back)
-    row.addWidget(section_subheader(tr("Crop and Straighten")), 1)
+    crop_header = _back_row(tr("Crop and Straighten"))
+    sheet_header = _back_row(tr("Roll"))
 
     column = QWidget()
     col = QVBoxLayout(column)
     col.setContentsMargins(0, 0, 0, 0)
     col.setSpacing(THEME.space_lg)
-    for widget in (crop_header, edit, browse):
+    for widget in (_setup_row(right), crop_header, sheet_header, edit, browse):
         col.addWidget(widget)
     col.addStretch(1)
     right.develop_scroll = QScrollArea()
@@ -162,11 +164,43 @@ def _build_develop_column(right) -> None:
     _RowWrap(right.develop_scroll)
     page_layout.addWidget(right.develop_scroll, 1)
 
-    right.crop_view = _CropView(right, browse, crop_header)
-    back.clicked.connect(right.crop_view.close)
+    right.roll_sheet = _RollSheet(right, edit, browse, sheet_header)
+    right.crop_view = _CropView(right, crop_header)
     right.develop_steps = DevelopSteps(right)
     page_layout.addWidget(right.develop_steps)
     _histogram_strip(right)
+
+
+def _back_row(title: str) -> QWidget:
+    """A back arrow and the name of the view it closes."""
+    row_widget = QWidget()
+    row = QHBoxLayout(row_widget)
+    row.setContentsMargins(0, 0, 0, 0)
+    row.setSpacing(THEME.space_sm)
+    row_widget.back = icon_button("fa5s.chevron-left", tr("Back to Develop"))
+    row.addWidget(row_widget.back)
+    row.addWidget(section_subheader(title), 1)
+    return row_widget
+
+
+def _laboratory(right) -> None:
+    """Roll Matching and Presets stay in view; the roll cards a roll sets once, or never, fold under Laboratory."""
+    cp = right.controls_panel
+    layout = right.roll_body.layout()
+    start = layout.indexOf(cp.baseline_section) + 1
+    items = []
+    while layout.count() > start:
+        item = layout.takeAt(start)
+        if item.widget() is not None:
+            items.append(item.widget())
+    header, right.lab_fold = group_fold(LAB_KEY, tr("Laboratory"), *items)
+    # Inset like the cards' titles, as the fold is not a card.
+    header.setContentsMargins(THEME.space_lg, THEME.space_xl, THEME.space_lg, 0)
+    right.lab_fold.bind(right.controller.session.repo)
+    layout.addWidget(cp.presets_section)
+    layout.addLayout(header)
+    layout.addWidget(right.lab_fold)
+    layout.addStretch(1)
 
 
 def _title_case_folds(right) -> None:
@@ -242,7 +276,7 @@ def _inset_tab_header(header: TabHeader, whole: bool = False) -> None:
 
 
 def _setup_row(right) -> QWidget:
-    """Setup as one line: the film and the rig in words, and Change, which opens the Setup card under it."""
+    """The roll as one line: the film and the rig in words, and Roll, which opens the Roll sheet."""
     cp = right.controls_panel
     setup, mode = cp.scan_setup_sidebar, cp.process_sidebar.mode_btn
     summary = ElidedLabel("")
@@ -253,24 +287,16 @@ def _setup_row(right) -> QWidget:
             parts.append(setup.light_btn.choice_text(setup.light_btn.currentIndex()))
         summary.setText(" · ".join(parts))
 
-    right.setup_change_btn = labeled_toggle("fa5s.pen", tr("Change"), False, tr("Show the film and scanner choices for this roll"))
-    right.setup_change_btn.toggled.connect(cp.film_section.setVisible)
-    cp.film_section.hide()
+    right.roll_btn = labeled_toggle(
+        "mdi6.filmstrip", tr("Roll"), False, tr("Open the Roll sheet: the film, the scanner and the settings the whole roll shares")
+    )
+    right.roll_btn.clicked.connect(lambda: right.roll_sheet.toggle())
     for signal in (mode.currentChanged, setup.capture_btn.currentChanged, setup.light_btn.currentChanged):
         signal.connect(lambda _i: refresh())
     # After the panel's resync, which sets the choices with their signals blocked.
     cp._sync_debounce.timeout.connect(refresh)
     refresh()
     right.setup_summary = summary
-    native_reveal = right.reveal_widget
-
-    def reveal_widget(widget: QWidget) -> None:
-        # Find and the tour reach Setup controls, so the card opens as Change does.
-        if widget is cp.film_section or cp.film_section.isAncestorOf(widget):
-            right.setup_change_btn.setChecked(True)
-        native_reveal(widget)
-
-    right.reveal_widget = reveal_widget
 
     row_widget = QWidget()
     row = QHBoxLayout(row_widget)
@@ -278,7 +304,7 @@ def _setup_row(right) -> QWidget:
     row.setContentsMargins(THEME.space_xl, 0, THEME.space_xl, 0)
     row.setSpacing(THEME.space_sm)
     row.addWidget(summary, 1)
-    row.addWidget(right.setup_change_btn)
+    row.addWidget(right.roll_btn)
     return row_widget
 
 
@@ -495,10 +521,11 @@ class _CropView(QObject):
 
     changed = pyqtSignal(bool)
 
-    def __init__(self, right, browse: QWidget, header: QWidget) -> None:
+    def __init__(self, right, header: QWidget) -> None:
         super().__init__(right)
         self._right = right
-        self._browse, self._header = browse, header
+        self._header = header
+        header.back.clicked.connect(self.close)
         self._crop = right._tab_keys.index(CROP_TAB)
         self._return = right._active_index if right._active_index != self._crop else right._tab_keys.index("tone")
         self._draw = right.controls_panel.autocrop_sidebar.manual_crop_btn
@@ -512,14 +539,6 @@ class _CropView(QObject):
             self._show(index == self._crop)
 
         right._switch_tab = switch_tab
-        native_reveal = right.reveal_widget
-
-        def reveal_widget(widget: QWidget) -> None:
-            if browse.isAncestorOf(widget):
-                self.close()
-            native_reveal(widget)
-
-        right.reveal_widget = reveal_widget
         self._draw.toggled.connect(self._follow_draw)
         self._show(False)
         if right._active_index == self._crop:
@@ -552,7 +571,8 @@ class _CropView(QObject):
 
     def _show(self, on: bool) -> None:
         right = self._right
-        self._browse.setVisible(not on)
+        if on:
+            right.roll_sheet.close()
         right.switcher.setVisible(not on)
         self._header.setVisible(on)
         if on == self.is_open:
@@ -562,6 +582,59 @@ class _CropView(QObject):
         if not on and self._draw.isChecked():
             self._draw.toggle()
         self.changed.emit(on)
+
+
+class _RollSheet(QObject):
+    """The Roll sheet in place of the Frame tabs, opened by Roll, the Roll tab or a jump to one of its
+    cards. It closes on the back row, Roll, a Frame tab, Crop or another page."""
+
+    def __init__(self, right, edit: QWidget, sheet: QWidget, header: QWidget) -> None:
+        super().__init__(right)
+        self._right = right
+        self._edit, self._sheet, self._header = edit, sheet, header
+        self.is_open = False
+        header.back.clicked.connect(self.close)
+        native_tab = right._switch_tab
+
+        def switch_tab(index: int) -> None:
+            native_tab(index)
+            self.close()
+
+        right._switch_tab = switch_tab
+        native_reveal = right.reveal_widget
+
+        def reveal_widget(widget: QWidget) -> None:
+            if sheet.isAncestorOf(widget):
+                if right.lab_fold.isAncestorOf(widget):
+                    right.lab_fold.set_open(True)
+                right.crop_view.close()
+                self.open()
+            elif edit.isAncestorOf(widget):
+                self.close()
+            native_reveal(widget)
+
+        right.reveal_widget = reveal_widget
+        self._show(False)
+
+    def open(self) -> None:
+        self._show(True)
+
+    def close(self) -> None:
+        self._show(False)
+
+    def toggle(self) -> None:
+        self._show(not self.is_open)
+
+    def _show(self, on: bool) -> None:
+        if on:
+            self._right.crop_view.close()
+        self._edit.setVisible(not on)
+        self._sheet.setVisible(on)
+        self._header.setVisible(on)
+        self._right.roll_btn.setChecked(on)
+        if on != self.is_open:
+            self.is_open = on
+            self._right.develop_scroll.verticalScrollBar().setValue(0)
 
 
 class _FitStack(QWidget):

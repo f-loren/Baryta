@@ -317,7 +317,7 @@ Corregge il colore della stampa, come fanno i filtri colorati di un ingranditore
 *   **Rimozione della dominante**: rimuove una dominante di colore diversa tra le parti scure e chiare dell'immagine. Parte da 0,5 (metà) sui negativi a colori e da 0 sulle diapositive. Foglie, cielo e acqua non contano come grigio, quindi mantengono il loro colore.
 *   **Filtro**: un filtro colorato, come sull'obiettivo della fotocamera per la pellicola in bianco e nero. Compare solo su un negativo a colori o una diapositiva a colori in B/N, e sostituisce i controlli precedenti. Ogni filtro scurisce i colori opposti al proprio. Giallo n. 8, Giallo intenso n. 15, Arancione n. 21 e Rosso n. 25 scuriscono un cielo blu, passo dopo passo. Il rosso rende anche scure le foglie e pallida la pelle. Giallo-verde n. 11 e Verde n. 58 schiariscono le foglie e scuriscono la pelle. Nessuno dà l'aspetto di una normale pellicola in bianco e nero.
 
-<!-- panel:tone src:b42caf7c -->
+<!-- panel:tone src:0db718dd -->
 ### 5.2 Tono: luminosità e contrasto
 
 Quanto è chiara o scura la stampa, e quanto contrasto ha.
@@ -334,7 +334,7 @@ Quanto è chiara o scura la stampa, e quanto contrasto ha.
     *   **Diffusione**: un alone morbido dalle zone chiare.
     *   **Maschera di contrasto**: apre le grandi zone scure e trattiene quelle grandi e chiare.
 
-**Punto del bianco** e **Punto del nero** si trovano nel riquadro **Misurazione**, dentro il riquadro **Rullino**.
+**Punto del bianco** e **Punto del nero** si trovano nel riquadro **Misurazione**, nella piega **Laboratorio** del foglio **Rullino**.
 
 ---
 
