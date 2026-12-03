@@ -169,6 +169,7 @@ def _build_develop_column(right) -> None:
     right.develop_steps = DevelopSteps(right)
     page_layout.addWidget(right.develop_steps)
     _histogram_strip(right)
+    _zones_under_header(right)
 
 
 def _back_row(title: str) -> QWidget:
@@ -435,6 +436,29 @@ def _histogram_strip(right) -> None:
     section.expanded_changed.connect(lambda on: strip.setVisible(not on))
     strip.setVisible(not section.toggle_button.isChecked())
     right.histogram_strip = strip
+
+
+def _zones_under_header(right) -> None:
+    """Closed, the Analysis card keeps the zone strip under its header, so Zone Placement is one click away."""
+    section, strip, well = right.analysis_section, right.zone_strip, right.chart_well
+    holder = QWidget()
+    row = QVBoxLayout(holder)
+    row.setContentsMargins(THEME.space_xl, 0, THEME.space_xl, THEME.space_md)
+    section.main_layout.insertWidget(1, holder)
+    # The well draws a hairline over each chart it holds, and the strip is not in it while the card is closed.
+    well.shown = lambda: [c for c in well._charts if not c.isHidden() and c.parentWidget() is well]
+
+    def follow(expanded: bool) -> None:
+        if expanded:
+            well.layout().addWidget(strip, 0)
+        else:
+            row.addWidget(strip)
+        holder.setVisible(not expanded)
+        # RightPanel sized the closed card before the strip came back under the header.
+        right._resize_splitter_for_analysis(expanded)
+
+    section.expanded_changed.connect(follow)
+    follow(section.toggle_button.isChecked())
 
 
 class _HiddenTabsBar(OverflowBar):

@@ -93,6 +93,15 @@ def test_the_closed_analysis_card_shows_the_histogram_strip(qapp) -> None:
     assert right.histogram_strip.isHidden()
 
 
+def test_the_zone_strip_stays_under_the_closed_analysis_header(qapp) -> None:
+    right = _right()
+    right.analysis_section.set_expanded(False)
+    assert right.zone_strip.parentWidget() is not right.chart_well
+    assert right.zone_strip not in right.chart_well.shown()
+    right.analysis_section.set_expanded(True)
+    assert right.zone_strip.parentWidget() is right.chart_well
+
+
 def test_contrast_shows_no_iso_r_unit(qapp) -> None:
     tone = _right().controls_panel.tone_sidebar
     assert tone.grade_slider.spin.suffix() == ""
@@ -347,3 +356,4 @@ def test_export_takes_the_kept_frames(qapp) -> None:
     bar.phase.setCurrentIndex(bar.phase.findData("export"))
     assert right.controller.session.asset_model.sheet_filter == "keepers"
     assert right.export_sidebar._export_scope == "all"
+
