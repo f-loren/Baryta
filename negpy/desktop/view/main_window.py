@@ -39,6 +39,7 @@ from negpy.desktop.view.sidebar.files import FileBrowser, table_color
 from negpy.desktop.view.update_notice import UpdateNotice
 from negpy.desktop.view.styles.templates import choice_label, hint_label, labeled_action
 from negpy.desktop.view.styles.theme import THEME
+from negpy.desktop.view.baryta_glass import glass_behind_panels
 from negpy.desktop.view.canvas.baryta_tool_pill import tool_row_on_the_photo
 from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar, find_from_the_menu, hide_scan_until_shown, summary_only_above_photo
 from negpy.desktop.view.sidebar.baryta_column import add_tabs_to_menu, apply_column_layout, gate_frame_tools, tour_on_the_column
@@ -446,6 +447,7 @@ class MainWindow(QMainWindow):
         summary_only_above_photo(self)
         find_from_the_menu(self)
         tool_row_on_the_photo(self)
+        glass_behind_panels(self)
 
     TOOL_LABELS: dict[ToolMode, str] = {
         ToolMode.WB_PICK: tr("WB Picker"),

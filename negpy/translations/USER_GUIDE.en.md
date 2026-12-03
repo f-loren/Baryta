@@ -29,7 +29,9 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 *   **Top bar**: **Library**, **Pick**, **Develop** and **Export**, the open frame, **Undo**, **Redo**, **Crop**, **Before / After** and the **⋯** menu. The **⋯** menu holds every action: **Find**, **Favorites**, **History**, **Reset This Photo…**, **Preferences…** and **Help**.
 *   **Canvas** (center): the picture. Scroll or pinch to zoom, drag to pan, and double-click to switch between fit and 100%. Right-click for view options, copy and paste of settings, resets and **Unload**.
 *   **Film Strip** (under the canvas): the open frames in one row. Drag its top edge to resize it; `Ctrl+[` folds it away.
-*   **Toolbar** (bottom): **Photo** holds navigation, zoom, **Tools** (crop, pickers, masks, retouching), the **Print** menu (Before / After and the peeks) and **Export**. **Edit Toolbar…** adds rotate, undo, **Roll Average** and **Overlays**. **Export** does what the Export panel's button does, and its chevron picks the frames. **Roll** holds the Film Strip's import, filter, sort and roll actions.
+*   **Toolbar** (bottom): **Photo** holds zoom. **Tools** (crop, pickers, masks, retouching) and **View** (Before / After and the peeks) are in the **⋯** menu. **Edit Toolbar…** puts navigation, rotate, **Tools**, the **Print** menu, **Roll Average**, **Overlays** and **Export** on the bar.
+*   **Tool bar** (over the picture): an active canvas tool shows its name, a hint, its slider, **Undo**, **Redo** and **Done**. **Done** keeps the changes and closes the tool. **Roll** holds the Film Strip's import, filter, sort and roll actions.
+*   **Glass**: a blurred copy of the open photo shows behind the bars and the column. Turn it off in Preferences.
 *   **Controls** (right): one column. The steps on the top bar pick what it shows. Only Develop changes the picture. Drag the panel by its top edge to float it.
 *   **Frame Info** (`I`): the strip above the canvas, off until you turn it on. It shows the file name, film and size on the left, the print recipe on the right, and messages in the middle. A running job fills the bar along its bottom edge, one segment per frame for a short batch; **Abort** stops it.
 
@@ -90,11 +92,11 @@ A new frame gets the roll's film type, and the crop, print stock and Lab setting
 
 ### Viewing
 
-*   **Before / After** (`\`, or the **Print** menu): splits the canvas between the default conversion and your edit. Hold `\` to see the default alone. To compare with an earlier version, right-click it in **History**.
-*   **Peeks**: hold `N` for the scan as loaded (the negative), `M` for the flat master, and `P` for the camera's own JPEG. The **Print** menu has them too.
-*   **Roll Average** (`U`, or the **Print** menu): prints this frame on the average and changes nothing. The bar has **Luma**, **Color** and **Cast**; right-click one to turn them all on or off. The averages the frame has now show after **Applied**. On a frame in a scene, **Scene** and **Roll** choose which average. **Apply** saves them to the frame. The view stays open when you go to the next frame.
+*   **Before / After** (`\`, or **View** in the **⋯** menu): splits the canvas between the default conversion and your edit. Hold `\` to see the default alone. To compare with an earlier version, right-click it in **History**.
+*   **Peeks**: hold `N` for the scan as loaded (the negative), `M` for the flat master, and `P` for the camera's own JPEG. **View** in the **⋯** menu has them too.
+*   **Roll Average** (`U`): prints this frame on the average and changes nothing. The bar has **Luma**, **Color** and **Cast**; right-click one to turn them all on or off. The averages the frame has now show after **Applied**. On a frame in a scene, **Scene** and **Roll** choose which average. **Apply** saves them to the frame. The view stays open when you go to the next frame.
 *   **Roll Average** button (filmstrip icon, added to the toolbar with **Edit Toolbar…**): opens the **Roll Average** bar. It is lit while the frame uses an average. Right-click turns every average on or off at once, as one edit. An amber icon marks a frame far from the roll color.
-*   **Export Size** (**Print** menu): shows the frame as it exports, at the size the **Export** panel sets, at 100%. Use it to judge sharpening and grain. It updates a moment after each edit.
+*   **Export Size** (**Preview Export Size** on the **Export** panel): shows the frame as it exports, at the size the **Export** panel sets, at 100%. Use it to judge sharpening and grain. It updates a moment after each edit.
 *   **Grain Focuser** (`Shift+L`, **Overlays** menu): a magnifier at the pointer that shows the exported pixels at their true size, with a sharpness number.
 *   **Reference View** (`Shift+R`): pins this frame beside the canvas, to match other frames to it.
 *   **Probe at Cursor** (`Shift+I`, **Overlays** menu): shows the density and zone under the pointer.
@@ -905,6 +907,7 @@ Shows the whole strip, to place and pick the frames before the scan. **Apply Fra
 *   **Language**: English, Simplified Chinese, Japanese, Korean, German, Vietnamese, Norwegian Bokmål or Italian, after a restart.
 *   **Appearance**: **Night**, a dark ground, or **Day**, a cream ground with an orange accent, after a restart.
 *   **Card layout**: **Classic** keeps each control on its own card. **Combined** puts Chroma on the Color card and the Alternative Processes under Paper Response, after a restart.
+*   **Glass** (on at first): a blurred copy of the photo behind the top bar, the panels and the toolbar, after a restart. The canvas keeps its own background.
 *   **UI scale**: 80% to 120%, after a restart.
 *   **Canvas background**: from black to white. Mid gray is best for judging a print.
 *   **Sticky Zoom**: keeps the zoom when you change frames. **Reverse Scroll Zoom**: scroll up zooms out.
