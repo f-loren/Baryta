@@ -588,6 +588,8 @@ class _RollSheet(QObject):
     """The Roll sheet in place of the Frame tabs, opened by Roll, the Roll tab or a jump to one of its
     cards. It closes on the back row, Roll, a Frame tab, Crop or another page."""
 
+    changed = pyqtSignal(bool)
+
     def __init__(self, right, edit: QWidget, sheet: QWidget, header: QWidget) -> None:
         super().__init__(right)
         self._right = right
@@ -635,6 +637,7 @@ class _RollSheet(QObject):
         if on != self.is_open:
             self.is_open = on
             self._right.develop_scroll.verticalScrollBar().setValue(0)
+            self.changed.emit(on)
 
 
 class _FitStack(QWidget):

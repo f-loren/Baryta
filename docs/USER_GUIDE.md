@@ -39,9 +39,9 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 1.  Click **Library**, then import a folder as a roll. A new roll opens on the **Light Table**, and each frame converts itself.
 2.  In **Pick**, mark the frames to keep with **Keep** and the others with **Reject**. Then click **Develop**.
-3.  In Develop, click **Roll** to set what all the kept frames share. Check **Setup** (film type and scanner) there.
-4.  Click **Next** under the column. It walks each frame through **Tone**, **Color**, **Finish**, **Retouch** and **Crop**, then opens the next frame. The first frame shows the **Test Strip**: click the version you like.
-5.  **Copy from Previous** gives a frame the Tone, Color and Finish of the frame before it. Its crop and dust stay its own.
+3.  Develop opens on the **Roll** sheet: set what all the kept frames share. Check **Setup** (film type and scanner) there.
+4.  Click **Next** under the column. It walks each frame through **Tone**, **Color**, **Finish** and **Retouch**, then opens the next frame. **Back** goes one tab back, and **Crop** is on the top bar. The first frame shows the **Test Strip**: click the version you like.
+5.  On **Tone**, **Copy from Previous** gives a frame the Tone, Color and Finish of the frame before it. Its crop and dust stay its own.
 6.  Click **Export** on the top bar, then **Export Frame**.
 
 | Place | Cards |

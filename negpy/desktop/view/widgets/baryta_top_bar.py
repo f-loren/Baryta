@@ -141,7 +141,7 @@ class BarytaTopBar(QWidget):
             self._window.set_light_table(step == "pick")
             self._show_frames(step)
             if step == "develop" and from_pick:
-                right.develop_steps.go("roll")
+                right.roll_sheet.open()
         self._follow()
 
     def _show_frames(self, step: str) -> None:

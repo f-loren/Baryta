@@ -277,20 +277,25 @@ def test_the_develop_steps_walk_the_tabs_then_the_next_frame(qapp) -> None:
     session.asset_model.refresh()
     session.state.selected_file_idx = 0
     steps = right.develop_steps
-    key = lambda: "geometry" if right.crop_view.is_open else right._tab_keys[right._active_index]  # noqa: E731
-    steps.go("roll")
-    assert not steps.back_btn.isEnabled() and not steps.copy_btn.isEnabled()
-    for expected in ("tone", "color", "finish", "retouch", "geometry"):
+    key = lambda: right._tab_keys[right._active_index]  # noqa: E731
+    steps.go("tone")
+    assert steps.back_btn.isHidden() and not steps.copy_btn.isHidden() and not steps.copy_btn.isEnabled()
+    for expected in ("color", "finish", "retouch"):
         steps.next()
-        assert key() == expected
+        assert key() == expected and not steps.back_btn.isHidden() and steps.copy_btn.isHidden()
+    assert steps.next_btn.text().strip() == "Next Photo"
     steps.next()
     session.next_file.assert_called_once()
     assert key() == "tone"
-    right.show_tab_by_key("color")
-    assert steps._step == "color"
+    right.show_tab_by_key("finish")
+    assert steps._step == "finish"
+    right.roll_sheet.open()
+    assert steps.back_btn.isHidden() and steps.copy_btn.isHidden() and "Tone" in steps.next_btn.text()
+    steps.next()
+    assert not right.roll_sheet.is_open and key() == "tone"
     session.state.selected_file_idx = 2
-    steps.go("geometry")
-    assert steps.next_btn.text().strip() == "Export" and steps.copy_btn.isEnabled()
+    steps.go("retouch")
+    assert steps.next_btn.text().strip() == "Export"
     steps.next()
     assert right._group_keys[right.group_stack.currentIndex()] == "export"
 
