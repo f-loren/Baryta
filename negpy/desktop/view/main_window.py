@@ -40,6 +40,7 @@ from negpy.desktop.view.update_notice import UpdateNotice
 from negpy.desktop.view.styles.templates import choice_label, hint_label, labeled_action
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.baryta_glass import glass_behind_panels
+from negpy.desktop.view.baryta_auto_update import AutoUpdate
 from negpy.desktop.view.canvas.baryta_tool_pill import tool_row_on_the_photo
 from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar, find_from_the_menu, hide_scan_until_shown, summary_only_above_photo
 from negpy.desktop.view.sidebar.baryta_column import add_tabs_to_menu, apply_column_layout, gate_frame_tools, tour_on_the_column
@@ -413,6 +414,7 @@ class MainWindow(QMainWindow):
 
         self.central_stack.addWidget(self.file_browser.light_table_view)
         self.update_notice = UpdateNotice(self, self.controller.session.repo)
+        self.auto_update = AutoUpdate(self.update_notice, self.controller.session.repo)
 
         # Snapshot the pristine layout, with both docked at their home edges at default widths,
         # so the pin and Reset Panel Layout restore the true original position and size rather
