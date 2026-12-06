@@ -907,6 +907,7 @@ Menu **⋯** → **Preferenze…** (`Ctrl+,`). Le modifiche si applicano subito;
 *   **Lingua**: inglese, cinese semplificato, giapponese, coreano, tedesco, vietnamita, norvegese bokmål o italiano, dopo un riavvio.
 *   **Aspetto**: **Notte**, fondo scuro, o **Giorno**, fondo grigio scuro più chiaro con accento ambra, dopo un riavvio.
 *   **Disposizione dei riquadri**: **Classica** tiene ogni controllo nel suo riquadro. **Combinata** mette la Croma nel riquadro Colore e i Processi alternativi sotto Risposta della carta, dopo un riavvio.
+*   **Installa automaticamente gli aggiornamenti** (attivo all'inizio): scarica una nuova versione in background e la installa quando chiudi NegPy (§15).
 *   **Scala dell'interfaccia**: dall'80% al 120%, dopo un riavvio.
 *   **Sfondo dell'area di lavoro**: dal nero al bianco. Il grigio medio è il migliore per valutare una stampa.
 *   **Zoom persistente**: mantiene lo zoom quando cambi fotogramma. **Zoom con rotellina invertito**: la rotellina in su riduce lo zoom.
@@ -960,7 +961,11 @@ Anche le righe sulla memoria delle Preferenze si possono impostare qui (`max_tex
 
 NegPy controlla all'avvio se c'è una nuova versione. Una nuova versione mette un punto verde su **⋯** e aggiunge **Aggiorna alla vX.Y.Z…** al suo menu **Aiuto**. **Controlla aggiornamenti…** controlla manualmente.
 
-**Installa aggiornamento** scarica la nuova versione, chiude NegPy, la installa e lo riapre. Su Windows, approva la richiesta di amministratore *prima* che NegPy si chiuda. Se l'aggiornamento non riesce, la tua installazione resta com'era. Le tue modifiche, preimpostazioni e impostazioni non vengono toccate.
+Con **Installa automaticamente gli aggiornamenti** attivo (Preferenze, §14), NegPy scarica la nuova versione in background e la installa quando chiudi NegPy. All'avvio successivo si apre la nuova versione. **Aggiorna alla vX.Y.Z…** offre allora **Riavvia ora**, per installarla subito. Su Windows, approva la richiesta di amministratore che si apre quando NegPy si chiude.
+
+Con l'opzione spenta, **Installa aggiornamento** scarica la nuova versione, chiude NegPy, la installa e lo riapre. Su Windows, approva la richiesta di amministratore *prima* che NegPy si chiuda. Se l'aggiornamento non riesce, la tua installazione resta com'era. Le tue modifiche, preimpostazioni e impostazioni non vengono toccate.
+
+Le versioni per Mac non hanno la firma Apple. Se macOS blocca NegPy dopo un aggiornamento, apri **Impostazioni di Sistema > Privacy e sicurezza** e fai clic su **Apri comunque**.
 
 Quando NegPy non può aggiornarsi da solo, per esempio quando viene eseguito dal codice sorgente, il pulsante indica **Apri la pagina delle versioni**.
 

@@ -6,7 +6,9 @@ Baryta converts scans of film negatives and slides into finished pictures. It is
 
 The aim is the same quality with fewer steps. Every conversion, every control and every export of NegPy is in Baryta, and a picture edited with the same settings gives the same pixels.
 
-Baryta is in early development. It has no release builds yet, so you run it from source (see **Run Baryta** below).
+Baryta is in early development. Download it for macOS (Apple Silicon), Windows or Linux (AppImage) from the [releases](https://github.com/f-loren/baryta/releases), or run it from source (see **Run Baryta** below).
+
+The Mac build has no Apple signature. If macOS blocks Baryta at the first start or after an update, open **System Settings > Privacy & Security** and click **Open Anyway**.
 
 Website: [f-loren.github.io/Baryta](https://f-loren.github.io/Baryta/) · **English · [Italiano](README.it.md)**
 
@@ -22,6 +24,7 @@ Baryta changes only the interface. The image pipeline, the file formats and the 
 * **Night and Day**: a dark Night appearance and a cream Day appearance, chosen in Preferences. The sliders have a thick track, a large knob and a mark at the default value.
 * **Spacing**: more space around the controls, and the buttons in a card header show only when the pointer is on the header.
 * **Card layout**: Preferences can merge related cards into fewer, larger cards (Combined layout).
+* **Updates install themselves**: a new version downloads in the background and installs when you close Baryta. Turn it off in Preferences.
 
 Each new NegPy release merges into Baryta automatically when the tests pass ([NegPy Sync](.github/workflows/upstream-sync.yml)). A merge that needs a person opens an issue. NegPy's files keep their text, so the merges stay clean: the name Baryta and the plain control names replace NegPy's at display time.
 

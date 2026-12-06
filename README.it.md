@@ -8,7 +8,9 @@ Baryta trasforma le scansioni di negativi e diapositive in immagini finite. È u
 
 Lo scopo è la stessa qualità con meno passaggi. Ogni conversione, ogni controllo e ogni esportazione di NegPy sono in Baryta, e una foto modificata con le stesse impostazioni dà gli stessi pixel.
 
-Baryta è nelle prime fasi di sviluppo. Non ha ancora versioni da installare: si avvia dal codice sorgente (vedi **Avviare Baryta** sotto).
+Baryta è nelle prime fasi di sviluppo. Si scarica per macOS (Apple Silicon), Windows o Linux (AppImage) dalle [versioni pubblicate](https://github.com/f-loren/baryta/releases), oppure si avvia dal codice sorgente (vedi **Avviare Baryta** sotto).
+
+La versione per Mac non ha la firma Apple. Se macOS blocca Baryta al primo avvio o dopo un aggiornamento, apri **Impostazioni di Sistema > Privacy e sicurezza** e fai clic su **Apri comunque**.
 
 Sito: [f-loren.github.io/Baryta](https://f-loren.github.io/Baryta/)
 
@@ -24,6 +26,7 @@ Baryta cambia solo l'interfaccia. L'elaborazione delle immagini, i formati dei f
 * **Notte e Giorno**: un aspetto Notte scuro e un aspetto Giorno color crema, da scegliere nelle Preferenze. I cursori hanno una traccia spessa, un pomello grande e una tacca sul valore predefinito.
 * **Spaziatura**: più spazio intorno ai controlli, e i pulsanti nell'intestazione di un riquadro compaiono solo quando il puntatore è sull'intestazione.
 * **Disposizione dei riquadri**: nelle Preferenze si possono unire i riquadri vicini in riquadri meno numerosi e più grandi (disposizione Combinata).
+* **Aggiornamenti da soli**: una nuova versione si scarica in background e si installa quando chiudi Baryta. Si spegne nelle Preferenze.
 
 Ogni nuova versione di NegPy entra in Baryta da sola quando i test passano ([NegPy Sync](.github/workflows/upstream-sync.yml)). Un'unione che ha bisogno di una persona apre una issue. I file di NegPy tengono il loro testo, così le unioni restano pulite: il nome Baryta e i nomi semplici sostituiscono quelli di NegPy solo a schermo.
 

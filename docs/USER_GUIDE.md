@@ -908,6 +908,7 @@ Shows the whole strip, to place and pick the frames before the scan. **Apply Fra
 *   **Appearance**: **Night**, a dark ground, or **Day**, a lighter dark-gray ground with an amber accent, after a restart.
 *   **Card layout**: **Classic** keeps each control on its own card. **Combined** puts Chroma on the Color card and the Alternative Processes under Paper Response, after a restart.
 *   **Glass** (on at first): a blurred copy of the photo behind the top bar, the panels and the toolbar, after a restart. The canvas keeps its own background.
+*   **Install Updates Automatically** (on at first): downloads a new version in the background and installs it when NegPy closes (§15).
 *   **UI scale**: 80% to 120%, after a restart.
 *   **Canvas background**: from black to white. Mid gray is best for judging a print.
 *   **Sticky Zoom**: keeps the zoom when you change frames. **Reverse Scroll Zoom**: scroll up zooms out.
@@ -962,7 +963,11 @@ The memory rows of Preferences can be set here too (`max_texture_size`, `preview
 
 NegPy checks for a new version at startup. A new release puts a green dot on **⋯** and adds **Update to vX.Y.Z…** to its **Help** menu. **Check for Updates…** checks by hand.
 
-**Install Update** downloads the new version, closes NegPy, installs it and opens it again. On Windows, approve the administrator prompt *before* NegPy closes. If the update fails, your install stays as it was. Your edits, presets and settings are not touched.
+With **Install Updates Automatically** on (Preferences, §14), NegPy downloads the new version in the background and installs it when you close NegPy. The next start opens the new version. **Update to vX.Y.Z…** then offers **Restart Now**, to install at once. On Windows, approve the administrator prompt that opens when NegPy closes.
+
+With it off, **Install Update** downloads the new version, closes NegPy, installs it and opens it again. On Windows, approve the administrator prompt *before* NegPy closes. If the update fails, your install stays as it was. Your edits, presets and settings are not touched.
+
+The Mac builds have no Apple signature. If macOS blocks NegPy after an update, open **System Settings > Privacy & Security** and click **Open Anyway**.
 
 When NegPy cannot update itself, for example when it runs from source, the button reads **Open Releases Page**.
 

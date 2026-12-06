@@ -22,6 +22,7 @@ from negpy.desktop.view.styles.templates import field_label, hint_label, labeled
 from negpy.desktop.view.styles.theme import APPEARANCES, THEME
 from negpy.desktop.view.sidebar.baryta_combined import CARD_LAYOUT_SETTING, CARD_LAYOUTS
 from negpy.desktop.view.baryta_glass import GLASS_SETTING
+from negpy.desktop.view.baryta_auto_update import AUTO_UPDATE_SETTING
 from negpy.desktop.view.widgets.baryta_top_bar import SHOW_SCAN_SETTING
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection
@@ -303,6 +304,17 @@ class PreferencesDialog(QDialog):
         self.show_scan_btn.toggled.connect(self._on_show_scan_changed)
         grid.addWidget(field_label(tr("Scan")), row, 0)
         grid.addWidget(self.show_scan_btn, row, 1)
+        row += 1
+
+        self.auto_update_btn = labeled_toggle(
+            "fa5s.download",
+            tr("Install Updates Automatically"),
+            bool(self.repo.get_global_setting(AUTO_UPDATE_SETTING, True)),
+            tr("Download a new version in the background and install it when NegPy closes."),
+        )
+        self.auto_update_btn.toggled.connect(lambda on: self.repo.save_global_setting(AUTO_UPDATE_SETTING, on))
+        grid.addWidget(field_label(tr("Updates")), row, 0)
+        grid.addWidget(self.auto_update_btn, row, 1)
         row += 1
 
         grid.addWidget(field_label(tr("UI scale")), row, 0)
