@@ -176,3 +176,67 @@ QMessageBox {
 QMessageBox QLabel {
     color: @text_secondary;
 }
+
+/* Develop: a step's title, its line of help and its group titles. */
+QLabel#baryta_step_title {
+    font-size: @font_size_displaypx;
+    font-weight: @weight_semibold;
+    color: @text_primary;
+}
+
+QLabel#baryta_step_lead {
+    color: @text_secondary;
+}
+
+QLabel#baryta_group_title {
+    font-size: @font_size_headerpx;
+    font-weight: @weight_semibold;
+    color: @text_primary;
+    margin-top: @space_lgpx;
+}
+
+/* A step's quiet buttons beside its one filled button. */
+QPushButton#baryta_quiet {
+    background-color: transparent;
+    color: @text_secondary;
+}
+
+QPushButton#baryta_quiet:hover {
+    background-color: @bg_header;
+    color: @text_primary;
+}
+
+/* The tool rail beside the photo. */
+QWidget#baryta_tool_rail {
+    background-color: @bg_panel;
+    border-right: 1px solid @border_input;
+}
+
+QToolButton#baryta_rail_tool {
+    background-color: transparent;
+    border: none;
+    border-radius: @radius_xlpx;
+    color: @text_secondary;
+    font-size: @font_size_smallpx;
+    padding: @space_mdpx @space_xspx @space_smpx @space_xspx;
+    qproperty-iconSize: 24px 24px;
+}
+
+QToolButton#baryta_rail_tool:hover {
+    background-color: @bg_header;
+    color: @text_primary;
+}
+
+QToolButton#baryta_rail_tool:checked {
+    background-color: @bg_selected;
+    color: @text_primary;
+}
+
+QToolButton#baryta_rail_tool:disabled {
+    color: @text_muted;
+}
+
+QFrame#baryta_rail_rule {
+    background-color: @border_input;
+    margin: @space_smpx @space_xlpx;
+}

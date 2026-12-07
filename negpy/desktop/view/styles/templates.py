@@ -80,7 +80,7 @@ TOOLBAR_BUTTON_HEIGHT = 28
 TOOLBAR_ICON_SIZE = 16
 # The canvas bar under the picture, the app's main toolbar: larger than a section toolbar.
 # Every box on the bar is this tall: a track, a field, a segmented control, a primary button.
-BAR_BUTTON_HEIGHT = 32
+BAR_BUTTON_HEIGHT = 36
 # A track's edge sits this far outside the buttons it groups, as a segmented chip sits inside its track.
 BAR_TRACK_PAD = THEME.space_xs + 0.5
 BAR_TRACK_BUTTON_HEIGHT = BAR_BUTTON_HEIGHT - int(2 * BAR_TRACK_PAD)

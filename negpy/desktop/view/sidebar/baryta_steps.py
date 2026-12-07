@@ -21,19 +21,20 @@ def step_names() -> dict:
 class DevelopSteps(QWidget):
     """Back, or Copy from Previous on the first tab, and Next. Over the Roll sheet or Crop, Next goes to Tone."""
 
-    def __init__(self, right) -> None:
+    def __init__(self, right, steps: tuple[str, ...] = STEPS) -> None:
         super().__init__()
         self._right = right
+        self._steps = steps
         self._session = right.controller.session
-        self._step = STEPS[0]
+        self._step = steps[0]
         self.back_btn = labeled_action("fa5s.chevron-left", tr("Back"), tr("Go back one step"))
-        self.back_btn.clicked.connect(lambda: self.go(STEPS[max(0, STEPS.index(self._step) - 1)]))
+        self.back_btn.clicked.connect(lambda: self.go(self._steps[max(0, self._steps.index(self._step) - 1)]))
         self.copy_btn = labeled_action(
             "fa5s.clone", tr("Copy from Previous"), tr("Give this frame the Tone, Color and Finish of the frame before it")
         )
         self.copy_btn.clicked.connect(self.copy_from_previous)
         self.next_btn = labeled_action(
-            "fa5s.chevron-right", tr("Next"), tr("Go to the next step, and after Retouch to the next frame"), primary=True
+            "fa5s.chevron-right", tr("Next"), tr("Go to the next step, and after the last step to the next frame"), primary=True
         )
         self.next_btn.clicked.connect(self.next)
 
@@ -66,17 +67,17 @@ class DevelopSteps(QWidget):
 
     def next(self) -> None:
         if self._aside():
-            self.go(STEPS[0])
+            self.go(self._steps[0])
             return
-        if self._step != STEPS[-1]:
-            self.go(STEPS[STEPS.index(self._step) + 1])
+        if self._step != self._steps[-1]:
+            self.go(self._steps[self._steps.index(self._step) + 1])
             return
         if self._is_last_frame():
             self._right.show_tab_by_key("export")
             self._right.export_sidebar._set_export_scope("all", persist=False)
             return
         self._session.next_file()
-        self.go(STEPS[0])
+        self.go(self._steps[0])
 
     def copy_from_previous(self) -> None:
         previous = self._previous_frame()
@@ -99,20 +100,20 @@ class DevelopSteps(QWidget):
     def _follow(self, *_args) -> None:
         """A tab opened by hand moves the steps there."""
         key = self._right._tab_keys[self._right._active_index]
-        if key in STEPS:
+        if key in self._steps:
             self._step = key
         self._sync()
 
     def _sync(self, *_args) -> None:
         aside = self._aside()
-        first = self._step == STEPS[0]
+        first = self._step == self._steps[0]
         self.back_btn.setVisible(not aside and not first)
         self.copy_btn.setVisible(not aside and first)
         self.copy_btn.setEnabled(self._previous_frame() is not None)
         if aside:
-            label = tr("Next: {step}", step=step_names()[STEPS[0]])
-        elif self._step != STEPS[-1]:
-            label = tr("Next: {step}", step=step_names()[STEPS[STEPS.index(self._step) + 1]])
+            label = tr("Next: {step}", step=step_names()[self._steps[0]])
+        elif self._step != self._steps[-1]:
+            label = tr("Next: {step}", step=step_names()[self._steps[self._steps.index(self._step) + 1]])
         elif self._is_last_frame():
             label = tr("Export")
         else:

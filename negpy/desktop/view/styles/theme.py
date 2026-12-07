@@ -163,6 +163,8 @@ class ThemeConfig:
     font_size_display: int = 22
     # The swatch a new user starts on, an index into canvas/toolbar.CANVAS_COLORS: Dark Gray.
     canvas_bg_default: int = 1
+    # The corner of a page's fold row and of a rail tool.
+    radius_xl: int = 8
 
 
 # Baryta's Night: NegPy's defaults above stay as upstream ships them, so its theme edits merge clean.
@@ -206,8 +208,19 @@ NIGHT_COLORS: Dict[str, Any] = {
 }
 # Baryta's roomier spacing scale, for both appearances.
 BARYTA_SPACING: Dict[str, Any] = {"space_sm": 6, "space_md": 9, "space_lg": 12, "space_xl": 14}
+# Baryta's four type sizes: 26 a step's title, 18 a group, 15 text and controls, 13 captions only.
+# Nothing is smaller than 13, and a 15 px label in a button of button_pad_y padding is 36 px tall.
+BARYTA_TYPE: Dict[str, Any] = {
+    "font_size_micro": 13,
+    "font_size_small": 13,
+    "font_size_base": 15,
+    "font_size_header": 18,
+    "font_size_title": 18,
+    "font_size_display": 26,
+    "button_pad_y": 8,
+}
 
-THEME = ThemeConfig(**NIGHT_COLORS, **BARYTA_SPACING)
+THEME = ThemeConfig(**NIGHT_COLORS, **BARYTA_SPACING, **BARYTA_TYPE)
 
 # Day: Night a step lighter, still darker than middle gray, with an amber accent between yellow and orange.
 # Night's text carries over; the hint and the colored text go lighter to keep 4.5:1 on the lighter ground.

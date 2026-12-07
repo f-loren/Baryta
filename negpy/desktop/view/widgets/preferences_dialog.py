@@ -24,6 +24,7 @@ from negpy.desktop.view.sidebar.baryta_combined import CARD_LAYOUT_SETTING, CARD
 from negpy.desktop.view.baryta_glass import GLASS_SETTING
 from negpy.desktop.view.baryta_auto_update import AUTO_UPDATE_SETTING
 from negpy.desktop.view.widgets.baryta_top_bar import SHOW_SCAN_SETTING
+from negpy.desktop.view.sidebar.baryta_develop import SHOW_LAB_SETTING
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection
 from negpy.desktop.view.widgets.dialog_geometry import remember_dialog_geometry
@@ -273,7 +274,7 @@ class PreferencesDialog(QDialog):
 
         self.card_layout_choice = SegmentedChoice(
             (("fa5s.th-list", tr("Classic")), ("fa5s.object-group", tr("Combined"))),
-            tr("How the edit cards group their controls, applied when NegPy starts again."),
+            tr("How the edit cards group their controls with Show Laboratory on, applied when NegPy starts again."),
             data=CARD_LAYOUTS,
         )
         self.card_layout_choice.setCurrentIndex(
@@ -304,6 +305,17 @@ class PreferencesDialog(QDialog):
         self.show_scan_btn.toggled.connect(self._on_show_scan_changed)
         grid.addWidget(field_label(tr("Scan")), row, 0)
         grid.addWidget(self.show_scan_btn, row, 1)
+        row += 1
+
+        self.show_lab_btn = labeled_toggle(
+            "fa5s.flask",
+            tr("Show Laboratory"),
+            bool(self.repo.get_global_setting(SHOW_LAB_SETTING, False)),
+            tr("Show the original cards in Develop in place of the step pages and the tool rail, applied when NegPy starts again."),
+        )
+        self.show_lab_btn.toggled.connect(self._on_show_lab_changed)
+        grid.addWidget(field_label(tr("Laboratory")), row, 0)
+        grid.addWidget(self.show_lab_btn, row, 1)
         row += 1
 
         self.auto_update_btn = labeled_toggle(
@@ -608,6 +620,10 @@ class PreferencesDialog(QDialog):
 
     def _on_show_scan_changed(self, on: bool) -> None:
         self.repo.save_global_setting(SHOW_SCAN_SETTING, on)
+        self._mark_restart()
+
+    def _on_show_lab_changed(self, on: bool) -> None:
+        self.repo.save_global_setting(SHOW_LAB_SETTING, on)
         self._mark_restart()
 
     def _on_card_layout_changed(self, index: int) -> None:

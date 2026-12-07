@@ -42,6 +42,8 @@ from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.baryta_glass import glass_behind_panels
 from negpy.desktop.view.baryta_auto_update import AutoUpdate
 from negpy.desktop.view.canvas.baryta_tool_pill import tool_row_on_the_photo
+from negpy.desktop.view.canvas.baryta_tool_rail import rail_beside_the_photo
+from negpy.desktop.view.sidebar.baryta_develop import apply_develop, develop_on
 from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar, find_from_the_menu, hide_scan_until_shown, summary_only_above_photo
 from negpy.desktop.view.sidebar.baryta_column import add_tabs_to_menu, apply_column_layout, gate_frame_tools, tour_on_the_column
 from negpy.desktop.view.baryta_contact_sheet import contact_sheet_look
@@ -438,7 +440,8 @@ class MainWindow(QMainWindow):
         self.file_browser.setVisible(expanded)
         self.toolbar.set_strip_expanded(expanded)
         self._apply_strip_constraints(expanded)
-        apply_column_layout(self.right_panel)
+        develop = develop_on(repo)
+        apply_column_layout(self.right_panel, tools_on_rail=develop)
         add_tabs_to_menu(self)
         gate_frame_tools(self)
         one_prompt_on_first_launch(self)
@@ -449,6 +452,9 @@ class MainWindow(QMainWindow):
         summary_only_above_photo(self)
         find_from_the_menu(self)
         tool_row_on_the_photo(self)
+        if develop:
+            apply_develop(self)
+            rail_beside_the_photo(self)
         glass_behind_panels(self)
 
     TOOL_LABELS: dict[ToolMode, str] = {
