@@ -72,8 +72,12 @@ SCAN_BUTTON_HEIGHT = 40
 # icons. HEADER_BUTTON_SIZE is the small box inside a control: a combo's arrow, a toggle's ×.
 HEADER_BUTTON_SIZE = 24
 INLINE_ICON_SIZE = 16
-HEADER_ICON_SIZE = 18
+HEADER_ICON_SIZE = 20
 HEADER_HEIGHT = 40
+# Develop's card header: each button shows a larger icon over its name, so the row is taller.
+LABELED_ICON_SIZE = 22
+LABELED_BUTTON_HEIGHT = 52
+LABELED_HEADER_HEIGHT = 58
 # The section toolbars (Film Strip, Library): one height and one icon size, so the two
 # rows read as one control set.
 TOOLBAR_BUTTON_HEIGHT = 36

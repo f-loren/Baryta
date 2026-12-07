@@ -70,7 +70,7 @@ At the top of the column, one line names the film type and the scanner. **Roll**
 
 ### Using the controls
 
-On a slider, click the value to type a number, drag the name to adjust (**Shift** for fine steps), and double-click to reset. Its arrows move one step (**Shift** for ten). A chevron hides fine-tune controls; a dot on a closed fold, a card or a tab marks a changed value. On a dropdown, **‹** and **›** step through the choices. A card header shows its icons, such as the **ⓘ** that opens its part of this guide. An edited card also shows a reset arrow. Hold a card's eye to see the frame without it.
+On a slider, click the value to type a number, drag the name to adjust (**Shift** for fine steps), and double-click to reset. Its arrows move one step (**Shift** for ten). A chevron hides fine-tune controls; a dot on a closed fold, a card or a tab marks a changed value. On a dropdown, **‹** and **›** step through the choices. A card header names each of its buttons under the icon, such as **Guide**, which opens its part of this guide. An edited card also shows a reset arrow. Hold a card's eye to see the frame without it.
 
 A tab with several cards has a bar such as **3 of 5 cards edited**, with reset, **Reset to Roll**, **Apply** and collapse for the whole tab. On the Roll card and the Metadata tabs, **Apply** gives the roll every card this frame changed. On a Develop tab, it copies the tab to other frames.
 

@@ -463,6 +463,7 @@ def _zones_under_header(right) -> None:
     row = QVBoxLayout(holder)
     row.setContentsMargins(THEME.space_xl, 0, THEME.space_xl, THEME.space_md)
     section.main_layout.insertWidget(1, holder)
+    right.zones_holder = holder
     # The well draws a hairline over each chart it holds, and the strip is not in it while the card is closed.
     well.shown = lambda: [c for c in well._charts if not c.isHidden() and c.parentWidget() is well]
 

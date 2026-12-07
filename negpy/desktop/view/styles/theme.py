@@ -166,7 +166,7 @@ class ThemeConfig:
     # The corner of a page's fold row and of a rail tool.
     radius_xl: int = 8
     # A control's icon beside font_size_base text: buttons, menus, lists, segments and tabs.
-    icon_size: int = 18
+    icon_size: int = 20
 
 
 # Baryta's Night: NegPy's defaults above stay as upstream ships them, so its theme edits merge clean.
