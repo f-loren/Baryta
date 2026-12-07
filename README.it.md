@@ -24,7 +24,7 @@ Baryta cambia solo l'interfaccia. L'elaborazione delle immagini, i formati dei f
 * **Nomi semplici**: i controlli hanno nomi di tutti i giorni, per esempio Luminosità per Densità di stampa.
 * **Un rullino nuovo si apre convertito**: un rullino importato si apre sul Tavolo luminoso con ogni fotogramma convertito. Il primo fotogramma che apri mostra la Striscia di prova, così cominci scegliendo una versione a occhio.
 * **Prima le strisce di prova**: i riquadri Tono, Colore e Resa di stampa cominciano con un pulsante per la loro striscia di prova.
-* **Ritaglio nella barra in alto**: Ritaglio apre gli strumenti di ritaglio e raddrizzamento al posto della colonna, e Fatto li chiude.
+* **Strumenti accanto alla foto**: Ritaglio, Polvere, Clona e Schermatura stanno in una colonna a sinistra della foto. Ritaglio apre gli strumenti di ritaglio e raddrizzamento al posto della colonna, e Fatto li chiude.
 * **Notte e Giorno**: un aspetto Notte ardesia e un aspetto Giorno grigio più chiaro, entrambi scuri, da scegliere nelle Preferenze. I cursori hanno una traccia spessa, un pomello grande e una tacca sul valore predefinito.
 * **Spaziatura**: più spazio intorno ai controlli, e pulsanti più grandi.
 * **Disposizione dei riquadri**: nelle Preferenze si possono unire i riquadri vicini in riquadri meno numerosi e più grandi (disposizione Combinata).

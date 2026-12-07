@@ -24,7 +24,7 @@ Baryta changes only the interface. The image pipeline, the file formats and the 
 * **Plain names**: the controls have everyday names, for example Brightness for Print Density.
 * **A new roll opens converted**: an imported roll opens on the Light Table with every frame converted. The first frame you open shows the Test Strip, so you start by picking a version by eye.
 * **Test strips first**: the Tone, Color and Print Look cards start with a button for their test strip (Test Strip, Ring-around, Paper Test Strip).
-* **Crop in the top bar**: Crop opens the crop and straighten tools in place of the column, and Done closes them.
+* **Tools beside the photo**: Crop, Dust, Clone and Dodge sit in a column on the left of the photo. Crop opens the crop and straighten tools in place of the column, and Done closes them.
 * **Night and Day**: a slate Night appearance and a lighter gray Day appearance, both dark, chosen in Preferences. The sliders have a thick track, a large knob and a mark at the default value.
 * **Spacing**: more space around the controls, and larger buttons.
 * **Card layout**: Preferences can merge related cards into fewer, larger cards (Combined layout).
