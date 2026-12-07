@@ -4,70 +4,91 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Baryta · Film negatives, printed the easy way</title>
-<meta name="description" content="Baryta turns scans of film negatives and slides into finished pictures. It runs the engine of NegPy with a simpler interface. Free software under the GPL.">
+<meta name="description" content="Baryta turns scans of film negatives and slides into finished pictures. It runs the engine of NegPy with a simpler interface. Free software under the GPL, for macOS, Windows and Linux.">
 <meta property="og:title" content="Baryta">
 <meta property="og:description" content="Film negatives, printed the easy way. The engine of NegPy with a simpler interface.">
-<meta name="theme-color" content="#1C1E20">
+<meta name="theme-color" content="#F3EFE6">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/Newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Night appearance of the app (theme.NIGHT_COLORS). One column, centered hero, then left-aligned sections. */
+/* A contact sheet: paper ground, film strips, grease-pencil marks. */
 @font-face{font-family:Newsreader;src:url(fonts/Newsreader.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(fonts/Inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url(fonts/JetBrainsMono.woff2) format("woff2");font-weight:400;font-display:swap}
 :root{
-  color-scheme:dark;
-  --bg:#1C1E20;--input:#16181A;--header:#2A2C2F;--sel:#343639;--line:#2C2E31;
-  --text:#ECE6D6;--text2:#BDB7A8;--hint:#A39D8F;--accent:#ECE6D6;--on-accent:#151515;
+  color-scheme:light;
+  --sheet:#F3EFE6;--white:#FFFFFF;--ink:#141312;--ink2:#4B463E;--hint:#5F594F;--rule:#D3CCBE;--code:#E9E3D6;
+  --film:#0E0D0C;--edge:#C9A46A;--grease:#C8331F;
   --display:Newsreader,Georgia,serif;--body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
-::selection{background:var(--accent);color:var(--on-accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+body{background:var(--sheet);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+::selection{background:var(--grease);color:var(--white)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px}
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
-.wrap{max-width:1080px;margin:0 auto;padding-inline:max(24px,env(safe-area-inset-left,0px)) max(24px,env(safe-area-inset-right,0px))}
-.top{display:flex;align-items:center;justify-content:space-between;padding-block:20px}
-.brand{display:flex;align-items:center;gap:10px;font:400 22px var(--display);text-decoration:none}
-.top nav{display:flex;gap:24px;font-size:14px;color:var(--text2)}
+.wrap{max-width:1312px;margin:0 auto;padding-inline:max(24px,env(safe-area-inset-left,0px)) max(24px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;padding-block:24px}
+.brand{display:flex;align-items:center;gap:12px;font:400 26px var(--display);text-decoration:none}
+.top nav{display:flex;gap:28px;font-size:15px;color:var(--ink2)}
 .top nav a{text-decoration:none}
-.top nav a:hover{color:var(--text)}
-.hero{text-align:center;padding-block:88px 56px}
-h1{font:400 clamp(44px,7vw,84px)/1.02 var(--display);letter-spacing:-.02em;text-wrap:balance;max-width:14ch;margin-inline:auto}
-.lede{color:var(--text2);font-size:19px;max-width:56ch;margin:24px auto 0;text-wrap:pretty}
-.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
-.btn{display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:15px;text-decoration:none;border-radius:6px;padding:11px 18px;transition:background-color .15s ease-out}
-.btn.primary{background:var(--accent);color:var(--on-accent)}
-.btn.primary:hover{background:#FFFFFF}
-.btn.ghost{background:var(--header)}
-.btn.ghost:hover{background:var(--sel)}
-.status{margin-top:18px;font-size:14px;color:var(--hint)}
-.shot{margin:24px auto 0;max-width:1000px;border-radius:12px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);border:1px solid var(--line)}
-.shot svg{display:block;width:100%;height:auto}
-section{padding-top:104px}
-h2{font:400 clamp(32px,4vw,44px)/1.1 var(--display);letter-spacing:-.01em;max-width:20ch;text-wrap:balance}
-.intro{color:var(--text2);max-width:60ch;margin-top:14px}
+.top nav a:hover{color:var(--ink)}
+.head{display:grid;grid-template-columns:1fr auto;gap:24px 48px;align-items:end;padding-block:48px 52px}
+h1{font:400 clamp(48px,7.4vw,100px)/.98 var(--display);letter-spacing:-.025em;max-width:13ch;text-wrap:balance}
+.lede{color:var(--ink2);font-size:19px;max-width:52ch;margin-top:22px;text-wrap:pretty}
+.act{display:grid;gap:12px;justify-items:start;padding-bottom:6px}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 17px var(--body);text-decoration:none;border-radius:4px;padding:15px 26px;background:var(--ink);color:var(--sheet);transition:background-color .15s ease-out}
+.btn:hover{background:#000}
+.btn.quiet{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);padding:12px 20px;font-size:15px}
+.btn.quiet:hover{background:var(--code)}
+.note{font-size:14px;color:var(--hint)}
+/* the sheet: two strips laid by hand, bleeding off the right edge */
+.strips{counter-reset:f;display:grid;gap:24px;overflow-x:clip;padding-block:12px;padding-left:max(24px,calc((100vw - 1312px)/2 + 24px));margin-bottom:24px}
+.strip{background:var(--film);display:flex;gap:10px;padding:28px 12px;width:max-content;min-width:calc(100% + 120px)}
+.strip:nth-child(1){transform:rotate(-.5deg)}
+.strip:nth-child(2){transform:rotate(.35deg) translateX(-28px)}
+.fr{counter-increment:f;flex:0 0 auto;width:212px;aspect-ratio:1.06;position:relative}
+.fr img{display:block;width:100%;height:100%;object-fit:cover}
+.fr::before,.fr::after{position:absolute;left:4px;font:11px var(--mono);letter-spacing:.2em;color:var(--edge)}
+.fr::before{content:"\25B8  " counter(f);top:-21px}
+.fr::after{content:counter(f) "A";bottom:-21px}
+.fr:first-child::before{content:"BARYTA  \25B8  " counter(f)}
+.fr svg{position:absolute;pointer-events:none;overflow:visible}
+.fr .ring{inset:-26px -22px}
+.fr .cross{inset:0}
+section{padding-top:112px}
+h2{font:400 clamp(34px,4.4vw,56px)/1.04 var(--display);letter-spacing:-.02em;max-width:18ch;text-wrap:balance}
+.intro{color:var(--ink2);font-size:17px;max-width:60ch;margin-top:16px}
+.enlarge{display:grid;grid-template-columns:6fr 5fr;gap:64px;align-items:center}
+.print{margin:0;background:var(--white);padding:22px 22px 64px;box-shadow:0 30px 50px -24px rgba(0,0,0,.4);transform:rotate(-1deg)}
+.print img{display:block;width:100%;height:auto}
+.steps{list-style:none;padding:0;margin-top:28px;display:grid;gap:18px}
+.steps li{border-top:1px solid var(--rule);padding-top:16px;color:var(--ink2)}
+.steps b{display:block;color:var(--ink);font:400 26px/1.2 var(--display);margin-bottom:4px}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:44px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 18px 40px -22px rgba(0,0,0,.5)}
+.shots figcaption{font-size:14px;color:var(--hint);margin-top:12px}
+.photo-credit{color:var(--hint);font-size:14px;margin-top:36px;max-width:70ch}
 .changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 48px;margin-top:40px}
-.changes div{padding-block:22px;border-top:1px solid var(--line)}
-.changes h3{font:600 16px var(--body)}
-.changes p{color:var(--text2);margin-top:6px;font-size:15px}
-.steps{list-style:none;padding:0;margin-top:40px;display:grid;gap:72px}
-.step{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:20px 48px;align-items:start}
-.step h3{font:400 28px/1.15 var(--display)}
-.step p{color:var(--text2);margin-top:10px;font-size:15px;max-width:40ch}
-.step figure{margin:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
-.step img{display:block;width:100%;height:auto}
-.photo-credit{color:var(--hint);font-size:14px;margin-top:40px;max-width:70ch}
-pre{font:14px/1.7 var(--mono);background:var(--input);padding:18px 20px;border-radius:8px;overflow-x:auto;margin-top:28px;max-width:640px}
+.changes div{padding-block:22px;border-top:1px solid var(--rule)}
+.changes h3{font:400 24px/1.2 var(--display)}
+.changes p{color:var(--ink2);margin-top:6px;font-size:15px}
+.get{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:36px;align-items:start}
+.get>div,.credits>div,.enlarge>div,.head>div{min-width:0}
+.get h3{font:400 26px var(--display);margin-bottom:10px}
+.get p{color:var(--ink2);max-width:52ch;margin-bottom:14px}
+.os{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+pre{font:14px/1.7 var(--mono);background:var(--code);padding:18px 20px;border-radius:6px;overflow-x:auto;margin:14px 0}
 pre .c{color:var(--hint)}
 code{font-family:var(--mono);font-size:.92em}
 .credits{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;margin-top:32px}
-.credits p{color:var(--text2);margin-bottom:12px;max-width:60ch}
-footer{margin-top:120px;padding-block:28px 48px;border-top:1px solid var(--line);color:var(--hint);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media (max-width:720px){.top nav{display:none}.step{grid-template-columns:1fr;gap:16px}.steps{gap:56px}.credits{grid-template-columns:1fr;gap:0}.hero{padding-top:56px}section{padding-top:80px}}
+.credits p{color:var(--ink2);margin-bottom:12px;max-width:60ch}
+footer{margin-top:120px;padding-block:28px 48px;border-top:1px solid var(--rule);color:var(--hint);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (max-width:900px){.head,.enlarge,.get,.credits{grid-template-columns:1fr}.enlarge{gap:48px}.shots{grid-template-columns:1fr}}
+@media (max-width:720px){.top nav{display:none}.head{padding-top:24px}.fr{width:148px}section{padding-top:88px}.print{padding:14px 14px 40px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 </style>
 </head>
@@ -83,89 +104,108 @@ footer{margin-top:120px;padding-block:28px 48px;border-top:1px solid var(--line)
       </g>
     </symbol>
     <symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+    <symbol id="dl" viewBox="0 0 20 20"><path d="M10 3v11M5 9l5 5 5-5M3 17h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ring1" viewBox="0 0 256 252"><path d="M128 8C60 6 10 40 12 120c2 80 60 124 128 122 70-2 108-48 104-126C240 42 186 8 112 14" fill="none" stroke="#C8331F" stroke-width="5" stroke-linecap="round"/></symbol>
+    <symbol id="ring2" viewBox="0 0 256 252"><path d="M120 10C52 12 8 52 14 128c6 74 62 116 130 110 66-6 102-52 98-122C238 46 180 6 104 18" fill="none" stroke="#C8331F" stroke-width="5" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="./"><svg width="30" height="30" aria-hidden="true"><use href="#logo"/></svg>Baryta</a>
-    <nav aria-label="Sections"><a href="#workflow">Workflow</a><a href="#changes">What changes</a><a href="#run">Run it</a><a href="#credits">Credits</a><a href="https://github.com/f-loren/baryta">GitHub</a></nav>
+    <a class="brand" href="./"><svg width="32" height="32" aria-hidden="true"><use href="#logo"/></svg>Baryta</a>
+    <nav aria-label="Sections"><a href="#workflow">How it works</a><a href="#changes">What changes</a><a href="#download">Download</a><a href="#credits">Credits</a><a href="https://github.com/f-loren/Baryta">GitHub</a></nav>
   </header>
+</div>
 
-  <main>
-    <div class="hero">
+<main>
+  <div class="wrap head">
+    <div>
       <h1>Film negatives, printed the easy way</h1>
-      <p class="lede">Baryta turns scans of your negatives and slides into finished pictures. It runs the engine of NegPy with a simpler interface, made for people who scan their own film.</p>
-      <div class="ctas">
-        <a class="btn primary" href="#run">Run Baryta from source</a>
-        <a class="btn ghost" href="https://github.com/f-loren/baryta"><svg width="16" height="16" aria-hidden="true"><use href="#gh"/></svg>View on GitHub</a>
-      </div>
-      <p class="status">Early development. No release builds yet. Free software under the GPL.</p>
+      <p class="lede">Baryta opens your scans as a contact sheet, already positive. Pick the frames you like, develop them, export the roll. It runs the engine of NegPy with a simpler interface, made for people who scan their own film.</p>
     </div>
-
-    <div class="shot" role="img" aria-label="Sketch of the Baryta window: the photo with the frames of the roll under it, and one column of controls on the right">
-      <svg viewBox="0 0 1000 600">
-        <rect width="1000" height="600" fill="#1C1E20"/>
-        <rect width="1000" height="44" fill="#1F2325"/>
-        <rect x="18" y="13" width="54" height="18" rx="5" fill="#2A2C2F"/><rect x="78" y="13" width="64" height="18" rx="5" fill="#343639"/><rect x="148" y="13" width="64" height="18" rx="5" fill="#2A2C2F"/>
-        <rect x="900" y="11" width="82" height="22" rx="6" fill="#ECE6D6"/>
-        <rect x="0" y="44" width="620" height="556" fill="#3A3A3A"/>
-        <rect x="70" y="100" width="480" height="320" fill="#ECE6D6"/>
-        <rect x="80" y="110" width="460" height="300" fill="#2C2E31"/>
-        <path d="M80 330L200 250L290 310L390 220L540 330V410H80Z" fill="#4A4C4F"/>
-        <circle cx="450" cy="170" r="26" fill="#5A5D61"/>
-        <g fill="#2A2C2F"><rect x="70" y="470" width="86" height="58"/><rect x="166" y="470" width="86" height="58"/><rect x="262" y="470" width="86" height="58" stroke="#ECE6D6" stroke-width="2"/><rect x="358" y="470" width="86" height="58"/><rect x="454" y="470" width="86" height="58"/></g>
-        <g transform="translate(646 66)">
-          <rect width="330" height="30" rx="8" fill="#2A2C2F"/><rect x="2" y="2" width="80" height="26" rx="6" fill="#ECE6D6"/>
-          <g font-family="Inter,sans-serif" font-size="12" fill="#BDB7A8"><text x="0" y="72">Brightness</text><text x="0" y="132">Contrast</text><text x="0" y="192">Shadows</text><text x="0" y="252">Highlights</text><text x="0" y="312">Saturation</text></g>
-          <g fill="#5A5D61"><rect y="84" width="330" height="6" rx="3"/><rect y="144" width="330" height="6" rx="3"/><rect y="204" width="330" height="6" rx="3"/><rect y="264" width="330" height="6" rx="3"/><rect y="324" width="330" height="6" rx="3"/></g>
-          <g fill="#ECE6D6"><rect x="165" y="84" width="40" height="6"/><circle cx="205" cy="87" r="10"/><rect x="120" y="144" width="45" height="6"/><circle cx="120" cy="147" r="10"/><circle cx="165" cy="207" r="10"/><rect x="165" y="264" width="70" height="6"/><circle cx="235" cy="267" r="10"/><circle cx="165" cy="327" r="10"/></g>
-          <rect y="380" width="330" height="1" fill="#2C2E31"/><text y="410" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#BDB7A8">Roll</text>
-          <rect y="440" width="330" height="1" fill="#2C2E31"/><text y="470" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#BDB7A8">Presets</text>
-        </g>
-      </svg>
+    <div class="act">
+      <a class="btn" href="https://github.com/f-loren/Baryta/releases/latest"><svg width="18" height="18" aria-hidden="true"><use href="#dl"/></svg>Download Baryta</a>
+      <span class="note">Free software under the GPL · macOS, Windows and Linux</span>
     </div>
+  </div>
 
+  <div class="strips" role="img" aria-label="A contact sheet of a roll: two strips of film frames, two frames circled in red grease pencil and one crossed out">
+    <div class="strip">
+      <div class="fr"><img src="media/roll/f01.webp" alt=""></div>
+      <div class="fr"><img src="media/roll/f02.webp" alt=""></div>
+      <div class="fr"><img src="media/roll/f03.webp" alt=""><svg class="ring" aria-hidden="true"><use href="#ring1"/></svg></div>
+      <div class="fr"><img src="media/roll/f04.webp" alt=""><svg class="cross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 14L88 86M86 12L14 88" stroke="#C8331F" stroke-width="5" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="fr"><img src="media/roll/f05.webp" alt=""></div>
+      <div class="fr"><img src="media/roll/f06.webp" alt=""></div>
+      <div class="fr"><img src="media/roll/f07.webp" alt=""></div>
+    </div>
+    <div class="strip">
+      <div class="fr"><img src="media/roll/f08.webp" alt=""></div>
+      <div class="fr"><img src="media/roll/f09.webp" alt=""><svg class="ring" aria-hidden="true"><use href="#ring2"/></svg></div>
+      <div class="fr"><img src="media/roll/f07.webp" alt=""></div>
+      <div class="fr"><img src="media/roll/f01.webp" alt=""></div>
+      <div class="fr"><img src="media/roll/f06.webp" alt=""></div>
+      <div class="fr"><img src="media/roll/f02.webp" alt=""></div>
+      <div class="fr"><img src="media/roll/f05.webp" alt=""></div>
+    </div>
+  </div>
+
+  <div class="wrap">
     <section id="workflow">
-      <h2>From negative to finished picture</h2>
-      <p class="intro">Open a folder of scans. Baryta imports it as a roll and turns every frame positive before you start.</p>
-      <ol class="steps">
-        <li class="step">
-          <div><h3>Choose</h3><p>The Light Table shows the whole roll as positives. Keep the frames you like and reject the others.</p></div>
-          <figure><img src="media/choose.webp" width="2880" height="1400" loading="lazy" alt="The Light Table with nine converted frames of a roll, in rows"></figure>
-        </li>
-        <li class="step">
-          <div><h3>Develop</h3><p>Each frame has four tabs: Tone, Color, Finish and Dust. Start from a test strip, then set the sliders.</p></div>
-          <figure><img src="media/develop.webp" width="2880" height="1400" loading="lazy" alt="One frame open in Develop, with the Tone sliders Brightness, Contrast, Shadows and Highlights in the column"></figure>
-        </li>
-        <li class="step">
-          <div><h3>Export</h3><p>Pick Screen, Printer or Archive. Export the frame or the whole roll, each photo with its own edit.</p></div>
-          <figure><img src="media/export.webp" width="2880" height="1400" loading="lazy" alt="The Export column with the Screen preset chosen and the Export Roll button"></figure>
-        </li>
-      </ol>
-      <p class="photo-credit">Sample photos by Kojotisko, dedicated to the public domain (CC0 1.0), shown here as negatives made for the demonstration. Sources in <a href="https://github.com/f-loren/baryta/blob/main/site/media/CREDITS.md">CREDITS.md</a>.</p>
+      <div class="enlarge">
+        <figure class="print"><img src="media/roll/print-03.webp" width="746" height="746" loading="lazy" alt="Frame 3 of the roll as a finished print: an old brick wall with arches beside a grassy path"></figure>
+        <div>
+          <h2>From the sheet to the print</h2>
+          <p class="intro">Open a folder of scans. Baryta imports it as a roll and turns every frame positive before you start.</p>
+          <ol class="steps">
+            <li><b>Choose</b>The Light Table shows the whole roll as positives. Keep the frames you like and reject the others.</li>
+            <li><b>Develop</b>Start from a test strip and pick a version by eye. Then set Tone, Color and Finish, one step at a time.</li>
+            <li><b>Export</b>Pick Screen, Printer or Archive. Export the frame or the whole roll, each photo with its own edit.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="shots">
+        <figure><img src="media/choose.webp" width="2880" height="1400" loading="lazy" alt="The Light Table with nine converted frames of a roll, in rows"><figcaption>Choose on the Light Table</figcaption></figure>
+        <figure><img src="media/develop.webp" width="2880" height="1400" loading="lazy" alt="One frame open in Develop, with the Tone sliders in the column"><figcaption>Develop one frame</figcaption></figure>
+        <figure><img src="media/export.webp" width="2880" height="1400" loading="lazy" alt="The Export column with the Screen preset chosen and the Export Roll button"><figcaption>Export the roll</figcaption></figure>
+      </div>
+      <p class="photo-credit">Sample photos by Kojotisko, dedicated to the public domain (CC0 1.0). For the screenshots they were turned into negatives and opened in Baryta. Sources in <a href="https://github.com/f-loren/Baryta/blob/main/site/media/CREDITS.md">CREDITS.md</a>.</p>
     </section>
 
     <section id="changes">
       <h2>The same engine, a calmer darkroom</h2>
       <p class="intro">Baryta changes only the interface. Every conversion, control and export of NegPy is here, and the same settings give the same pixels.</p>
       <div class="changes">
-        <div><h3>One column</h3><p>The controls are in one column, in the order you work on a roll: setup, convert, roll, then each frame.</p></div>
-        <div><h3>Plain names</h3><p>The controls have everyday names, for example Brightness for Print Density.</p></div>
         <div><h3>A roll opens converted</h3><p>A new roll opens on the Light Table with every frame already turned positive.</p></div>
         <div><h3>Test strips first</h3><p>Tone, Color and Print Look start with a strip of versions. You pick one by eye.</p></div>
-        <div><h3>Crop in the top bar</h3><p>Crop and straighten open in place of the column. Done closes them.</p></div>
-        <div><h3>Night and Day</h3><p>A dark slate appearance and a cream one, chosen in Preferences.</p></div>
+        <div><h3>Plain names</h3><p>The controls have everyday names, for example Brightness for Print Density.</p></div>
+        <div><h3>One column, in order</h3><p>The controls follow the order you work on a roll. Fine-tune settings fold open in place.</p></div>
+        <div><h3>Night and Day</h3><p>Two dark appearances: a slate Night and a lighter gray Day, chosen in Preferences.</p></div>
+        <div><h3>Updates by itself</h3><p>Baryta downloads a new version in the background and installs it when you close it.</p></div>
       </div>
     </section>
 
-    <section id="run">
-      <h2>Run it</h2>
-      <p class="intro">You need <a href="https://docs.astral.sh/uv/">uv</a> and <a href="https://rustup.rs/">rustup</a>. The full steps for macOS, Windows and Linux are in <a href="https://github.com/f-loren/baryta/blob/main/CONTRIBUTING.md#development-setup">CONTRIBUTING.md</a>.</p>
-<pre><code>git clone https://github.com/f-loren/baryta.git
-cd baryta
+    <section id="download">
+      <h2>Download</h2>
+      <div class="get">
+        <div>
+          <h3>Install Baryta</h3>
+          <p>Get the installer for your computer from the latest release on GitHub.</p>
+          <div class="os">
+            <a class="btn" href="https://github.com/f-loren/Baryta/releases/latest"><svg width="18" height="18" aria-hidden="true"><use href="#dl"/></svg>Latest release</a>
+            <a class="btn quiet" href="https://github.com/f-loren/Baryta/releases">All releases</a>
+          </div>
+          <p>macOS (Apple silicon and Intel), Windows and Linux. The Mac build has no Apple signature: if macOS blocks Baryta at the first start, open System Settings &gt; Privacy &amp; Security and click Open Anyway.</p>
+          <p>Baryta keeps its data in <code>Documents/Baryta</code>. It does not share edits or settings with an installed NegPy.</p>
+        </div>
+        <div>
+          <h3>Run it from source</h3>
+          <p>You need <a href="https://docs.astral.sh/uv/">uv</a> and <a href="https://rustup.rs/">rustup</a>. The full steps are in <a href="https://github.com/f-loren/Baryta/blob/main/CONTRIBUTING.md#development-setup">CONTRIBUTING.md</a>.</p>
+<pre><code>git clone https://github.com/f-loren/Baryta.git
+cd Baryta
 make install   <span class="c"># dependencies and the Rust core</span>
 make run       <span class="c"># start Baryta</span></code></pre>
-      <p class="intro">Baryta keeps its data in <code>Documents/Baryta</code>. It does not share edits or settings with an installed NegPy.</p>
+        </div>
+      </div>
     </section>
 
     <section id="credits">
@@ -173,17 +213,17 @@ make run       <span class="c"># start Baryta</span></code></pre>
       <div class="credits">
         <div>
           <p>Baryta is a fork of <a href="https://github.com/marcinz606/NegPy">NegPy</a> by <a href="https://github.com/marcinz606">marcinz606</a> and the <a href="https://github.com/marcinz606/NegPy/graphs/contributors">NegPy contributors</a>. The engine, the documentation and the translations are their work.</p>
-          <p>Baryta and NegPy are free software under the <a href="https://github.com/f-loren/baryta/blob/main/LICENSE">GNU General Public License version 3</a>. They come with no warranty.</p>
+          <p>Baryta and NegPy are free software under the <a href="https://github.com/f-loren/Baryta/blob/main/LICENSE">GNU General Public License version 3</a>. They come with no warranty.</p>
         </div>
         <div>
           <p>If Baryta is useful to you, <a href="https://ko-fi.com/marcinzawalski">buy the author of NegPy a roll of film</a>.</p>
-          <p>Report a problem with Baryta in the <a href="https://github.com/f-loren/baryta/issues">Baryta issues</a>, not in NegPy's tracker.</p>
+          <p>Report a problem with Baryta in the <a href="https://github.com/f-loren/Baryta/issues">Baryta issues</a>, not in NegPy's tracker.</p>
         </div>
       </div>
     </section>
-  </main>
 
-  <footer><span>Baryta · GPL-3.0</span><span>A fork of <a href="https://github.com/marcinz606/NegPy">NegPy</a></span></footer>
-</div>
+    <footer><span>Baryta · GPL-3.0</span><span><a href="https://github.com/f-loren/Baryta"><svg width="14" height="14" aria-hidden="true" style="vertical-align:-2px"><use href="#gh"/></svg> GitHub</a> · A fork of <a href="https://github.com/marcinz606/NegPy">NegPy</a></span></footer>
+  </div>
+</main>
 </body>
 </html>
