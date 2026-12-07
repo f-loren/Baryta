@@ -150,7 +150,7 @@ class SegmentedChoice(QWidget):
 
     currentChanged = pyqtSignal(int)
 
-    _ICON = 14
+    _ICON = THEME.icon_size
     _DOT = 5
     _SLIDE_MS = 120
 

@@ -528,7 +528,7 @@ def display_key(key: str) -> str:
 def label_with_shortcut(text: str, action_id: str, bindings: dict[str, str] | None = None) -> str:
     """A menu label with its binding appended, or the plain text when the action has none."""
     key = display_key(key_for(action_id, bindings))
-    return f"{text}  {key}" if key else text
+    return f"{text}\t{key}" if key else text
 
 
 def tooltip_with_shortcut(text: str, action_ids: str | Iterable[str] | None = None, bindings: dict[str, str] | None = None) -> str:

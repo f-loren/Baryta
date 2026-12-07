@@ -33,11 +33,17 @@ def test_text_reads_on_the_glass_over_the_worst_frame(qapp, appearance) -> None:
             object.__setattr__(theme.THEME, key, theme.NIGHT_COLORS[key])
 
 
-def test_the_glass_shows_the_photo(qapp) -> None:
-    frame = QImage(8, 8, QImage.Format.Format_RGB32)
-    frame.fill(QColor("#C04020"))
-    tint = baryta_glass.ambient_pixmap(frame, 64, 64).toImage().pixelColor(32, 32)
-    assert tint.red() - tint.blue() >= 12
+def test_the_glass_follows_the_photo_light_but_stays_neutral(qapp) -> None:
+    def glass(color: str) -> QColor:
+        frame = QImage(8, 8, QImage.Format.Format_RGB32)
+        frame.fill(QColor(color))
+        return baryta_glass.ambient_pixmap(frame, 64, 64).toImage().pixelColor(32, 32)
+
+    warm, dark = glass("#C04020"), glass("#101010")
+    ground = QColor(baryta_glass.THEME.bg_dark)
+    # The ground's own tint stays; the frame adds lightness only.
+    assert abs((warm.red() - warm.blue()) - (ground.red() - ground.blue())) <= 2
+    assert warm.lightness() > dark.lightness()
 
 
 def test_the_glass_clears_containers_only() -> None:

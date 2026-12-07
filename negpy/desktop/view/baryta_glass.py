@@ -41,7 +41,8 @@ def glass_stylesheet() -> str:
 
 
 def ambient_pixmap(frame: QImage, width: int, height: int) -> QPixmap:
-    small = frame.scaledToWidth(AMBIENT_WIDTH)
+    # Gray, so the window stays neutral whatever the frame's colors: a warm frame would tint every panel.
+    small = frame.scaledToWidth(AMBIENT_WIDTH).convertToFormat(QImage.Format.Format_Grayscale8)
     pixmap = QPixmap(width, height)
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)

@@ -126,6 +126,8 @@ def _fix_top_and_bottom(right) -> None:
 
     right._switch_group = switch_group
     switch_group(right._active_group)
+    # The Roll sheet takes the place of the steps, as it does of their pages.
+    right.roll_sheet.changed.connect(lambda on: holder.setVisible(not on))
 
 
 def _head(title: str) -> tuple[QWidget, QLabel, QHBoxLayout]:

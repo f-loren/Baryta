@@ -328,6 +328,17 @@ def _overlay_label_font(painter: QPainter):
     return font
 
 
+def _draw_on_plate(painter: QPainter, box: QRectF, flags, text: str, color: QColor) -> None:
+    """Text on a translucent mark_shadow plate: a drop shadow reads as a doubled letter at 2x."""
+    pad_x, pad_y = THEME.space_sm, THEME.space_xs
+    plate = painter.boundingRect(box, flags, text).adjusted(-pad_x, -pad_y, pad_x, pad_y)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(with_alpha(THEME.mark_shadow, 150))
+    painter.drawRoundedRect(plate, THEME.radius_lg, THEME.radius_lg)
+    painter.setPen(color)
+    painter.drawText(box, flags, text)
+
+
 def grid_interior_fractions(divisions: int) -> List[float]:
     """Interior division fractions, e.g. 3 -> [1/3, 2/3], 10 -> [.1 .. .9]."""
     return [i / divisions for i in range(1, divisions)]
@@ -2113,17 +2124,14 @@ class CanvasOverlay(QWidget):
     def _draw_cell_labels(self, painter: QPainter, patches: List[Tuple[int, int, QRectF]], texts: List[str], current: int) -> None:
         """Each paper grid cell named at its top; the print stock in force is in bold."""
         painter.save()
-        plain = _overlay_label_font(painter)
-        bold = QFont(plain)
-        bold.setBold(True)
+        bold = _overlay_label_font(painter)
+        plain = QFont(bold)
+        plain.setBold(False)
         flags = Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter | Qt.TextFlag.TextWordWrap
         for i, (text, (_row, _col, cell)) in enumerate(zip(texts, patches)):
             box = cell.adjusted(_STRIP_LABEL_INSET_PX, _STRIP_LABEL_INSET_PX, -_STRIP_LABEL_INSET_PX, -_STRIP_LABEL_INSET_PX)
             painter.setFont(bold if i == current else plain)
-            painter.setPen(with_alpha(THEME.mark_shadow, 190))
-            painter.drawText(box.translated(1.0, 1.0), flags, text)
-            painter.setPen(QColor(THEME.mark_photo) if i == current else _LABEL_DIM)
-            painter.drawText(box, flags, text)
+            _draw_on_plate(painter, box, flags, text, QColor(THEME.mark_photo) if i == current else _LABEL_DIM)
         painter.restore()
 
     def _strip_patch_rects(self, rect: QRectF) -> List[Tuple[int, int, QRectF]]:
@@ -2156,9 +2164,9 @@ class CanvasOverlay(QWidget):
         """`top_texts` along the top edge, `left_texts` down the left, each axis labelled once.
         The rung matching the settings in force is bold and full white."""
         painter.save()
-        plain = _overlay_label_font(painter)
-        bold = QFont(plain)
-        bold.setBold(True)
+        bold = _overlay_label_font(painter)
+        plain = QFont(bold)
+        plain.setBold(False)
         inset = _STRIP_LABEL_INSET_PX
         for row, col, cell in patches:
             for text, flags, on_axis in (
@@ -2180,10 +2188,7 @@ class CanvasOverlay(QWidget):
                 # A word wider than the patch is elided, not cut at both edges by the wrap.
                 metrics = painter.fontMetrics()
                 text = " ".join(metrics.elidedText(word, Qt.TextElideMode.ElideRight, int(box.width())) for word in text.split())
-                painter.setPen(with_alpha(THEME.mark_shadow, 190))
-                painter.drawText(box.translated(1.0, 1.0), flags, text)
-                painter.setPen(QColor(THEME.mark_photo) if on_axis else _LABEL_DIM)
-                painter.drawText(box, flags, text)
+                _draw_on_plate(painter, box, flags, text, QColor(THEME.mark_photo) if on_axis else _LABEL_DIM)
         painter.restore()
 
     def _draw_test_strip(self, painter: QPainter) -> None:

@@ -36,7 +36,6 @@ from negpy.desktop.view.styles.templates import (
     HEADER_HEIGHT,
     icon_button,
     labeled_toggle,
-    section_subheader,
     with_alpha,
 )
 from negpy.desktop.view.styles.theme import THEME
@@ -190,7 +189,9 @@ def _back_row(title: str) -> QWidget:
     row.setSpacing(THEME.space_sm)
     row_widget.back = icon_button("fa5s.chevron-left", tr("Back to Develop"))
     row.addWidget(row_widget.back)
-    row.addWidget(section_subheader(title), 1)
+    label = QLabel(title)
+    label.setObjectName("baryta_back_title")
+    row.addWidget(label, 1)
     return row_widget
 
 
@@ -411,8 +412,7 @@ class _HistogramStrip(QWidget):
 
 
 class _StripPlacer(QObject):
-    """Lays the strip over the header between the title and the chevron, under the header's action icons,
-    which are faded but still take room in the header's row."""
+    """Lays the strip over the header between the title and the header's first button."""
 
     def __init__(self, section: CollapsibleSection, strip: QWidget) -> None:
         super().__init__(strip)
@@ -430,7 +430,10 @@ class _StripPlacer(QObject):
             return
         header, title, chevron = self._section.toggle_button, self._section.title_label, self._section.chevron_label
         left = title.geometry().right() + THEME.space_lg
-        right = (chevron.geometry().left() if chevron is not None else header.width()) - THEME.space_lg
+        # Stop before the header's own buttons, so their icons never sit on the plot.
+        edges = [b.mapTo(header, b.rect().topLeft()).x() for b in header.findChildren(QAbstractButton) if b.isVisibleTo(header)]
+        edges.append(chevron.geometry().left() if chevron is not None else header.width())
+        right = min(edges) - THEME.space_lg
         self._strip.setGeometry(left, (header.height() - STRIP_HEIGHT) // 2, max(0, right - left), STRIP_HEIGHT)
         self._strip.lower()
 
