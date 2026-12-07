@@ -32,13 +32,14 @@ GROUP_ZONES = {
 }
 
 # RightPanel's Frame tabs. "tabs" have a button in the column; "crop" is the top bar's Crop;
-# "menu" opens from the toolbar's ⋯ menu.
+# "menu" opens from the toolbar's ⋯ menu; "rail" is a tab in the Laboratory layout, and the tool rail
+# beside the photo opens it in Develop.
 TAB_ZONES = {
     "geometry": "crop",
     "tone": "tabs",
     "color": "tabs",
     "finish": "tabs",
-    "retouch": "tabs",
+    "retouch": "rail",
     "favourites": "menu",
     "history": "menu",
 }
