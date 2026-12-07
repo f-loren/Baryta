@@ -1,5 +1,6 @@
 """An armed canvas tool shows its row in a pill over the photo, with Done; the bar under the photo keeps its own row."""
 
+from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, QRectF
 from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import QHBoxLayout, QWidget
@@ -20,6 +21,9 @@ class ToolPill(QWidget):
         layout.addWidget(row)
         row.installEventFilter(self)
         canvas.installEventFilter(self)
+        self._navigator = getattr(canvas, "navigator", None)
+        if self._navigator is not None:
+            self._navigator.installEventFilter(self)
         self.setVisible(not row.isHidden())
 
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:  # noqa: N802
@@ -27,25 +31,40 @@ class ToolPill(QWidget):
         if obj is self.row and kind in (QEvent.Type.ShowToParent, QEvent.Type.HideToParent):
             self.setVisible(not self.row.isHidden())
             self.place()
-        elif obj is self.row and kind == QEvent.Type.LayoutRequest or obj is self._canvas and kind == QEvent.Type.Resize:
+        elif (
+            (obj is self.row and kind == QEvent.Type.LayoutRequest)
+            or (obj is self._canvas and kind == QEvent.Type.Resize)
+            or (obj is self._navigator and kind in (QEvent.Type.Show, QEvent.Type.Hide, QEvent.Type.Move))
+        ):
             self.place()
         return False
 
     def place(self) -> None:
-        """Bottom center of the photo, no wider than the canvas; the tool hint drops first."""
+        """Bottom center of the photo, beside the navigator in the corner, or above it where the
+        row does not fit beside it; the tool hint drops first."""
         canvas = self._canvas
-        room = canvas.width() - 2 * THEME.space_lg
+        nav = self._navigator
+        # The navigator hides as the canvas tears down, after the canvas's wrapper is gone.
+        if sip.isdeleted(canvas):
+            return
+        beside = nav is not None and nav.isVisibleTo(canvas)
         hint = getattr(self.row, "_baryta_hint", None)
+        # Decided from size hints, never by trying: each toggle asks for a layout, which calls place again.
+        gap = self.row.layout().spacing() + hint.sizeHint().width() if hint is not None else 0
+        bare = self.sizeHint().width() - (gap if hint is not None and hint.isVisibleTo(self.row) else 0)
+        room = canvas.width() - 2 * THEME.space_lg
+        if beside and bare <= room - 2 * (nav.width() + THEME.space_lg):
+            room -= 2 * (nav.width() + THEME.space_lg)
+            bottom = canvas.height() - THEME.space_lg
+        else:
+            bottom = nav.y() - THEME.space_sm if beside else canvas.height() - THEME.space_lg
         if hint is not None:
-            # Decided from size hints, never by trying: each toggle asks for a layout, which calls place again.
-            gap = self.row.layout().spacing() + hint.sizeHint().width()
-            bare = self.sizeHint().width() - (gap if hint.isVisibleTo(self.row) else 0)
             fits = bare + gap <= room
             if hint.isVisibleTo(self.row) != fits:
                 hint.setVisible(fits)
         size = self.sizeHint()
         width = min(size.width(), room)
-        self.setGeometry((canvas.width() - width) // 2, canvas.height() - size.height() - THEME.space_lg, width, size.height())
+        self.setGeometry((canvas.width() - width) // 2, bottom - size.height(), width, size.height())
         self.raise_()
 
     def paintEvent(self, event) -> None:  # noqa: N802

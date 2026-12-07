@@ -82,6 +82,8 @@ from negpy.services.view.printing_notes import mask_notes, recipe_lines
 logger = logging.getLogger(__name__)
 
 _LASSO_SNAP_PX = 12.0
+# Where the cursor parks off the canvas: a zoomed view rect reaches past (-1, -1), never this far.
+_OFF_VIEW = QPointF(-1e9, -1e9)
 _CROP_HANDLE_PX = 10.0
 _EDGE_HANDLE_LENGTH_PX = 14.0
 _EDGE_HANDLE_THICKNESS_PX = 4.0
@@ -474,7 +476,7 @@ class CanvasOverlay(QWidget):
         self._analysis_draw_p2: Optional[QPointF] = None
 
         self._tool_mode: ToolMode = ToolMode.NONE
-        self._mouse_pos: QPointF = QPointF()
+        self._mouse_pos: QPointF = QPointF(_OFF_VIEW)
 
         # Lasso (polygon mask) interaction state
         self._lasso_pts: List[QPointF] = []
@@ -1150,6 +1152,9 @@ class CanvasOverlay(QWidget):
         return False
 
     def paintEvent(self, event) -> None:
+        # A Leave the platform drops must not leave the brush drawn.
+        if not self.rect().contains(self.mapFromGlobal(QCursor.pos())):
+            self._mouse_pos = QPointF(_OFF_VIEW)
         painter = QPainter(self)
 
         parent_bg = getattr(self.parent(), "_bg_color", QColor(THEME.canvas_bg_black))
@@ -4046,7 +4051,7 @@ class CanvasOverlay(QWidget):
         # Park the cursor outside the view. Every cursor-following overlay (crosshair, brush
         # ring, loupe) reads _mouse_pos in paint, so a stale value leaves them drawn at the last
         # position.
-        self._mouse_pos = QPointF(-1.0, -1.0)
+        self._mouse_pos = QPointF(_OFF_VIEW)
         self._set_zone_hover(None)
         self.update()
         super().leaveEvent(event)
