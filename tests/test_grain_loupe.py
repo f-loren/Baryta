@@ -145,3 +145,11 @@ def test_leaving_the_canvas_parks_the_cursor():
     overlay = _loupe_overlay()
     overlay.leaveEvent(None)
     assert not overlay._view_rect.contains(overlay._mouse_pos)
+
+
+def test_a_zoomed_view_does_not_reach_the_parked_cursor():
+    """A zoomed view rect starts left of and above the canvas, so a cursor parked at (-1, -1) drew the brush in the corner."""
+    overlay = _loupe_overlay()
+    overlay._view_rect = QRectF(-500.0, -400.0, 2000.0, 1500.0)
+    overlay.leaveEvent(None)
+    assert not overlay._view_rect.contains(overlay._mouse_pos)

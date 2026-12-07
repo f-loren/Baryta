@@ -70,7 +70,7 @@ L'app parte in modalità **Base**, con i riquadri che servono alla maggior parte
 
 ### Usare i controlli
 
-Su un cursore, fai clic sul valore per digitare un numero, trascina il nome per regolarlo (**Maiusc** per passi fini) e fai doppio clic per reimpostarlo. Una freccia nasconde i controlli di regolazione fine; un punto su una sezione chiusa, un riquadro o una scheda segnala un valore modificato. In un menu a tendina, **‹** e **›** scorrono tra le scelte. L'intestazione di un riquadro mostra le sue icone quando il puntatore è sopra, come la **ⓘ** che apre la sua parte di questa guida. Un riquadro modificato mostra anche una freccia di reimpostazione.
+Su un cursore, fai clic sul valore per digitare un numero, trascina il nome per regolarlo (**Maiusc** per passi fini) e fai doppio clic per reimpostarlo. Una freccia nasconde i controlli di regolazione fine; un punto su una sezione chiusa, un riquadro o una scheda segnala un valore modificato. In un menu a tendina, **‹** e **›** scorrono tra le scelte. L'intestazione di un riquadro mostra le sue icone, come la **ⓘ** che apre la sua parte di questa guida. Un riquadro modificato mostra anche una freccia di reimpostazione.
 
 Una scheda con più riquadri ha una barra come **3 riquadri su 5 modificati**, con reimposta, **Reimposta al rullino**, **Applica** e comprimi per l'intera scheda. Nel riquadro Rullino e nelle schede Metadati, **Applica** dà al rullino ogni riquadro che questo fotogramma ha modificato. In una scheda di Sviluppa, copia la scheda su altri fotogrammi.
 

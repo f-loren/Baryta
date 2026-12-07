@@ -401,3 +401,33 @@ def test_a_narrow_canvas_drops_the_tool_hint_without_a_layout_loop(qapp) -> None
     window.canvas.resize(3000, 400)
     QApplication.processEvents()
     assert window.toolbar.tool_hint.isVisibleTo(window.toolbar._tool_row)
+
+
+def test_the_pill_stays_clear_of_the_navigator(qapp) -> None:
+    from PyQt6.QtWidgets import QApplication, QWidget
+
+    from negpy.desktop.view.canvas.baryta_tool_pill import tool_row_on_the_photo
+
+    window = FakeWindow(_right())
+    canvas = window.canvas = QWidget()
+    canvas._raise_floating_widgets = lambda: None
+    canvas.navigator = QWidget(canvas)
+    canvas.resize(1400, 600)
+    canvas.navigator.setGeometry(1180, 450, 200, 130)
+    canvas.show()
+    tool_row_on_the_photo(window)
+    pill = window.tool_pill
+    window.toolbar._tool_row.show()
+    QApplication.processEvents()
+    assert not pill.geometry().intersects(canvas.navigator.geometry())
+    # Too narrow to sit beside it: the pill rises above the navigator.
+    canvas.resize(700, 600)
+    canvas.navigator.setGeometry(480, 450, 200, 130)
+    QApplication.processEvents()
+    assert not pill.geometry().intersects(canvas.navigator.geometry())
+    assert pill.geometry().bottom() < canvas.navigator.y()
+    # The canvas lays out the navigator after the pill sees the resize: the pill follows it.
+    canvas.resize(700, 500)
+    canvas.navigator.setGeometry(480, 350, 200, 130)
+    QApplication.processEvents()
+    assert pill.geometry().bottom() < canvas.navigator.y()

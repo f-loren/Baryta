@@ -89,17 +89,14 @@ def test_the_column_ends_at_the_last_control_of_a_short_tab(qapp) -> None:
     assert _column_height(right) == short
 
 
-def test_card_headers_keep_only_name_and_chevron_until_pointed_at(qapp) -> None:
+def test_card_headers_show_their_buttons_and_the_panel_keeps_its_least_width(qapp) -> None:
     from negpy.desktop.view.sidebar.baryta_column import PANEL_WIDTH
 
     right = _column()
     section = right.controls_panel.film_section
     assert section.icon_label is None or section.icon_label.isHidden()
-    assert section.info_btn.graphicsEffect().opacity() == 0.0
-    assert section.reset_btn.graphicsEffect() is None
-    toggle = section.add_header_toggle("fa5s.eye", "A tool")
-    toggle.setChecked(True)
-    assert toggle.graphicsEffect().opacity() == 1.0
+    assert section.info_btn.graphicsEffect() is None
+    assert right.minimumSizeHint().width() >= PANEL_WIDTH
     assert right.sizeHint().width() == max(PANEL_WIDTH, right.minimumSizeHint().width())
 
 
