@@ -19,9 +19,11 @@ from PyQt6.QtGui import QAction, QColor, QPainter, QPainterPath, QPen, QTextDocu
 from PyQt6.QtWidgets import (
     QAbstractButton,
     QBoxLayout,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QMenu,
+    QPushButton,
     QScrollArea,
     QStackedWidget,
     QVBoxLayout,
@@ -29,7 +31,14 @@ from PyQt6.QtWidgets import (
 )
 
 from negpy.desktop.session import ToolMode
-from negpy.desktop.view.styles.templates import icon_button, labeled_toggle, section_subheader, with_alpha
+from negpy.desktop.view.styles.templates import (
+    BAR_BUTTON_HEIGHT,
+    HEADER_HEIGHT,
+    icon_button,
+    labeled_toggle,
+    section_subheader,
+    with_alpha,
+)
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.sidebar.baryta_export import export_choices
 from negpy.desktop.view.sidebar.baryta_steps import DevelopSteps
@@ -262,13 +271,18 @@ def _inset_tab_header(header: TabHeader, whole: bool = False) -> None:
     _StateLine(header, whole)
     """The state line and its tracks take the cards' inset, as the cards have no frame to reach the panel edge."""
     native = header._set_lead_visible
+    pad = (HEADER_HEIGHT - BAR_BUTTON_HEIGHT) // 2
 
     def set_lead_visible(visible: bool) -> None:
         native(visible)
-        header._header_row.setContentsMargins(THEME.space_xl, THEME.space_sm, THEME.space_xl, THEME.space_sm)
+        header._header_row.setContentsMargins(THEME.space_xl, pad, THEME.space_xl, pad)
 
     header._set_lead_visible = set_lead_visible
     set_lead_visible(not header._lead_track.isHidden())
+    # A track is a bar button tall, as on the canvas bar; its margin and edge take 2 px a side.
+    for track in header.findChildren(QFrame, "header_track"):
+        for btn in track.findChildren(QPushButton):
+            btn.setFixedSize(BAR_BUTTON_HEIGHT - 4, BAR_BUTTON_HEIGHT - 4)
     # Its icon buttons have no text, so a screen reader reads the tooltip's lead phrase.
     for btn in header.findChildren(QAbstractButton):
         tip = getattr(btn, "plain_tooltip", "") or QTextDocumentFragment.fromHtml(btn.toolTip()).toPlainText()

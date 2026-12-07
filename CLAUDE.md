@@ -127,7 +127,7 @@ Every feature lives in `negpy/features/<name>/`:
 - **Controls come from a factory** in `styles/templates.py`, never a bare `QPushButton` + `setStyleSheet`.
   - `tool_toggle`: icon-only or icon+label toggle. `clearable_tool_toggle`: one whose tool leaves a saved result, with an inline × that clears it.
   - `labeled_toggle` (checkable) and `labeled_action`, its one-shot twin; `primary=True` for the panel's one call to action. A factory puts the gap between icon and label (`icon_text`), so a label never starts with a space.
-  - `icon_button`: icon-only action. `header_button`: a section header's small flat icon.
+  - `icon_button`: icon-only action. `header_button`: a section header's flat icon, a bar button tall with a `HEADER_ICON_SIZE` icon; in a tab header's track it fits inside the track.
   - `gradient_icon(name, sweep)`: for the one icon in a row that must stand out. Every sweep is a named constant beside `RGB_SWEEP` with one meaning; `clipping_sweep` takes the Color vision pair, as the Clipping Overlay does.
   - `field_label` / `field_row`: a label beside a combo or entry. `hint_label`: a line of help under a control. `section_subheader` for grouping; `header_actions` puts labeled actions on its row, `header_row` icon-only ones.
   - `CollapsibleSection`: a panel section, and the only reset affordance.

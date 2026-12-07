@@ -93,7 +93,8 @@ class CollapsibleSection(QWidget):
         self.toggle_button.setProperty("overlay", "true" if background_widget else "false")
 
         btn_layout = QHBoxLayout(self.toggle_button)
-        btn_layout.setContentsMargins(THEME.space_xl, THEME.space_lg, THEME.space_xl, THEME.space_lg)
+        # No vertical margin: the row centers each widget in the full header height.
+        btn_layout.setContentsMargins(THEME.space_xl, 0, THEME.space_xl, 0)
         btn_layout.setSpacing(10)
         # Kept typed: toggle_button.layout() widens to QLayout | None.
         self._header_row = btn_layout

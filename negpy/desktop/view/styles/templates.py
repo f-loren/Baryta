@@ -68,10 +68,11 @@ ICON_BUTTON_WIDTH = 36
 FIELD_LABEL_WIDTH = 90
 # The Scan buttons: the one control that moves a transport and writes files, so taller than a row button.
 SCAN_BUTTON_HEIGHT = 40
-# Section-header buttons: the ⓘ/reset/scope row, and the header height that fits them
-# with the row's own vertical padding.
+# Section-header buttons (the ⓘ/reset/scope row) are a bar button tall, with HEADER_ICON_SIZE
+# icons. HEADER_BUTTON_SIZE is the small box inside a control: a combo's arrow, a toggle's ×.
 HEADER_BUTTON_SIZE = 24
-HEADER_ICON_SIZE = 13
+INLINE_ICON_SIZE = 13
+HEADER_ICON_SIZE = 18
 HEADER_HEIGHT = 40
 # The section toolbars (Film Strip, Library): one height and one icon size, so the two
 # rows read as one control set.
@@ -246,6 +247,8 @@ def clearable_tool_toggle(icon_name: str, label: str, tooltip: str, clear_toolti
     # Both sides, so the label stays centered and never runs under the ×.
     btn.setStyleSheet(f"QPushButton {{padding-left: {HEADER_BUTTON_SIZE + inset}px; padding-right: {HEADER_BUTTON_SIZE + inset}px;}}")
     btn.clear_btn = header_button(qta.icon("fa5s.times", color=THEME.text_primary), clear_tooltip)
+    btn.clear_btn.setFixedSize(HEADER_BUTTON_SIZE, HEADER_BUTTON_SIZE)
+    btn.clear_btn.setIconSize(QSize(INLINE_ICON_SIZE, INLINE_ICON_SIZE))
     btn.clear_btn.setParent(btn)
     btn.clear_btn.hide()
     _PinRight(btn.clear_btn, inset)
@@ -415,11 +418,11 @@ def gradient_icon(icon_name: str, sweep: Sweep = RGB_SWEEP) -> QIcon:
 
 
 def header_button(icon: QIcon, tooltip: str) -> QPushButton:
-    """A section header's small flat icon button (reset, scope pair, header toggles), also for a
+    """A section header's flat icon button (reset, scope pair, header toggles), also for a
     help or row icon that sits in a line of text."""
     btn = QPushButton()
     btn.setIcon(icon)
-    btn.setFixedSize(HEADER_BUTTON_SIZE, HEADER_BUTTON_SIZE)
+    btn.setFixedSize(BAR_BUTTON_HEIGHT, BAR_BUTTON_HEIGHT)
     btn.setIconSize(QSize(HEADER_ICON_SIZE, HEADER_ICON_SIZE))
     btn.setCursor(Qt.CursorShape.PointingHandCursor)
     btn.setObjectName("collapsible_reset_btn")
