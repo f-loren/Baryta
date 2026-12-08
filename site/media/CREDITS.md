@@ -2,6 +2,8 @@
 
 The screenshots in this folder show Baryta with sample photos. Every photo is dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The photos were shot on film and scanned by their author. For the screenshots, each scan was turned back into a synthetic color negative with an orange base, then opened in Baryta.
 
+The contact sheet frames and the print in `roll/` are the same photos as Baryta converted them (frame numbers as below; the sheet repeats some frames).
+
 | Frame | Photo | Author | License | Source |
 |---|---|---|---|---|
 | 01 | Pentacon Six + MC Biometar 2,8/120 - Bridge over Svitava River | Kojotisko | CC0 1.0 | https://www.flickr.com/photos/98796230@N03/14066752550 |

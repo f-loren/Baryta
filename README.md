@@ -2,28 +2,32 @@
 
 <img src="media/icons/icon.svg" width="96" height="96" alt="Baryta logo">
 
+**Film negatives, printed the easy way.** Free for macOS, Windows and Linux.
+
+**[Download Baryta](https://github.com/f-loren/Baryta/releases/latest)** · [Website](https://f-loren.github.io/Baryta/) · **English · [Italiano](README.it.md)**
+
+<img src="docs/media/readme-banner.webp" width="100%" alt="The Baryta website: the title Film negatives, printed the easy way, above a contact sheet of a roll with frames circled in red">
+
 Baryta converts scans of film negatives and slides into finished pictures. It is a fork of [NegPy](https://github.com/marcinz606/NegPy) by [marcinz606](https://github.com/marcinz606) and the NegPy contributors. Baryta keeps NegPy's engine and gives it a simpler interface for people who scan their own film with a film scanner or a camera.
 
 The aim is the same quality with fewer steps. Every conversion, every control and every export of NegPy is in Baryta, and a picture edited with the same settings gives the same pixels.
 
-Baryta is in early development. Download it for macOS (Apple Silicon), Windows or Linux (AppImage) from the [releases](https://github.com/f-loren/baryta/releases), or run it from source (see **Run Baryta** below).
+Download the installer for macOS (Apple Silicon or Intel), Windows or Linux (AppImage) from the [latest release](https://github.com/f-loren/Baryta/releases/latest), or run Baryta from source (see **Run Baryta** below).
 
 The Mac build has no Apple signature. If macOS blocks Baryta at the first start or after an update, open **System Settings > Privacy & Security** and click **Open Anyway**.
-
-Website: [f-loren.github.io/Baryta](https://f-loren.github.io/Baryta/) · **English · [Italiano](README.it.md)**
 
 ## What Baryta changes
 
 Baryta changes only the interface. The image pipeline, the file formats and the scanner support are NegPy's.
 
-* **One column**: the controls are in one column on the right, in the order you use them on a roll: setup, convert, roll settings, then each frame. The group tabs are gone.
+* **Four steps**: Library, Pick, Develop and Export sit in one bar at the top. Pick shows the roll on the Light Table, Develop shows one frame.
+* **Develop in three steps**: Tone, Color and Finish. Each step opens with its title, a line of help and its test strip, then the main controls. Less common settings are behind one More Adjustments fold.
 * **Plain names**: the controls have everyday names, for example Brightness for Print Density.
 * **A new roll opens converted**: an imported roll opens on the Light Table with every frame converted. The first frame you open shows the Test Strip, so you start by picking a version by eye.
-* **Test strips first**: the Tone, Color and Print Look cards start with a button for their test strip (Test Strip, Ring-around, Paper Test Strip).
-* **Crop in the top bar**: Crop opens the crop and straighten tools in place of the column, and Done closes them.
-* **Night and Day**: a dark Night appearance and a cream Day appearance, chosen in Preferences. The sliders have a thick track, a large knob and a mark at the default value.
-* **Spacing**: more space around the controls, and the buttons in a card header show only when the pointer is on the header.
-* **Card layout**: Preferences can merge related cards into fewer, larger cards (Combined layout).
+* **Tools beside the photo**: Crop, Dust, Clone and Dodge sit in a column on the left of the photo. A tool takes the panel for its own settings until you click Done.
+* **Night and Day**: a slate Night appearance and a lighter gray Day appearance, both dark, chosen in Preferences. A gray glass of the photo shows behind the panels, and on macOS the title bar takes the panel color.
+* **Larger type and buttons**: four text sizes, 36 px buttons, and icons with their names under them.
+* **Laboratory**: NegPy's full cards stay available. Turn on Preferences > Show Laboratory.
 * **Updates install themselves**: a new version downloads in the background and installs when you close Baryta. Turn it off in Preferences.
 
 Each new NegPy release merges into Baryta automatically when the tests pass ([NegPy Sync](.github/workflows/upstream-sync.yml)). A merge that needs a person opens an issue. NegPy's files keep their text, so the merges stay clean: the name Baryta and the plain control names replace NegPy's at display time.
@@ -68,6 +72,8 @@ Baryta is a modified version of NegPy. The changes start in November 2026 and ar
 * The complete source of Baryta is in this repository. A Baryta release will contain the source of that release.
 * Third-party code and data and their licenses are listed in [NOTICE.md](NOTICE.md).
 * The About dialog in the app credits NegPy and the GPL.
+
+The sample photos in the banner are by Kojotisko, dedicated to the public domain (CC0 1.0); sources in [site/media/CREDITS.md](site/media/CREDITS.md).
 
 If Baryta is useful to you, support the author of NegPy: [buy marcinz606 a roll of film](https://ko-fi.com/marcinzawalski).
 

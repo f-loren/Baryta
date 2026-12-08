@@ -2,30 +2,32 @@
 
 <img src="media/icons/icon.svg" width="96" height="96" alt="Logo di Baryta">
 
-**[English](README.md) · Italiano**
+**Negativi su pellicola, stampati in modo semplice.** Gratis per macOS, Windows e Linux.
+
+**[Scarica Baryta](https://github.com/f-loren/Baryta/releases/latest)** · [Sito](https://f-loren.github.io/Baryta/) · **[English](README.md) · Italiano**
+
+<img src="docs/media/readme-banner.webp" width="100%" alt="Il sito di Baryta: il titolo sopra un provino a contatto di un rullino, con fotogrammi cerchiati in rosso">
 
 Baryta trasforma le scansioni di negativi e diapositive in immagini finite. È un fork di [NegPy](https://github.com/marcinz606/NegPy) di [marcinz606](https://github.com/marcinz606) e dei contributori di NegPy. Baryta tiene il motore di NegPy e gli dà un'interfaccia più semplice per chi scansiona la propria pellicola con uno scanner o una fotocamera.
 
 Lo scopo è la stessa qualità con meno passaggi. Ogni conversione, ogni controllo e ogni esportazione di NegPy sono in Baryta, e una foto modificata con le stesse impostazioni dà gli stessi pixel.
 
-Baryta è nelle prime fasi di sviluppo. Si scarica per macOS (Apple Silicon), Windows o Linux (AppImage) dalle [versioni pubblicate](https://github.com/f-loren/baryta/releases), oppure si avvia dal codice sorgente (vedi **Avviare Baryta** sotto).
+Scarica l'installatore per macOS (Apple Silicon o Intel), Windows o Linux (AppImage) dall'[ultima versione](https://github.com/f-loren/Baryta/releases/latest), oppure avvia Baryta dal codice sorgente (vedi **Avviare Baryta** sotto).
 
 La versione per Mac non ha la firma Apple. Se macOS blocca Baryta al primo avvio o dopo un aggiornamento, apri **Impostazioni di Sistema > Privacy e sicurezza** e fai clic su **Apri comunque**.
-
-Sito: [f-loren.github.io/Baryta](https://f-loren.github.io/Baryta/)
 
 ## Cosa cambia Baryta
 
 Baryta cambia solo l'interfaccia. L'elaborazione delle immagini, i formati dei file e il supporto degli scanner sono quelli di NegPy.
 
-* **Una colonna**: i controlli sono in una colonna a destra, nell'ordine in cui li usi su un rullino: configurazione, conversione, impostazioni del rullino, poi ogni fotogramma. Le schede dei gruppi non ci sono più.
+* **Quattro passi**: Libreria, Scegli, Sviluppa ed Esporta stanno in una barra in alto. Scegli mostra il rullino sul Tavolo luminoso, Sviluppa mostra un fotogramma.
+* **Sviluppa in tre passi**: Tono, Colore e Finitura. Ogni passo si apre con il titolo, una riga di aiuto e la sua striscia di prova, poi i controlli principali. Le impostazioni meno comuni stanno dietro una sola piega Più regolazioni.
 * **Nomi semplici**: i controlli hanno nomi di tutti i giorni, per esempio Luminosità per Densità di stampa.
 * **Un rullino nuovo si apre convertito**: un rullino importato si apre sul Tavolo luminoso con ogni fotogramma convertito. Il primo fotogramma che apri mostra la Striscia di prova, così cominci scegliendo una versione a occhio.
-* **Prima le strisce di prova**: i riquadri Tono, Colore e Resa di stampa cominciano con un pulsante per la loro striscia di prova.
-* **Ritaglio nella barra in alto**: Ritaglio apre gli strumenti di ritaglio e raddrizzamento al posto della colonna, e Fatto li chiude.
-* **Notte e Giorno**: un aspetto Notte scuro e un aspetto Giorno color crema, da scegliere nelle Preferenze. I cursori hanno una traccia spessa, un pomello grande e una tacca sul valore predefinito.
-* **Spaziatura**: più spazio intorno ai controlli, e i pulsanti nell'intestazione di un riquadro compaiono solo quando il puntatore è sull'intestazione.
-* **Disposizione dei riquadri**: nelle Preferenze si possono unire i riquadri vicini in riquadri meno numerosi e più grandi (disposizione Combinata).
+* **Strumenti accanto alla foto**: Ritaglio, Polvere, Clona e Schermatura stanno in una colonna a sinistra della foto. Uno strumento prende il pannello per le sue impostazioni finché non fai clic su Fatto.
+* **Notte e Giorno**: un aspetto Notte ardesia e un aspetto Giorno grigio più chiaro, entrambi scuri, da scegliere nelle Preferenze. Dietro i pannelli si vede un vetro grigio della foto, e su macOS la barra del titolo prende il colore dei pannelli.
+* **Testi e pulsanti più grandi**: quattro corpi di testo, pulsanti da 36 px e icone con il nome sotto.
+* **Laboratorio**: i riquadri completi di NegPy restano disponibili. Attiva Preferenze > Mostra Laboratorio.
 * **Aggiornamenti da soli**: una nuova versione si scarica in background e si installa quando chiudi Baryta. Si spegne nelle Preferenze.
 
 Ogni nuova versione di NegPy entra in Baryta da sola quando i test passano ([NegPy Sync](.github/workflows/upstream-sync.yml)). Un'unione che ha bisogno di una persona apre una issue. I file di NegPy tengono il loro testo, così le unioni restano pulite: il nome Baryta e i nomi semplici sostituiscono quelli di NegPy solo a schermo.
@@ -70,6 +72,8 @@ Baryta è una versione modificata di NegPy. Le modifiche cominciano a novembre 2
 * Il sorgente completo di Baryta è in questo repository. Ogni versione di Baryta conterrà il sorgente di quella versione.
 * Il codice e i dati di terze parti e le loro licenze sono in [NOTICE.md](NOTICE.md).
 * La finestra Informazioni dell'app cita NegPy e la GPL.
+
+Le foto di esempio nell'immagine in alto sono di Kojotisko, dedicate al pubblico dominio (CC0 1.0); fonti in [site/media/CREDITS.md](site/media/CREDITS.md).
 
 Se Baryta ti è utile, sostieni l'autore di NegPy: [offri a marcinz606 un rullino](https://ko-fi.com/marcinzawalski).
 
