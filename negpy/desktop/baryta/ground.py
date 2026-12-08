@@ -1,5 +1,6 @@
 """The window's ground: the open frame in gray, blurred and darkened, under every glass panel."""
 
+from functools import lru_cache
 from typing import Optional
 
 import numpy as np
@@ -22,11 +23,16 @@ def ground_gray(value: int) -> int:
     return min(tk.GROUND_CAP, round(max(0.0, v) * 255))
 
 
+@lru_cache(maxsize=2)
+def _tone_table(_brightness: float) -> np.ndarray:
+    return np.array([ground_gray(v) for v in range(256)], dtype=np.uint8)
+
+
 def ground_image(frame: QImage) -> QImage:
     """The frame a few pixels wide, gray, toned for the ground; drawn large and smooth it is the blur."""
     small = frame.scaledToWidth(tk.GROUND_BLUR_WIDTH, Qt.TransformationMode.SmoothTransformation)
     small = small.convertToFormat(QImage.Format.Format_Grayscale8)
-    table = np.array([ground_gray(v) for v in range(256)], dtype=np.uint8)
+    table = _tone_table(tk.T.ground_brightness)
     ptr = small.constBits()
     ptr.setsize(small.sizeInBytes())
     rows = np.frombuffer(ptr, np.uint8).reshape(small.height(), small.bytesPerLine())[:, : small.width()]

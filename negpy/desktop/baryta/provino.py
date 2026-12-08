@@ -6,7 +6,6 @@ import numpy as np
 import qtawesome as qta
 from PyQt6.QtCore import (
     QEvent,
-    QItemSelectionModel,
     QModelIndex,
     QObject,
     QRect,
@@ -26,6 +25,7 @@ from negpy.desktop.baryta.kit import Glass, Pill, Segmented, label
 from negpy.desktop.converters import ImageConverter
 from negpy.kernel.system.i18n import tr
 from negpy.kernel.system.text import count_of
+from negpy.services.assets.rolls import unforked_hash
 from negpy.services.assets.thumbnails import asset_thumbnail_key
 
 ALL, KEPT, REJECTED = "all", "kept", "rejected"
@@ -112,6 +112,12 @@ class NegativeScans(QObject):
     def _store(self, key: str, image: QImage) -> None:
         self._images[key] = image
         self.loaded.emit()
+
+
+def actual_indices(roll: QSortFilterProxyModel, indexes) -> list[int]:
+    """Sheet indexes as places in ``uploaded_files``: the asset model's rows are display rows."""
+    rows = sorted(roll.mapToSource(i).row() for i in indexes)
+    return [roll.sourceModel().display_to_actual(r) for r in rows]
 
 
 def _cover(painter: QPainter, rect: QRect, image: QImage) -> None:
@@ -253,9 +259,13 @@ class SelectionBar(Glass):
         row.addLayout(counts)
         row.addSpacing(tk.SPACE_M)
         self.keep = Pill(tr("Keep"), key="P")
+        self.keep.setToolTip(tr("Keep the selected photos"))
         self.reject = Pill(tr("Reject"), key="X")
+        self.reject.setToolTip(tr("Reject the selected photos: they stay out of Develop and Export"))
         self.all = Pill(tr("Select All"), key=_cmd("A"))
+        self.all.setToolTip(tr("Select every photo on the sheet"))
         self.develop = Pill(kind="primary")
+        self.develop.setToolTip(tr("Develop the selected photos one at a time"))
         for button in (self.keep, self.reject, self.all, self.develop):
             row.addWidget(button)
 
@@ -267,7 +277,9 @@ class SelectionBar(Glass):
             self.detail.setText(tr("Click a photo or press {key}", key=_cmd("A")))
         else:
             self.count.setText(count_of(chosen, "photo selected", "photos selected"))
-            self.detail.setText(count_of(rejected, "rejected photo stays out", "rejected photos stay out") if rejected else "")
+            self.detail.setText(
+                count_of(rejected, "rejected photo is not developed", "rejected photos are not developed") if rejected else ""
+            )
         self.detail.setVisible(bool(self.detail.text()))
         developing = chosen - rejected
         self.develop.setText(tr("Develop {n}", n=developing) if developing else tr("Develop"))
@@ -280,6 +292,19 @@ def _cmd(key: str) -> str:
     import sys
 
     return ("⌘" if sys.platform == "darwin" else "Ctrl+") + key
+
+
+def set_marks(session, indices: list[int], mark: str, on: bool) -> None:
+    """``session.toggle_mark`` without its advance to the next photo, which would open it here."""
+    other = "excluded" if mark == "keeper" else "keeper"
+    for i in indices:
+        asset = session.state.uploaded_files[i]
+        asset[mark] = on
+        if on:
+            asset[other] = False
+        session.repo.save_file_mark(unforked_hash(asset["hash"]), mark if on else None, file_path=asset.get("path", ""))
+    session.asset_model.refresh()
+    session.files_changed.emit()
 
 
 class ContactSheetPage(QWidget):
@@ -331,11 +356,8 @@ class ContactSheetPage(QWidget):
         self._rows_changed()
         self.sheet.installEventFilter(self)
 
-    # The source rows of NegPy's asset model are display rows; the session speaks in actual indices.
     def selected_indices(self) -> list[int]:
-        model = self.controller.session.asset_model
-        rows = sorted(self.filter.mapToSource(i).row() for i in self.sheet.selectionModel().selectedIndexes())
-        return [model.display_to_actual(r) for r in rows]
+        return actual_indices(self.filter, self.sheet.selectionModel().selectedIndexes())
 
     def selected_assets(self) -> list[dict]:
         files = self.controller.state.uploaded_files
@@ -380,8 +402,7 @@ class ContactSheetPage(QWidget):
             return
         files = self.controller.state.uploaded_files
         clearing = all(files[i].get(mark) for i in indices)
-        self.controller.session.update_selection(indices)
-        self.controller.session.toggle_mark(mark)
+        set_marks(self.controller.session, indices, mark, not clearing)
         n = len(indices)
         if clearing:
             self._toast(tr("Mark removed: {photos}", photos=count_of(n, "photo")))
@@ -392,7 +413,8 @@ class ContactSheetPage(QWidget):
         self.sheet.viewport().update()
         self._refresh_bar()
 
-    # shortcut: P, X, N and Enter are bound here, not in REGISTRY; they move there with the ⌘K step.
+    # shortcut: P, X, N and Enter are bound here and named as literals in the copy, not through REGISTRY
+    # and key_for; they move there with the ⌘K step.
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
         kind = event.type()
         if kind == QEvent.Type.KeyPress and not event.isAutoRepeat():
@@ -410,16 +432,10 @@ class ContactSheetPage(QWidget):
             if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
                 self.develop_requested.emit()
                 return True
-        if kind == QEvent.Type.KeyRelease and not event.isAutoRepeat() and event.key() == Qt.Key.Key_N:
+        if (kind == QEvent.Type.KeyRelease and not event.isAutoRepeat() and event.key() == Qt.Key.Key_N) or kind == QEvent.Type.FocusOut:
             self._set_negative(bool(self.view.value()))
             return True
         return super().eventFilter(obj, event)
-
-    def select_rows(self, rows: list[int]) -> None:
-        selection = self.sheet.selectionModel()
-        selection.clearSelection()
-        for row in rows:
-            selection.select(self.filter.index(row, 0), QItemSelectionModel.SelectionFlag.Select)
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)

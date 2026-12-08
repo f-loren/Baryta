@@ -11,6 +11,7 @@ from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QAbstractButton, QButtonGroup, QHBoxLayout, QLabel, QSizePolicy, QWidget
 
 from negpy.desktop.baryta import tokens as tk
+from negpy.kernel.system.i18n import tr
 
 PAD_X = 14
 FLAT_PAD_X = 8
@@ -27,15 +28,13 @@ class Pill(QAbstractButton):
     ``key`` is the shortcut shown after the label in caption gray.
     """
 
-    def __init__(self, text: str = "", *, kind: str = "normal", icon: str = "", key: str = "", name: str = "", parent=None):
+    def __init__(self, text: str = "", *, kind: str = "normal", icon: str = "", key: str = "", parent=None):
         super().__init__(parent)
         self._kind = kind
         self._icon = icon
         self._key = key
         self.setText(text)
-        self.setAccessibleName(name or text)
-        if name and not text:
-            self.setToolTip(name)
+        self.setAccessibleName(text)
         self.setCheckable(kind == "segment")
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.setCursor(Qt.CursorShape.ArrowCursor)
@@ -46,11 +45,6 @@ class Pill(QAbstractButton):
     def set_height(self, height: int) -> None:
         self._height = height
         self.updateGeometry()
-
-    def set_key(self, key: str) -> None:
-        self._key = key
-        self.updateGeometry()
-        self.update()
 
     def _bold(self) -> bool:
         return self._kind == "primary" or (self._kind == "segment" and self.isChecked())
@@ -211,7 +205,7 @@ class Toast(Glass):
         self._timer.setSingleShot(True)
         self._timer.setInterval(tk.TOAST_MS)
         self._timer.timeout.connect(self.hide)
-        self._text.setAccessibleName("status")
+        self._text.setAccessibleName(tr("Status"))
         self.hide()
 
     def show_text(self, text: str) -> None:

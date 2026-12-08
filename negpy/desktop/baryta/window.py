@@ -1,4 +1,4 @@
-"""Baryta's window: the ground, the top bar and one place at a time (for now the contact sheet)."""
+"""Baryta's window: the ground, the top bar and one place at a time: the contact sheet."""
 
 import os
 from typing import Optional
@@ -28,6 +28,7 @@ class TopBar(QWidget):
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(tk.SPACE_M)
         self.import_button = Pill(tr("Import…"), kind="flat", icon="ph.folder-open")
+        self.import_button.setToolTip(tr("Import a folder of scans as a roll"))
         row.addWidget(self.import_button)
         titles = QVBoxLayout()
         titles.setSpacing(0)
@@ -51,6 +52,7 @@ class BarytaWindow(QMainWindow):
         self.resize(*WINDOW_SIZE)
         self._restore_checked = False
         self._launch_request = None
+        self._ground_icon = None
 
         self.ground = Ground()
         self.setCentralWidget(self.ground)
@@ -82,7 +84,7 @@ class BarytaWindow(QMainWindow):
             QTimer.singleShot(0, self._restore)
 
     def _restore(self) -> None:
-        """A launch with files opens them; otherwise the last session comes back, as in Baryta today."""
+        """A launch with files opens them; otherwise the last session opens."""
         if self._launch_request is not None:
             request, self._launch_request = self._launch_request, None
             self.controller.open_launch_request(list(request.paths), request.recipe)
@@ -122,11 +124,14 @@ class BarytaWindow(QMainWindow):
     def _refresh_ground(self) -> None:
         asset = self._current_asset()
         icon = self.controller.state.thumbnails.get(asset_thumbnail_key(asset)) if asset else None
+        if icon is self._ground_icon:
+            return
+        self._ground_icon = icon
         image = icon.pixmap(icon.availableSizes()[-1]).toImage() if isinstance(icon, QIcon) and icon.availableSizes() else None
         self.ground.set_frame(image)
 
     def _open_first_selected(self) -> None:
-        """Opens the first photo of the selection. Develop takes the window in a later step."""
+        # shortcut: Develop opens the photo in the controller only; it gets its own place when that place exists.
         indices = [i for i in self.contact_sheet.selected_indices() if not self.controller.state.uploaded_files[i].get("excluded")]
         if indices:
             self.controller.session.select_file(indices[0], selection_override=indices)

@@ -9,7 +9,7 @@ from PyQt6.QtGui import QColor, QImage, QStandardItem, QStandardItemModel
 
 from negpy.desktop.baryta import tokens as tk
 from negpy.desktop.baryta.ground import ground_gray, ground_image
-from negpy.desktop.baryta.provino import ALL, KEPT, REJECTED, ContactSheet, NegativeScans, RollFilter, SelectionBar
+from negpy.desktop.baryta.provino import ALL, KEPT, REJECTED, ContactSheet, NegativeScans, RollFilter, SelectionBar, actual_indices
 
 PACKAGE = Path(__file__).resolve().parents[1] / "negpy" / "desktop" / "baryta"
 
@@ -106,3 +106,21 @@ def test_develop_counts_only_the_frames_that_are_not_rejected():
     assert not bar.develop.isEnabled()
     bar.show_selection(0, 0)
     assert not bar.keep.isVisibleTo(bar) and not bar.develop.isEnabled()
+
+
+def test_a_sheet_row_names_its_place_in_the_file_list_whatever_the_sort():
+    from negpy.desktop.session import AppState, AssetListModel
+
+    state = AppState()
+    state.uploaded_files = [
+        {"name": n, "path": f"/roll/{n}", "hash": n, "excluded": n == "b.tif"} for n in ("a.tif", "b.tif", "c.tif", "d.tif")
+    ]
+    assets = AssetListModel(state)
+    assets.set_sort_descending(True)
+    roll = RollFilter()
+    roll.setSourceModel(assets)
+    roll.set_mode(ALL)
+    first = actual_indices(roll, [roll.index(0, 0)])
+    assert [state.uploaded_files[i]["name"] for i in first] == ["d.tif"]
+    roll.set_mode(REJECTED)
+    assert actual_indices(roll, [roll.index(0, 0)]) == [1]
