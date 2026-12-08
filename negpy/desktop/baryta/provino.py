@@ -315,6 +315,7 @@ class ContactSheetPage(QWidget):
     def __init__(self, controller, toast, parent=None):
         super().__init__(parent)
         self.controller = controller
+        self.covered = False
         self._toast = toast
         self.scans = NegativeScans(self)
         self.filter = RollFilter(self)
@@ -379,14 +380,21 @@ class ContactSheetPage(QWidget):
         self.empty.setVisible(not has_rows)
         mode = self.marks.value()
         self.empty.setText(
-            tr("No kept photos. Press P on a photo to keep it.")
+            # A sheet over the page says the same thing, and its glass would show this text through.
+            ""
+            if self.covered
+            else tr("No kept photos. Press P on a photo to keep it.")
             if mode == KEPT
             else tr("No rejected photos.")
             if mode == REJECTED
             else tr("Import a roll to see its contact sheet.")
         )
-        self.bar.setVisible(self.filter.sourceModel().rowCount() > 0)
+        self.bar.setVisible(self.filter.sourceModel().rowCount() > 0 and not self.covered)
         self._refresh_bar()
+
+    def set_covered(self, covered: bool) -> None:
+        self.covered = covered
+        self._rows_changed()
 
     def _filter_marks(self, mode: str) -> None:
         self.sheet.clearSelection()

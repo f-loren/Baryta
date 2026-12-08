@@ -188,7 +188,9 @@ class Glass(QWidget):
 def label(text: str = "", *, size: int = tk.FONT_BASE, bold: bool = False, color: Optional[QColor] = None) -> QLabel:
     widget = QLabel(text)
     widget.setFont(tk.font(size, bold))
-    widget.setStyleSheet(f"color: {tk.css(color or tk.T.ink)}; background: transparent;")
+    # In the sheet as well as setFont: NegPy's app stylesheet sizes every QLabel otherwise.
+    weight = 600 if bold else 400
+    widget.setStyleSheet(f"color: {tk.css(color or tk.T.ink)}; background: transparent; font-size: {size}px; font-weight: {weight};")
     return widget
 
 
@@ -216,3 +218,81 @@ class Toast(Glass):
         self.raise_()
         self.show()
         self._timer.start()
+
+
+class Field(QWidget):
+    """A 36 px read-only field: the value on a dark well, elided in the middle, or a placeholder in caption gray."""
+
+    def __init__(self, placeholder: str = "", parent=None):
+        super().__init__(parent)
+        self._text = ""
+        self._placeholder = placeholder
+        self.setFixedHeight(tk.CONTROL_HEIGHT)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setAccessibleName(placeholder)
+
+    def text(self) -> str:
+        return self._text
+
+    def setText(self, text: str) -> None:  # noqa: N802
+        self._text = text
+        self.setToolTip(text)
+        self.setAccessibleDescription(text)
+        self.update()
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        p.setPen(QPen(tk.T.line, 1))
+        p.setBrush(tk.T.field)
+        p.drawRoundedRect(rect, tk.RADIUS_FIELD, tk.RADIUS_FIELD)
+        p.setFont(tk.font())
+        inner = rect.adjusted(tk.SPACE_M, 0, -tk.SPACE_M, 0)
+        shown = self._text or self._placeholder
+        p.setPen(tk.T.ink if self._text else tk.T.ink3)
+        elided = p.fontMetrics().elidedText(shown, Qt.TextElideMode.ElideMiddle, int(inner.width()))
+        p.drawText(inner, Qt.AlignmentFlag.AlignVCenter, elided)
+        p.end()
+
+
+def field_row(name: str, *widgets: QWidget) -> QHBoxLayout:
+    """A field's name in a 110 px column, then the field and its buttons."""
+    row = QHBoxLayout()
+    row.setSpacing(tk.SPACE_M)
+    caption = label(name, color=tk.T.ink2)
+    caption.setFixedWidth(tk.FIELD_LABEL_WIDTH)
+    row.addWidget(caption)
+    for widget in widgets:
+        row.addWidget(widget)
+    if not any(w.sizePolicy().horizontalPolicy() == QSizePolicy.Policy.Expanding for w in widgets):
+        row.addStretch(1)
+    return row
+
+
+class Progress(QWidget):
+    """A thin track that fills from the left; ``set_fraction(None)`` shows it empty."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._fraction = 0.0
+        self.setFixedHeight(tk.PROGRESS_HEIGHT)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setAccessibleName(tr("Progress"))
+
+    def set_fraction(self, fraction: Optional[float]) -> None:
+        self._fraction = min(1.0, max(0.0, fraction or 0.0))
+        self.update()
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        rect = QRectF(self.rect())
+        radius = rect.height() / 2
+        p.setBrush(tk.T.track)
+        p.drawRoundedRect(rect, radius, radius)
+        if self._fraction > 0:
+            p.setBrush(tk.T.ring)
+            p.drawRoundedRect(QRectF(rect.x(), rect.y(), max(rect.height(), rect.width() * self._fraction), rect.height()), radius, radius)
+        p.end()

@@ -29,6 +29,7 @@ class Tokens:
     veil: QColor
     rail: QColor
     label: QColor
+    field: QColor
     # The ground is the open frame in gray: brightness after a contrast of GROUND_CONTRAST.
     ground_brightness: float
 
@@ -67,6 +68,7 @@ NIGHT = Tokens(
     veil=_rgba(0, 0, 0, 0.5),
     rail=_rgba(0, 0, 0, 0.25),
     label=_rgba(10, 10, 10, 0.7),
+    field=_rgba(0, 0, 0, 0.3),
     ground_brightness=0.40,
 )
 
@@ -90,6 +92,7 @@ DAY = Tokens(
     veil=NIGHT.veil,
     rail=NIGHT.rail,
     label=NIGHT.label,
+    field=NIGHT.field,
     ground_brightness=0.56,
 )
 
@@ -120,6 +123,10 @@ TOP_BAR_HEIGHT = 56
 ICON_SIZE = 20
 
 SHEET_WIDTH = 720
+SHEET_TOP = 120
+SHEET_PAD = SPACE_XL
+FIELD_LABEL_WIDTH = 110
+PROGRESS_HEIGHT = 6
 TOAST_MS = 2600
 
 
