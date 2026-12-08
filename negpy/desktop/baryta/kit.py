@@ -1,0 +1,218 @@
+"""The controls of Baryta's interface: pill buttons, segments, glass panels and the toast.
+
+Each one paints itself from ``tokens`` so NegPy's app stylesheet never reaches it.
+"""
+
+from typing import Optional
+
+import qtawesome as qta
+from PyQt6.QtCore import QRectF, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath, QPen
+from PyQt6.QtWidgets import QAbstractButton, QButtonGroup, QHBoxLayout, QLabel, QSizePolicy, QWidget
+
+from negpy.desktop.baryta import tokens as tk
+from negpy.kernel.system.i18n import tr
+
+PAD_X = 14
+FLAT_PAD_X = 8
+ICON_GAP = 8
+
+
+def icon_pixmap(name: str, color: QColor, size: int = tk.ICON_SIZE):
+    return qta.icon(name, color=color).pixmap(QSize(size, size))
+
+
+class Pill(QAbstractButton):
+    """A 36 px pill: ``normal``, ``primary`` (amber, one per view), ``flat`` or ``segment``.
+
+    ``key`` is the shortcut shown after the label in caption gray.
+    """
+
+    def __init__(self, text: str = "", *, kind: str = "normal", icon: str = "", key: str = "", parent=None):
+        super().__init__(parent)
+        self._kind = kind
+        self._icon = icon
+        self._key = key
+        self.setText(text)
+        self.setAccessibleName(text)
+        self.setCheckable(kind == "segment")
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.setCursor(Qt.CursorShape.ArrowCursor)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self._height = tk.CONTROL_HEIGHT
+
+    def set_height(self, height: int) -> None:
+        self._height = height
+        self.updateGeometry()
+
+    def _bold(self) -> bool:
+        return self._kind == "primary" or (self._kind == "segment" and self.isChecked())
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        if not self.text():
+            return QSize(self._height, self._height)
+        fm = QFontMetrics(tk.font(tk.FONT_BASE, True))
+        width = fm.horizontalAdvance(self.text())
+        if self._icon:
+            width += tk.ICON_SIZE + ICON_GAP
+        if self._key:
+            width += ICON_GAP // 2 + QFontMetrics(tk.font(tk.FONT_CAPTION, True)).horizontalAdvance(self._key)
+        pad = FLAT_PAD_X if self._kind == "flat" else PAD_X
+        return QSize(width + 2 * pad, self._height)
+
+    def _colors(self) -> tuple[Optional[QColor], QColor]:
+        hover = self.underMouse() and self.isEnabled()
+        t = tk.T
+        if self._kind == "primary":
+            return (t.accenth if hover else t.accent), t.on_accent
+        if self._kind == "flat":
+            return None, (t.ink if hover else t.ink2)
+        if self._kind == "segment":
+            if self.isChecked():
+                return t.sel, t.ink
+            return None, (t.ink if hover else t.ink2)
+        return (t.ctlh if hover else t.ctl), t.ink
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if not self.isEnabled():
+            p.setOpacity(0.4)
+        fill, ink = self._colors()
+        rect = QRectF(self.rect())
+        radius = rect.height() / 2
+        if fill is not None:
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(fill)
+            p.drawRoundedRect(rect, radius, radius)
+        if self.hasFocus():
+            p.setPen(QPen(tk.T.ring, 2))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawRoundedRect(rect.adjusted(1, 1, -1, -1), radius - 1, radius - 1)
+        text_font = tk.font(tk.FONT_BASE, self._bold())
+        fm = QFontMetrics(text_font)
+        content = fm.horizontalAdvance(self.text())
+        key_font = tk.font(tk.FONT_CAPTION, True)
+        key_w = QFontMetrics(key_font).horizontalAdvance(self._key) + ICON_GAP // 2 if self._key and self.text() else 0
+        icon_w = tk.ICON_SIZE + (ICON_GAP if self.text() else 0) if self._icon else 0
+        x = (rect.width() - content - key_w - icon_w) / 2
+        if self._icon:
+            pm = icon_pixmap(self._icon, ink)
+            p.drawPixmap(int(x), int((rect.height() - tk.ICON_SIZE) / 2), pm)
+            x += icon_w
+        if self.text():
+            p.setPen(ink)
+            p.setFont(text_font)
+            p.drawText(QRectF(x, 0, content + 1, rect.height()), Qt.AlignmentFlag.AlignVCenter, self.text())
+            x += content
+        if key_w:
+            p.setPen(ink if self._kind == "primary" else tk.T.ink3)
+            if self._kind == "primary":
+                p.setOpacity(p.opacity() * 0.7)
+            p.setFont(key_font)
+            p.drawText(QRectF(x + ICON_GAP // 2, 0, key_w, rect.height()), Qt.AlignmentFlag.AlignVCenter, self._key)
+        p.end()
+
+
+class Segmented(QWidget):
+    """Two to four short choices on a dark rail. ``changed`` carries the chosen value."""
+
+    changed = pyqtSignal(object)
+
+    def __init__(self, choices: list[tuple[object, str, str]], *, small: bool = False, parent=None):
+        super().__init__(parent)
+        self._group = QButtonGroup(self)
+        self._group.setExclusive(True)
+        self._values: list[object] = []
+        row = QHBoxLayout(self)
+        row.setContentsMargins(2, 2, 2, 2)
+        row.setSpacing(2)
+        height = tk.SEGMENT_SMALL_HEIGHT if small else tk.SEGMENT_HEIGHT
+        for value, label, key in choices:
+            button = Pill(label, kind="segment", key=key)
+            button.set_height(height)
+            self._group.addButton(button, len(self._values))
+            self._values.append(value)
+            row.addWidget(button)
+        self._group.button(0).setChecked(True)
+        self._group.idToggled.connect(self._toggled)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+
+    def _toggled(self, index: int, on: bool) -> None:
+        if on:
+            self.changed.emit(self._values[index])
+
+    def value(self) -> object:
+        return self._values[self._group.checkedId()]
+
+    def set_value(self, value: object) -> None:
+        button = self._group.button(self._values.index(value))
+        if not button.isChecked():
+            button.setChecked(True)
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(tk.T.rail)
+        r = QRectF(self.rect())
+        p.drawRoundedRect(r, r.height() / 2, r.height() / 2)
+        p.end()
+
+
+def glass_path(rect: QRectF, radius: float = tk.RADIUS_PANEL) -> QPainterPath:
+    path = QPainterPath()
+    path.addRoundedRect(rect, radius, radius)
+    return path
+
+
+class Glass(QWidget):
+    """A rounded panel floating over the ground: ``glass`` fill or, for a sheet, ``sheet``."""
+
+    def __init__(self, parent=None, *, sheet: bool = False):
+        super().__init__(parent)
+        self._sheet = sheet
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, False)
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        p.setPen(QPen(tk.T.line, 1))
+        p.setBrush(tk.T.sheet if self._sheet else tk.T.glass)
+        p.drawPath(glass_path(rect))
+        p.end()
+
+
+def label(text: str = "", *, size: int = tk.FONT_BASE, bold: bool = False, color: Optional[QColor] = None) -> QLabel:
+    widget = QLabel(text)
+    widget.setFont(tk.font(size, bold))
+    widget.setStyleSheet(f"color: {tk.css(color or tk.T.ink)}; background: transparent;")
+    return widget
+
+
+class Toast(Glass):
+    """One line at the top of the window that says what happened, then leaves."""
+
+    def __init__(self, parent: QWidget):
+        super().__init__(parent)
+        self._text = label()
+        row = QHBoxLayout(self)
+        row.setContentsMargins(18, 10, 18, 10)
+        row.addWidget(self._text)
+        self._timer = QTimer(self)
+        self._timer.setSingleShot(True)
+        self._timer.setInterval(tk.TOAST_MS)
+        self._timer.timeout.connect(self.hide)
+        self._text.setAccessibleName(tr("Status"))
+        self.hide()
+
+    def show_text(self, text: str) -> None:
+        self._text.setText(text)
+        self.adjustSize()
+        parent = self.parentWidget()
+        self.move((parent.width() - self.width()) // 2, tk.TOP_BAR_HEIGHT + tk.SPACE_M)
+        self.raise_()
+        self.show()
+        self._timer.start()

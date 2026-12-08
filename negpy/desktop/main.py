@@ -307,7 +307,8 @@ def main() -> None:
         strip_lighter_to_the_right()
         from negpy.desktop.view.styles.theme import apply_appearance
 
-        apply_appearance(str(repo.get_global_setting("ui_appearance", "night") or "night"))
+        appearance = str(repo.get_global_setting("ui_appearance", "night") or "night")
+        apply_appearance(appearance)
 
         # Load the catalog before UI modules construct their static labels.
         from negpy.desktop.controller import AppController
@@ -375,7 +376,15 @@ def main() -> None:
         session_manager = DesktopSessionManager(repo)
         controller = AppController(session_manager)
 
-        window = MainWindow(controller)
+        if os.environ.get("BARYTA_UI") == "new":
+            # Baryta's own interface, opt-in until it covers every place of the current one.
+            from negpy.desktop.baryta import tokens
+            from negpy.desktop.baryta.window import BarytaWindow
+
+            tokens.use(appearance)
+            window = BarytaWindow(controller)
+        else:
+            window = MainWindow(controller)
         launch_server = LaunchServer(handoff_name, app)
         launch_server.received.connect(window.open_launch_request)
         if launch.paths:
