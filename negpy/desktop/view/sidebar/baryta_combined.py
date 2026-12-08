@@ -11,6 +11,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QSpacerItem, QVBoxLayout, QWidget
 
 from negpy.desktop.settings_catalog import unused_in_mode
+from negpy.desktop.view.sidebar.baryta_develop import develop_on
 from negpy.desktop.view.sidebar.baryta_layout import _take
 from negpy.desktop.view.widgets.fold import group_fold
 from negpy.kernel.system.config import DEFAULT_WORKSPACE_CONFIG
@@ -22,7 +23,8 @@ _LAB_FIELDS = ("saturation", "skin_protection", "chroma_denoise")
 
 
 def is_combined(repo) -> bool:
-    return repo.get_global_setting(CARD_LAYOUT_SETTING, "classic") == "combined"
+    """The Combined layout rearranges NegPy's cards, so it applies with Show Laboratory on."""
+    return repo.get_global_setting(CARD_LAYOUT_SETTING, "classic") == "combined" and not develop_on(repo)
 
 
 def combine_cards(panel) -> None:

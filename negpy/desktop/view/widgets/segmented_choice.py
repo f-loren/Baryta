@@ -150,7 +150,7 @@ class SegmentedChoice(QWidget):
 
     currentChanged = pyqtSignal(int)
 
-    _ICON = 14
+    _ICON = THEME.icon_size
     _DOT = 5
     _SLIDE_MS = 120
 
@@ -333,10 +333,14 @@ class SegmentedChoice(QWidget):
         p.setBrush(QColor(THEME.bg_input))
         p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), THEME.radius_lg, THEME.radius_lg)
 
+        # The hover and the chip share one inset, so neither reaches the track's edge.
+        pad = THEME.space_xs + 0.5
         if live and 0 <= self._hover != self._index and self._enabled[self._hover]:
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(QColor(THEME.surface_hover_faint))
-            p.drawRoundedRect(segments[self._hover], THEME.radius_lg, THEME.radius_lg)
+            p.drawRoundedRect(
+                QRectF(segments[self._hover]).adjusted(pad, pad, -pad, -pad), THEME.radius_lg - pad / 2, THEME.radius_lg - pad / 2
+            )
 
         chip = QRectF(segments[self._index])
         if self._slide.state() == QVariantAnimation.State.Running:
@@ -344,7 +348,6 @@ class SegmentedChoice(QWidget):
         # A raised gray chip; a disabled track keeps it flat, so a raised chip always means a live choice.
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor(THEME.bg_selected if live else THEME.bg_header))
-        pad = THEME.space_xs + 0.5
         p.drawRoundedRect(chip.adjusted(pad, pad, -pad, -pad), THEME.radius_lg - pad / 2, THEME.radius_lg - pad / 2)
 
         icons = self._show_icons()

@@ -2,11 +2,12 @@ from dataclasses import replace
 
 from conftest import FakeController, FakeRepo
 from negpy.desktop.view.sidebar.baryta_combined import CARD_LAYOUT_SETTING
+from negpy.desktop.view.sidebar.baryta_develop import SHOW_LAB_SETTING
 from negpy.desktop.view.sidebar.controls_panel import ControlsPanel
 
 
 def _panel(layout: str = "combined") -> ControlsPanel:
-    return ControlsPanel(FakeController(FakeRepo(**{CARD_LAYOUT_SETTING: layout})))
+    return ControlsPanel(FakeController(FakeRepo(**{CARD_LAYOUT_SETTING: layout, SHOW_LAB_SETTING: True})))
 
 
 def _edited(panel: ControlsPanel) -> ControlsPanel:

@@ -71,22 +71,26 @@ SCAN_BUTTON_HEIGHT = 40
 # Section-header buttons (the ⓘ/reset/scope row) are a bar button tall, with HEADER_ICON_SIZE
 # icons. HEADER_BUTTON_SIZE is the small box inside a control: a combo's arrow, a toggle's ×.
 HEADER_BUTTON_SIZE = 24
-INLINE_ICON_SIZE = 13
-HEADER_ICON_SIZE = 18
+INLINE_ICON_SIZE = 16
+HEADER_ICON_SIZE = 20
 HEADER_HEIGHT = 40
+# Develop's card header: each button shows a larger icon over its name, so the row is taller.
+LABELED_ICON_SIZE = 22
+LABELED_BUTTON_HEIGHT = 52
+LABELED_HEADER_HEIGHT = 58
 # The section toolbars (Film Strip, Library): one height and one icon size, so the two
 # rows read as one control set.
-TOOLBAR_BUTTON_HEIGHT = 28
-TOOLBAR_ICON_SIZE = 16
+TOOLBAR_BUTTON_HEIGHT = 36
+TOOLBAR_ICON_SIZE = THEME.icon_size
 # The canvas bar under the picture, the app's main toolbar: larger than a section toolbar.
 # Every box on the bar is this tall: a track, a field, a segmented control, a primary button.
-BAR_BUTTON_HEIGHT = 32
+BAR_BUTTON_HEIGHT = 36
 # A track's edge sits this far outside the buttons it groups, as a segmented chip sits inside its track.
 BAR_TRACK_PAD = THEME.space_xs + 0.5
 BAR_TRACK_BUTTON_HEIGHT = BAR_BUTTON_HEIGHT - int(2 * BAR_TRACK_PAD)
 # The canvas strip and the controls panel's Find row share one height, so their edges line up.
 TOP_ROW_HEIGHT = BAR_BUTTON_HEIGHT + 2 * THEME.space_sm
-BAR_ICON_SIZE = 16
+BAR_ICON_SIZE = THEME.icon_size
 
 _default_btn_height: int | None = None
 

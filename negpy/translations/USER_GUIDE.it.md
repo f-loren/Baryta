@@ -70,7 +70,7 @@ L'app parte in modalità **Base**, con i riquadri che servono alla maggior parte
 
 ### Usare i controlli
 
-Su un cursore, fai clic sul valore per digitare un numero, trascina il nome per regolarlo (**Maiusc** per passi fini) e fai doppio clic per reimpostarlo. Una freccia nasconde i controlli di regolazione fine; un punto su una sezione chiusa, un riquadro o una scheda segnala un valore modificato. In un menu a tendina, **‹** e **›** scorrono tra le scelte. L'intestazione di un riquadro mostra le sue icone, come la **ⓘ** che apre la sua parte di questa guida. Un riquadro modificato mostra anche una freccia di reimpostazione.
+Su un cursore, fai clic sul valore per digitare un numero, trascina il nome per regolarlo (**Maiusc** per passi fini) e fai doppio clic per reimpostarlo. Una freccia nasconde i controlli di regolazione fine; un punto su una sezione chiusa, un riquadro o una scheda segnala un valore modificato. In un menu a tendina, **‹** e **›** scorrono tra le scelte. L'intestazione di un riquadro dà un nome a ogni pulsante sotto la sua icona, come **Guida**, che apre la sua parte di questa guida. Un riquadro modificato mostra anche una freccia di reimpostazione.
 
 Una scheda con più riquadri ha una barra come **3 riquadri su 5 modificati**, con reimposta, **Reimposta al rullino**, **Applica** e comprimi per l'intera scheda. Nel riquadro Rullino e nelle schede Metadati, **Applica** dà al rullino ogni riquadro che questo fotogramma ha modificato. In una scheda di Sviluppa, copia la scheda su altri fotogrammi.
 
@@ -432,14 +432,14 @@ Un lampo di luce durante lo sviluppo. I toni chiari si invertono verso il grigio
 
 ## 7. Scheda Ritocco
 
-<!-- panel:retouch src:1d3ffadd -->
+<!-- panel:retouch src:cb50cfc5 -->
 ### 7.1 Ritocco: polvere, peli, graffi
 
 Rimuove polvere, peli e graffi. Ogni riparazione viene ricostruita dalla pellicola pulita circostante.
 
 *   **Sovrapposizione**: **Contrassegnati** mostra cosa ha trovato la rimozione della polvere, **IR** il canale infrarosso della scansione.
-*   **Rimozione ottica** (anche sulla barra della scheda Ritocco): trova da sola polvere e peli. **Soglia delle macchie** e **Soglia dei peli**: più basso ne trova di più ma può rimuovere dettagli reali; 1 è disattivato. **Dimensioni**: la polvere più grande da rimuovere. Per proteggere un'area, trascina con il tasto destro sopra di essa o fai clic destro su un segno; il pulsante del cursore salta il menu del clic destro.
-*   **Rimozione IR** (scansioni con un canale infrarosso, anche sulla barra della scheda Ritocco): trova la polvere nell'infrarosso, dove l'immagine non compare. **Soglia IR**: più basso ne trova di più. B/N e Kodachrome vengono saltate: la loro immagine compare anche nell'infrarosso. Il canale proviene da scansioni TIFF e DNG a 4 canali oppure da un file `_IR.tif` accanto alla scansione.
+*   **Rimozione ottica**: trova da sola polvere e peli. **Soglia delle macchie** e **Soglia dei peli**: più basso ne trova di più ma può rimuovere dettagli reali; 1 è disattivato. **Dimensioni**: la polvere più grande da rimuovere. Per proteggere un'area, trascina con il tasto destro sopra di essa o fai clic destro su un segno; il pulsante del cursore salta il menu del clic destro.
+*   **Rimozione IR** (scansioni con un canale infrarosso): trova la polvere nell'infrarosso, dove l'immagine non compare. **Soglia IR**: più basso ne trova di più. B/N e Kodachrome vengono saltate: la loro immagine compare anche nell'infrarosso. Il canale proviene da scansioni TIFF e DNG a 4 canali oppure da un file `_IR.tif` accanto alla scansione.
 *   **Correzione**: fai clic su un segno per ripararlo; un clic ripara sempre. Dipingi sopra un'area per riparare solo i segni che risaltano, quindi dipingi con generosità.
 *   **Graffio**: fai clic su alcuni punti lungo un graffio o un pelo, poi premi Invio.
 *   **Linea**: fai clic una volta su un graffio lungo e dritto, e NegPy trova e ripara l'intera linea. **Sensibilità della linea**: più basso trova linee più deboli.

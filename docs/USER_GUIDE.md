@@ -26,13 +26,13 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 ### Screen layout
 
-*   **Top bar**: **Library**, **Pick**, **Develop** and **Export**, the open frame, **Undo**, **Redo**, **Crop**, **Before / After** and the **⋯** menu. The **⋯** menu holds every action: **Find**, **Favorites**, **History**, **Reset This Photo…**, **Preferences…** and **Help**.
+*   **Top bar**: **Library**, **Pick**, **Develop** and **Export**, the open frame, **Undo**, **Redo**, **Before / After** and the **⋯** menu. The **⋯** menu holds every action: **Find**, **Favorites**, **History**, **Reset This Photo…**, **Preferences…** and **Help**.
 *   **Canvas** (center): the picture. Scroll or pinch to zoom, drag to pan, and double-click to switch between fit and 100%. Right-click for view options, copy and paste of settings, resets and **Unload**.
 *   **Film Strip** (under the canvas): the open frames in one row. Drag its top edge to resize it; `Ctrl+[` folds it away.
 *   **Toolbar** (bottom): **Photo** holds zoom. **Tools** (crop, pickers, masks, retouching) and **View** (Before / After and the peeks) are in the **⋯** menu. **Edit Toolbar…** puts navigation, rotate, **Tools**, the **Print** menu, **Roll Average**, **Overlays** and **Export** on the bar.
-*   **Tool row** (over the picture): an active canvas tool shows its name, a hint, its slider, **Undo**, **Redo** and **Done**. **Done** keeps the changes and closes the tool. **Roll** holds the Film Strip's import, filter, sort and roll actions.
+*   **Tool rail** (left of the picture): **Crop**, **Dust**, **Clone** and **Dodge**. A tool shows its page in the column, with its settings and **Done**, and a hint over the picture. **Done** or `Esc` keeps the changes and goes back to the step. **Roll** on the toolbar holds the Film Strip's import, filter, sort and roll actions.
 *   **Glass**: a blurred copy of the open photo shows behind the bars and the column. Turn it off in Preferences.
-*   **Controls** (right): one column. The steps on the top bar pick what it shows. Only Develop changes the picture. Drag the panel by its top edge to float it.
+*   **Controls** (right): one column. The steps on the top bar pick what it shows. Only Develop changes the picture. In Develop, the Roll line, **Analysis** and the steps stay at the top, and **Back**, **Copy from Previous** and **Next** stay at the bottom. A step's page starts with its title, a line of help and its test strip, then the controls under **Refine**. **More Adjustments** holds the rest and shows how many of them you changed. Drag the panel by its top edge to float it.
 *   **Frame Info** (`I`): the strip above the canvas, off until you turn it on. It shows the file name, film and size on the left, the print recipe on the right, and messages in the middle. A running job fills the bar along its bottom edge, one segment per frame for a short batch; **Abort** stops it.
 
 **Shift+H** hides the panels, and **Reset Panel Layout** (Preferences → Interface, or `Ctrl+Shift+L`) restores them. With nothing open, the canvas offers **Open a Folder of Scans…**.
@@ -42,19 +42,20 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 1.  Click **Library**, then import a folder as a roll. A new roll opens on the **Light Table**, and each frame converts itself.
 2.  In **Pick**, mark the frames to keep with **Keep** and the others with **Reject**. Then click **Develop**.
 3.  Develop opens on the **Roll** sheet: set what all the kept frames share. Check **Setup** (film type and scanner) there.
-4.  Click **Next** under the column. It walks each frame through **Tone**, **Color**, **Finish** and **Retouch**, then opens the next frame. **Back** goes one tab back, and **Crop** is on the top bar. The first frame shows the **Test Strip**: click the version you like.
+4.  Click **Next** under the column. It walks each frame through **Tone**, **Color** and **Finish**, then opens the next frame. **Back** goes one step back. Crop, dust, clone and dodge are on the tool rail. The first frame shows the **Test Strip**: click the version you like.
 5.  On **Tone**, **Copy from Previous** gives a frame the Tone, Color and Finish of the frame before it. Its crop and dust stay its own.
 6.  Click **Export** on the top bar, then **Export Frame**.
 
 | Place | Cards |
 |---|---|
-| **Develop** | the Roll line, then the tabs |
+| **Develop** | the Roll line, Analysis, then the steps |
 | **Develop › Roll** | Setup · Apply to Roll · Roll Matching · Presets · Laboratory (Metering · Fade Restoration · Frame Assembly · Scanner Setup: Raw Decode · Optics · Calibration) |
-| **Crop** (top bar) | Crop · Straighten |
+| **Crop** (rail) | Crop · Straighten |
 | **Develop › Tone** | Tone |
 | **Develop › Color** | Filtration |
-| **Develop › Finish** | Paper Response · Lab · Finishing · Toning · Alternative Processes |
-| **Develop › Retouch** | Retouch · Dodge & Burn |
+| **Develop › Finish** | Paper Response · Lab · More Adjustments: Finishing · Toning · Alternative Processes |
+| **Dust**, **Clone** (rail) | Retouch |
+| **Dodge** (rail) | Dodge & Burn |
 | **⋯ › Favorites** | Your chosen sliders |
 | **⋯ › History** | Work prints · Edit history |
 | **Metadata** | Metadata Preview · Shot · Process · Presets · My Gear |
@@ -65,11 +66,11 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 **Library** opens your rolls. Then come the three steps of the work. **Pick** shows the roll on the Light Table, where you keep or reject frames. Its **Develop** button counts the frames you keep. **Develop** shows the open frame and its controls, and the strip shows only the kept frames, or every frame you did not reject. **Export** opens the export settings, with **Metadata** beside them; **‹** goes back to Develop. The bar also shows the open file. **Before / After** splits the picture against the default conversion. In the **⋯** menu, **Reset This Photo…** discards this frame's edits after it asks, and **Scan** shows after you turn on **Show Scan** in Preferences.
 
-Above the tabs, one line names the film type and the scanner. **Roll** opens the Roll sheet in place of the tabs: **Setup**, **Apply to Roll…**, **Roll Matching**, **Presets** and the **Laboratory** fold. **Apply to Roll…** copies this frame's settings to the selected frames or the whole roll. **Laboratory** holds the roll cards that you set once, or never. **‹** or a tab goes back to the tabs. **Reanalyze** in Roll Analysis measures every frame again, so that the whole roll prints alike. A closed **Analysis** card shows the histogram in its header: click it to open the chart.
+At the top of the column, one line names the film type and the scanner. **Roll** opens the Roll sheet in place of the step pages: **Setup**, **Apply to Roll…**, **Roll Matching**, **Presets** and the **Laboratory** fold. **Apply to Roll…** copies this frame's settings to the selected frames or the whole roll. **Laboratory** holds the roll cards that you set once, or never. **‹** or a step goes back to the pages. **Reanalyze** in Roll Analysis measures every frame again, so that the whole roll prints alike. A closed **Analysis** card shows the histogram in its header: click it to open the chart.
 
 ### Using the controls
 
-On a slider, click the value to type a number, drag the name to adjust (**Shift** for fine steps), and double-click to reset. Its arrows move one step (**Shift** for ten). A chevron hides fine-tune controls; a dot on a closed fold, a card or a tab marks a changed value. On a dropdown, **‹** and **›** step through the choices. A card header shows its icons, such as the **ⓘ** that opens its part of this guide. An edited card also shows a reset arrow. Hold a card's eye to see the frame without it.
+On a slider, click the value to type a number, drag the name to adjust (**Shift** for fine steps), and double-click to reset. Its arrows move one step (**Shift** for ten). A chevron hides fine-tune controls; a dot on a closed fold, a card or a tab marks a changed value. On a dropdown, **‹** and **›** step through the choices. A card header names each of its buttons under the icon, such as **Guide**, which opens its part of this guide. An edited card also shows a reset arrow. Hold a card's eye to see the frame without it.
 
 A tab with several cards has a bar such as **3 of 5 cards edited**, with reset, **Reset to Roll**, **Apply** and collapse for the whole tab. On the Roll card and the Metadata tabs, **Apply** gives the roll every card this frame changed. On a Develop tab, it copies the tab to other frames.
 
@@ -430,7 +431,7 @@ A flash of light during development. The light tones reverse toward gray, and th
 
 ---
 
-## 7. Retouch tab
+## 7. Dust, Clone and Dodge
 
 <!-- panel:retouch -->
 ### 7.1 Retouch: dust, hairs, scratches
@@ -438,8 +439,8 @@ A flash of light during development. The light tones reverse toward gray, and th
 Removes dust, hairs and scratches. Each repair is rebuilt from the clean film around it.
 
 *   **Overlay**: **Marked** shows what dust removal found, **IR** the scan's infrared channel.
-*   **Optical Removal** (also on the Retouch tab's bar): finds dust and hairs by itself. **Spot Threshold** and **Hair Threshold**: lower finds more but can remove real detail; 1 is off. **Size**: the largest dust to remove. To protect an area, right-drag over it or right-click a mark; the cursor button skips the right-click menu.
-*   **IR Removal** (scans with an infrared channel, also on the Retouch tab's bar): finds dust in infrared, where the picture does not show. **IR Threshold**: lower finds more. B&W and Kodachrome are skipped: their picture shows in infrared too. The channel comes from 4-channel TIFF and DNG scans or an `_IR.tif` file beside the scan.
+*   **Optical Removal**: finds dust and hairs by itself. **Spot Threshold** and **Hair Threshold**: lower finds more but can remove real detail; 1 is off. **Size**: the largest dust to remove. To protect an area, right-drag over it or right-click a mark; the cursor button skips the right-click menu.
+*   **IR Removal** (scans with an infrared channel): finds dust in infrared, where the picture does not show. **IR Threshold**: lower finds more. B&W and Kodachrome are skipped: their picture shows in infrared too. The channel comes from 4-channel TIFF and DNG scans or an `_IR.tif` file beside the scan.
 *   **Heal**: click a mark to repair it; a click always repairs. Paint over an area to repair only the marks that stand out, so paint generously.
 *   **Scratch**: click points along a scratch or hair, then press Enter.
 *   **Line**: click once on a long straight scratch, and NegPy finds and repairs the whole line. **Line Sensitivity**: lower finds fainter lines.
@@ -906,7 +907,8 @@ Shows the whole strip, to place and pick the frames before the scan. **Apply Fra
 
 *   **Language**: English, Simplified Chinese, Japanese, Korean, German, Vietnamese, Norwegian Bokmål or Italian, after a restart.
 *   **Appearance**: **Night**, a dark ground, or **Day**, a lighter dark-gray ground with an amber accent, after a restart.
-*   **Card layout**: **Classic** keeps each control on its own card. **Combined** puts Chroma on the Color card and the Alternative Processes under Paper Response, after a restart.
+*   **Card layout** (with **Show Laboratory**): **Classic** keeps each control on its own card. **Combined** puts Chroma on the Color card and the Alternative Processes under Paper Response, after a restart.
+*   **Show Laboratory** (off at first): the original cards in Develop in place of the step pages and the tool rail, after a restart. **Card layout** applies to them.
 *   **Glass** (on at first): a blurred copy of the photo behind the top bar, the panels and the toolbar, after a restart. The canvas keeps its own background.
 *   **Install Updates Automatically** (on at first): downloads a new version in the background and installs it when NegPy closes (§15).
 *   **UI scale**: 80% to 120%, after a restart.

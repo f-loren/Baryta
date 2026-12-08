@@ -36,12 +36,11 @@ from negpy.desktop.view.styles.templates import (
     HEADER_HEIGHT,
     icon_button,
     labeled_toggle,
-    section_subheader,
     with_alpha,
 )
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.sidebar.baryta_export import export_choices
-from negpy.desktop.view.sidebar.baryta_steps import DevelopSteps
+from negpy.desktop.view.sidebar.baryta_steps import STEPS, DevelopSteps
 from negpy.desktop.view.sidebar.baryta_zones import groups_in, tabs_in
 from negpy.desktop.view.sidebar.scan_setup import ScanSetupSidebar
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection
@@ -76,10 +75,11 @@ MENU_TABS = (
 )
 
 
-def apply_column_layout(right) -> None:
+def apply_column_layout(right, tools_on_rail: bool = False) -> None:
+    """tools_on_rail: Dust leaves the steps, as the tool rail beside the photo opens it."""
     keys = right._group_keys
     right.group_switcher.hide()
-    _build_develop_column(right)
+    _build_develop_column(right, tools_on_rail)
     export_choices(right)
     _cap_width(right)
     _title_case_folds(right)
@@ -122,7 +122,7 @@ def apply_column_layout(right) -> None:
     right.roll_sheet.close()
 
 
-def _build_develop_column(right) -> None:
+def _build_develop_column(right, tools_on_rail: bool) -> None:
     cp = right.controls_panel
     keys = right._group_keys
     right.roll_body = right.group_stack.widget(keys.index("roll")).takeWidget()
@@ -138,7 +138,7 @@ def _build_develop_column(right) -> None:
     _fit_stack(right)
     right._switch_tab(right._active_index)
 
-    _drop_hidden_tabs(right)
+    _drop_hidden_tabs(right, (*HIDDEN_TABS, *(tabs_in("rail") if tools_on_rail else ())))
 
     edit = QWidget()
     edit_layout = QVBoxLayout(edit)
@@ -175,7 +175,7 @@ def _build_develop_column(right) -> None:
 
     right.roll_sheet = _RollSheet(right, edit, browse, sheet_header)
     right.crop_view = _CropView(right, crop_header)
-    right.develop_steps = DevelopSteps(right)
+    right.develop_steps = DevelopSteps(right, tuple(s for s in STEPS if not (tools_on_rail and s in tabs_in("rail"))))
     page_layout.addWidget(right.develop_steps)
     _histogram_strip(right)
     _zones_under_header(right)
@@ -189,7 +189,9 @@ def _back_row(title: str) -> QWidget:
     row.setSpacing(THEME.space_sm)
     row_widget.back = icon_button("fa5s.chevron-left", tr("Back to Develop"))
     row.addWidget(row_widget.back)
-    row.addWidget(section_subheader(title), 1)
+    label = QLabel(title)
+    label.setObjectName("baryta_back_title")
+    row.addWidget(label, 1)
     return row_widget
 
 
@@ -410,8 +412,7 @@ class _HistogramStrip(QWidget):
 
 
 class _StripPlacer(QObject):
-    """Lays the strip over the header between the title and the chevron, under the header's action icons,
-    which are faded but still take room in the header's row."""
+    """Lays the strip over the header between the title and the header's first button."""
 
     def __init__(self, section: CollapsibleSection, strip: QWidget) -> None:
         super().__init__(strip)
@@ -429,7 +430,10 @@ class _StripPlacer(QObject):
             return
         header, title, chevron = self._section.toggle_button, self._section.title_label, self._section.chevron_label
         left = title.geometry().right() + THEME.space_lg
-        right = (chevron.geometry().left() if chevron is not None else header.width()) - THEME.space_lg
+        # Stop before the header's own buttons, so their icons never sit on the plot.
+        edges = [b.mapTo(header, b.rect().topLeft()).x() for b in header.findChildren(QAbstractButton) if b.isVisibleTo(header)]
+        edges.append(chevron.geometry().left() if chevron is not None else header.width())
+        right = min(edges) - THEME.space_lg
         self._strip.setGeometry(left, (header.height() - STRIP_HEIGHT) // 2, max(0, right - left), STRIP_HEIGHT)
         self._strip.lower()
 
@@ -459,6 +463,7 @@ def _zones_under_header(right) -> None:
     row = QVBoxLayout(holder)
     row.setContentsMargins(THEME.space_xl, 0, THEME.space_xl, THEME.space_md)
     section.main_layout.insertWidget(1, holder)
+    right.zones_holder = holder
     # The well draws a hairline over each chart it holds, and the strip is not in it while the card is closed.
     well.shown = lambda: [c for c in well._charts if not c.isHidden() and c.parentWidget() is well]
 
@@ -491,9 +496,9 @@ class _HiddenTabsBar(OverflowBar):
         super().set_pinned(button_index)
 
 
-def _drop_hidden_tabs(right) -> None:
+def _drop_hidden_tabs(right, keys: tuple[str, ...]) -> None:
     old = right.switcher
-    hidden = [right._tab_keys.index(key) for key in HIDDEN_TABS]
+    hidden = [right._tab_keys.index(key) for key in keys]
     shown = [label for i, label in enumerate(right._tab_tooltips) if i not in hidden]
     bar = _HiddenTabsBar(hidden, height=old.height(), min_item=PanelTab.min_width(shown, stacked=False))
     for i, (button, label) in enumerate(zip(old.buttons, right._tab_tooltips)):
