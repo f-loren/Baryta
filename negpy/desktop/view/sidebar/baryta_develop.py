@@ -35,6 +35,8 @@ from negpy.desktop.view.widgets.tab_header import TabHeader
 from negpy.kernel.system.i18n import tr
 
 SHOW_LAB_SETTING = "baryta_show_lab"
+# The Analysis chart's least height in an open card, so a saved split never squeezes it flat.
+ANALYSIS_CHART_MIN_HEIGHT = 120
 
 # The rail's tools: the canvas tools each one arms.
 TOOL_MODES = {
@@ -96,6 +98,7 @@ def apply_develop(window) -> None:
     for card in right.findChildren(CollapsibleSection):
         _labeled_header(card, names)
     _histogram_over_zones(right)
+    _analysis_pane(right)
     _hint_only_pill(window)
     window.menuWidget().crop_btn.hide()
 
@@ -280,6 +283,22 @@ def _histogram_over_zones(right) -> None:
     strip.setFixedHeight(STRIP_HEIGHT)
     right.zones_holder.layout().insertWidget(0, strip)
     right.zones_holder.layout().setSpacing(THEME.space_xs)
+
+
+def _analysis_pane(right) -> None:
+    """An open Analysis card keeps a readable chart; a closed one has nothing to resize, so its grip hides."""
+    right.curve_widget.setMinimumHeight(ANALYSIS_CHART_MIN_HEIGHT)
+    native, grip = right._resize_splitter_for_analysis, right.splitter.handleWidth()
+
+    def resize(expanded: bool) -> None:
+        if expanded:
+            right._analysis_expanded_size = max(right._analysis_expanded_size, right.analysis_section.sizeHint().height())
+        native(expanded)
+        right.splitter.setHandleWidth(grip if expanded else 0)
+
+    right._resize_splitter_for_analysis = resize
+    right.analysis_section.expanded_changed.connect(resize)
+    resize(right.analysis_section.toggle_button.isChecked())
 
 
 def _label_button(button: QAbstractButton, text: str) -> None:

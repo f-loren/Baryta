@@ -48,7 +48,7 @@ PHOSPHOR = {
     "fa5s.download": "ph.download-simple",
     "fa5s.draw-polygon": "ph.polygon",
     "fa5s.eject": "ph.eject",
-    "fa5s.ellipsis-h": "ph.dots-three",
+    "fa5s.ellipsis-h": "ph.dots-three-outline-fill",
     "fa5s.eraser": "ph.eraser",
     "fa5s.ellipsis-v": "ph.dots-three-vertical",
     "fa5s.exchange-alt": "ph.arrows-left-right",
