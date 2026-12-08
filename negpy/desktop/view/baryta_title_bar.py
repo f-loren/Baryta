@@ -35,6 +35,8 @@ def blend_title_bar(window) -> None:
         def inset() -> None:
             window.setContentsMargins(0, handle.safeAreaMargins().top(), 0, 0)
 
+        # The window keeps the slot alive: PyQt drops a connected closure nobody else holds.
+        window._title_inset = inset
         handle.safeAreaMarginsChanged.connect(inset)
         inset()
     elif sys.platform == "win32":
