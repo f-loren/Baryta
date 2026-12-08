@@ -174,8 +174,13 @@ def _quiet_lab(lab) -> None:
     """The card is Detail, so its COLOR and DETAIL sub-headers repeat what the title says."""
     detail = next(label for label in lab.findChildren(QLabel) if label.text() == tr("DETAIL"))
     for header in (lab.color_header, detail):
-        header.hide()
-        header.setVisible = lambda _visible: None
+        keep_hidden(header)
+
+
+def keep_hidden(widget: QWidget) -> None:
+    """Hide a NegPy widget for good: its owner's refresh calls setVisible(True) again."""
+    widget.hide()
+    widget.setVisible = lambda _visible: None
 
 
 def _fold(sidebar, key: str) -> Fold:

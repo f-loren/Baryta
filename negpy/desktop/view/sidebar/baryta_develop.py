@@ -17,7 +17,7 @@ from PyQt6.QtWidgets import QAbstractButton, QHBoxLayout, QLabel, QMenu, QVBoxLa
 
 from negpy.desktop.session import ToolMode
 from negpy.desktop.view.sidebar.baryta_column import STRIP_HEIGHT, _StripPlacer
-from negpy.desktop.view.sidebar.baryta_layout import _drop_empty_rows, _take
+from negpy.desktop.view.sidebar.baryta_layout import _drop_empty_rows, _take, keep_hidden
 from negpy.desktop.view.styles.fonts import ui_font_family
 from negpy.desktop.view.styles.templates import (
     BAR_BUTTON_HEIGHT,
@@ -107,8 +107,7 @@ def _hint_only_pill(window) -> None:
     """The pill over the photo keeps the tool's hint: its settings, Undo and Done are in the panel."""
     toolbar = window.toolbar
     for widget in (toolbar.tool_name, toolbar.btn_tool_undo, toolbar.btn_tool_redo, toolbar.btn_tool_done):
-        widget.hide()
-        widget.setVisible = lambda _visible: None
+        keep_hidden(widget)
     layout = toolbar._tool_layout
     for i in range(layout.count()):
         item = layout.itemAt(i).widget()
@@ -212,8 +211,7 @@ def _move_header_actions(row: QHBoxLayout, card: CollapsibleSection, headers: li
     buttons = [b for b in card.toggle_button.findChildren(QAbstractButton) if b is not info]
     for header in headers:
         buttons += header.toggle_button.findChildren(QAbstractButton)
-        header.hide()
-        header.setVisible = lambda _visible: None
+        keep_hidden(header)
     more = header_button(qta.icon("fa5s.ellipsis-h", color=THEME.text_secondary), tr("More actions for this step"))
     more.setAccessibleName(tr("More actions"))
     menu = _ActionsMenu(more, [b for b in buttons if b.parentWidget() is not None])
@@ -297,6 +295,7 @@ def _analysis_pane(right) -> None:
         right.splitter.setHandleWidth(grip if expanded else 0)
 
     right._resize_splitter_for_analysis = resize
+    right.analysis_section.expanded_changed.disconnect(native)
     right.analysis_section.expanded_changed.connect(resize)
     resize(right.analysis_section.toggle_button.isChecked())
 
@@ -461,8 +460,7 @@ def _page_fold(fold: Fold, layout, caption: str) -> _PageFoldButton:
     button = _PageFoldButton(tr("More Adjustments"), caption)
     button._fold = fold
     for old in fold.buttons:
-        old.hide()
-        old.setVisible = lambda _visible: None
+        keep_hidden(old)
         old.toggled.disconnect(fold.set_open)
     fold.buttons.clear()
     fold._add(button)
@@ -532,8 +530,7 @@ class _ToolPages(QObject):
         for card in (cp.retouch_section, cp.local_section):
             _headless(card)
         # Done closes Crop, so its back row has nothing left to do.
-        right.crop_view._header.hide()
-        right.crop_view._header.setVisible = lambda _visible: None
+        keep_hidden(right.crop_view._header)
 
         self.clear_btn = labeled_action("fa5s.trash-alt", tr("Clear All"), tr("Remove every stroke of this tool from the frame"))
         self.clear_btn.setObjectName("baryta_quiet")
@@ -573,8 +570,7 @@ class _ToolPages(QObject):
                 row.addWidget(info)
                 self._infos[key] = info
         for header in [h for h in page.findChildren(TabHeader) if h.parentWidget() is page]:
-            header.hide()
-            header.setVisible = lambda _visible: None
+            keep_hidden(header)
         top = QWidget()
         col = QVBoxLayout(top)
         col.setContentsMargins(THEME.space_xl, THEME.space_md, THEME.space_xl, THEME.space_sm)
