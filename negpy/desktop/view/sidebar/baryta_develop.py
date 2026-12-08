@@ -11,13 +11,23 @@ them. Preferences > Show Laboratory keeps NegPy's cards as they are.
 from dataclasses import dataclass
 
 import qtawesome as qta
-from PyQt6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt
-from PyQt6.QtGui import QAction, QColor, QFont, QFontMetrics, QPainter, QPainterPath, QTextDocumentFragment
+from PyQt6.QtCore import QEvent, QObject, QPointF, QRect, QRectF, QSize, Qt
+from PyQt6.QtGui import QAction, QColor, QFont, QFontMetrics, QIcon, QPainter, QPainterPath, QTextDocumentFragment
 from PyQt6.QtWidgets import QAbstractButton, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
 
 from negpy.desktop.session import ToolMode
+from negpy.desktop.view.sidebar.baryta_column import STRIP_HEIGHT, _StripPlacer
 from negpy.desktop.view.sidebar.baryta_layout import _drop_empty_rows, _take
-from negpy.desktop.view.styles.templates import EditedDot, header_button, labeled_action
+from negpy.desktop.view.styles.fonts import ui_font_family
+from negpy.desktop.view.styles.templates import (
+    BAR_BUTTON_HEIGHT,
+    LABELED_BUTTON_HEIGHT,
+    LABELED_HEADER_HEIGHT,
+    LABELED_ICON_SIZE,
+    EditedDot,
+    header_button,
+    labeled_action,
+)
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection
 from negpy.desktop.view.widgets.fold import Fold, FoldButton
@@ -78,6 +88,14 @@ def apply_develop(window) -> None:
     _page_fold(cp.tone_sidebar.darkroom_fold, cp.tone_sidebar.layout, tr("Color layers, split grades and printing aids"))
     _finish_fold(right)
     right.develop_tools = _ToolPages(window)
+    names = {
+        right.clipping_btn: tr("Clipping"),
+        right.zone_highlight_btn: tr("Zones"),
+        right.analysis_overlay_btn: tr("On Photo"),
+    }
+    for card in right.findChildren(CollapsibleSection):
+        _labeled_header(card, names)
+    _histogram_over_zones(right)
     _hint_only_pill(window)
     window.menuWidget().crop_btn.hide()
 
@@ -126,6 +144,8 @@ def _fix_top_and_bottom(right) -> None:
 
     right._switch_group = switch_group
     switch_group(right._active_group)
+    # The Roll sheet takes the place of the steps, as it does of their pages.
+    right.roll_sheet.changed.connect(lambda on: holder.setVisible(not on))
 
 
 def _head(title: str) -> tuple[QWidget, QLabel, QHBoxLayout]:
@@ -197,8 +217,125 @@ def _move_header_actions(row: QHBoxLayout, card: CollapsibleSection, headers: li
     more.clicked.connect(menu.popup_under)
     if info is not None:
         _take(info)
+        _label_button(info, tr("Guide"))
         row.addWidget(info)
+    _label_button(more, tr("More"))
     row.addWidget(more)
+
+
+def _labeled_header(card: CollapsibleSection, names: dict) -> None:
+    """A card header's buttons show a larger icon with a short name under it; the header grows to fit."""
+    header, row = card.toggle_button, card._header_row
+    holder = header.parentWidget()
+    if header.isHidden() or (holder is not card and holder.isHidden()):
+        return
+    for widget in (header, holder) if holder is not card else (header,):
+        widget.setFixedHeight(LABELED_HEADER_HEIGHT)
+    # A long title takes a second line rather than slide under the buttons.
+    card.title_label.setWordWrap(True)
+
+    def name_of(button: QAbstractButton) -> str:
+        own = {
+            card.info_btn: tr("Guide"),
+            card.reset_btn: tr("Reset"),
+            card.roll_revert_btn: tr("To Roll"),
+            card.compare_btn: tr("Compare"),
+            card.frame_btn: tr("Frame"),
+            card.roll_btn: tr("Roll"),
+        }
+        if button in own:
+            return own[button]
+        if button in names:
+            return names[button]
+        tip = getattr(button, "plain_tooltip", "") or QTextDocumentFragment.fromHtml(button.toolTip()).toPlainText()
+        return tip.split(":")[0].split()[0] if tip.strip() else ""
+
+    def label_all() -> None:
+        for i in range(row.count()):
+            button = row.itemAt(i).widget()
+            if isinstance(button, QAbstractButton) and button is not card.select_box and not button.property("labeled"):
+                text = name_of(button)
+                if text:
+                    _label_button(button, text)
+
+    # Some headers build a button on first use, such as the Frame and Roll pair.
+    for method in ("set_scope_buttons", "add_header_toggle", "add_header_button", "add_compare_button"):
+        native = getattr(card, method)
+
+        def wrapped(*args, _native=native, **kwargs):
+            result = _native(*args, **kwargs)
+            label_all()
+            return result
+
+        setattr(card, method, wrapped)
+    label_all()
+
+
+def _histogram_over_zones(right) -> None:
+    """The named buttons fill the Analysis header, so a closed card draws its histogram over the zone strip."""
+    strip = right.histogram_strip
+    for placer in strip.findChildren(_StripPlacer):
+        right.analysis_section.toggle_button.removeEventFilter(placer)
+        placer.deleteLater()
+    strip.setFixedHeight(STRIP_HEIGHT)
+    right.zones_holder.layout().insertWidget(0, strip)
+    right.zones_holder.layout().setSpacing(THEME.space_xs)
+
+
+def _label_button(button: QAbstractButton, text: str) -> None:
+    font = _caption_font()
+    width = max(BAR_BUTTON_HEIGHT, QFontMetrics(font).horizontalAdvance(text) + 2 * THEME.space_sm)
+    button.setProperty("labeled", True)
+    button.setFixedSize(width, LABELED_BUTTON_HEIGHT)
+    button.setIconSize(QSize(LABELED_ICON_SIZE, LABELED_ICON_SIZE))
+    button.setAccessibleName(text)
+    button.installEventFilter(_LabeledPaint(text, button))
+
+
+def _caption_font() -> QFont:
+    font = QFont(ui_font_family())
+    font.setPixelSize(THEME.font_size_small)
+    font.setWeight(QFont.Weight(THEME.weight_medium))
+    return font
+
+
+class _LabeledPaint(QObject):
+    """Paints a header button as its icon over its name, with the chip of a checked or hovered button."""
+
+    def __init__(self, text: str, parent: QAbstractButton) -> None:
+        super().__init__(parent)
+        self._text = text
+        parent.setAttribute(Qt.WidgetAttribute.WA_Hover)
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        if event.type() != QEvent.Type.Paint:
+            return False
+        button: QAbstractButton = obj
+        p = QPainter(button)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        enabled, hover, checked = button.isEnabled(), button.underMouse() and button.isEnabled(), button.isChecked()
+        if checked or hover or button.isDown():
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(THEME.bg_checked if checked else THEME.surface_hover_faint))
+            chip = QRectF(button.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+            p.drawRoundedRect(chip, THEME.radius_lg, THEME.radius_lg)
+        font = _caption_font()
+        line = QFontMetrics(font).height()
+        size = LABELED_ICON_SIZE
+        top = (button.height() - size - THEME.space_xs - line) // 2
+        mode = QIcon.Mode.Disabled if not enabled else QIcon.Mode.Active if hover else QIcon.Mode.Normal
+        state = QIcon.State.On if checked else QIcon.State.Off
+        button.icon().paint(p, QRect((button.width() - size) // 2, top, size, size), Qt.AlignmentFlag.AlignCenter, mode, state)
+        p.setFont(font)
+        color = THEME.text_muted if not enabled else THEME.text_primary if (hover or checked) else THEME.text_secondary
+        p.setPen(QColor(color))
+        p.drawText(QRect(0, top + size + THEME.space_xs, button.width(), line), Qt.AlignmentFlag.AlignCenter, self._text)
+        if button.hasFocus():
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.setPen(QColor(THEME.border_focus))
+            p.drawRoundedRect(QRectF(button.rect()).adjusted(0.5, 0.5, -0.5, -0.5), THEME.radius_lg, THEME.radius_lg)
+        p.end()
+        return True
 
 
 class _ActionsMenu(QMenu):
@@ -209,15 +346,18 @@ class _ActionsMenu(QMenu):
         self._anchor = anchor
         self._pairs = []
         for button in buttons:
-            tip = getattr(button, "plain_tooltip", "") or QTextDocumentFragment.fromHtml(button.toolTip()).toPlainText()
-            if not tip:
-                continue
-            action = QAction(button.icon(), tip.split(":")[0].strip(), self)
-            action.setCheckable(button.isCheckable())
-            action.triggered.connect(lambda _checked=False, b=button: b.click())
-            self.addAction(action)
-            self._pairs.append((action, button))
+            self.add(button)
         self.aboutToShow.connect(self._sync)
+
+    def add(self, button: QAbstractButton) -> None:
+        tip = getattr(button, "plain_tooltip", "") or QTextDocumentFragment.fromHtml(button.toolTip()).toPlainText()
+        if not tip:
+            return
+        action = QAction(button.icon(), tip.split(":")[0].strip(), self)
+        action.setCheckable(button.isCheckable())
+        action.triggered.connect(lambda _checked=False, b=button: b.click())
+        self.addAction(action)
+        self._pairs.append((action, button))
 
     def _sync(self) -> None:
         for action, button in self._pairs:

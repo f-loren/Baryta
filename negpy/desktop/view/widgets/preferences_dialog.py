@@ -272,19 +272,6 @@ class PreferencesDialog(QDialog):
         grid.addWidget(self.appearance_choice, row, 1)
         row += 1
 
-        self.card_layout_choice = SegmentedChoice(
-            (("fa5s.th-list", tr("Classic")), ("fa5s.object-group", tr("Combined"))),
-            tr("How the edit cards group their controls with Show Laboratory on, applied when NegPy starts again."),
-            data=CARD_LAYOUTS,
-        )
-        self.card_layout_choice.setCurrentIndex(
-            max(0, self.card_layout_choice.findData(self.repo.get_global_setting(CARD_LAYOUT_SETTING, "classic")))
-        )
-        self.card_layout_choice.currentChanged.connect(self._on_card_layout_changed)
-        grid.addWidget(field_label(tr("Card layout")), row, 0)
-        grid.addWidget(self.card_layout_choice, row, 1)
-        row += 1
-
         self.glass_btn = labeled_toggle(
             "fa5s.layer-group",
             tr("Glass"),
@@ -316,6 +303,21 @@ class PreferencesDialog(QDialog):
         self.show_lab_btn.toggled.connect(self._on_show_lab_changed)
         grid.addWidget(field_label(tr("Laboratory")), row, 0)
         grid.addWidget(self.show_lab_btn, row, 1)
+        row += 1
+
+        self.card_layout_choice = SegmentedChoice(
+            (("fa5s.th-list", tr("Classic")), ("fa5s.object-group", tr("Combined"))),
+            tr("How the edit cards group their controls with Show Laboratory on, applied when NegPy starts again."),
+            data=CARD_LAYOUTS,
+        )
+        self.card_layout_choice.setCurrentIndex(
+            max(0, self.card_layout_choice.findData(self.repo.get_global_setting(CARD_LAYOUT_SETTING, "classic")))
+        )
+        self.card_layout_choice.currentChanged.connect(self._on_card_layout_changed)
+        grid.addWidget(field_label(tr("Card layout")), row, 0)
+        grid.addWidget(self.card_layout_choice, row, 1)
+        # The cards show only in the Laboratory layout.
+        self.card_layout_choice.setEnabled(self.show_lab_btn.isChecked())
         row += 1
 
         self.auto_update_btn = labeled_toggle(
@@ -624,6 +626,7 @@ class PreferencesDialog(QDialog):
 
     def _on_show_lab_changed(self, on: bool) -> None:
         self.repo.save_global_setting(SHOW_LAB_SETTING, on)
+        self.card_layout_choice.setEnabled(on)
         self._mark_restart()
 
     def _on_card_layout_changed(self, index: int) -> None:

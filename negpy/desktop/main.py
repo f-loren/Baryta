@@ -9,7 +9,7 @@ import sys
 from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, Qt, qInstallMessageHandler
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QProxyStyle, QStyle, QWidget
+from PyQt6.QtWidgets import QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QMenu, QProxyStyle, QStyle, QWidget
 
 from negpy.features.flatfield.logic import set_gain_provider
 from negpy.infrastructure.storage.repository import StorageRepository
@@ -70,11 +70,15 @@ def _filter_qt_messages(mode, context, message: str) -> None:
 class AppEventFilter(QObject):
     """The app-wide event rules, in one filter so each event crosses into Python once. Combo and
     spin boxes never take the wheel, every tooltip wraps (Qt never wraps plain text), an
-    icon-only button takes its tooltip's first clause as its accessible name, and a macOS window
-    takes the theme's background (``mac_window``)."""
+    icon-only button takes its tooltip's first clause as its accessible name, a menu has a clear
+    window for its rounded corners, and a macOS window takes the theme's background (``mac_window``)."""
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
         kind = event.type()
+        if kind == QEvent.Type.Polish and isinstance(obj, QMenu):
+            # A clear window, so the stylesheet's rounded corners show the window behind, not a square.
+            obj.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+            return False
         if kind == QEvent.Type.Show and isinstance(obj, QWidget):
             from negpy.desktop.view.mac_window import paint_window_background
 
@@ -119,6 +123,13 @@ class _AppStyle(QProxyStyle):
             # key press can reach. Windows and Linux keep theirs, where Alt+letter does work.
             return 0
         return super().styleHint(hint, option, widget, returnData)
+
+    def pixelMetric(self, metric, option=None, widget=None):  # noqa: N802
+        if metric in (QStyle.PixelMetric.PM_SmallIconSize, QStyle.PixelMetric.PM_ButtonIconSize):
+            from negpy.desktop.view.styles.theme import THEME
+
+            return THEME.icon_size
+        return super().pixelMetric(metric, option, widget)
 
 
 def _install_exception_hook() -> None:

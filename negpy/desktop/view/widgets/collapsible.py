@@ -112,7 +112,7 @@ class CollapsibleSection(QWidget):
         self.icon_label: Optional[QLabel] = None
         if icon:
             self.icon_label = QLabel()
-            self.icon_label.setPixmap(icon.pixmap(14, 14))
+            self.icon_label.setPixmap(icon.pixmap(THEME.icon_size, THEME.icon_size))
             btn_layout.addWidget(self.icon_label)
 
         self.title_label = QLabel(self._title_text)
@@ -203,9 +203,9 @@ class CollapsibleSection(QWidget):
         if self.chevron_label is None:
             return
         if expanded:
-            self.chevron_label.setPixmap(qta.icon("fa5s.chevron-down", color=THEME.text_secondary).pixmap(12, 12))
+            self.chevron_label.setPixmap(qta.icon("fa5s.chevron-down", color=THEME.text_secondary).pixmap(14, 14))
         else:
-            self.chevron_label.setPixmap(qta.icon("fa5s.chevron-right", color=THEME.text_secondary).pixmap(12, 12))
+            self.chevron_label.setPixmap(qta.icon("fa5s.chevron-right", color=THEME.text_secondary).pixmap(14, 14))
 
     def set_modified(self, count: int) -> None:
         """Append count to the title when non-zero and show the reset button. The count is the

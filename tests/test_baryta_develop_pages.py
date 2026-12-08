@@ -72,3 +72,21 @@ def test_an_armed_rail_tool_takes_the_column_until_done(qapp) -> None:
     assert pages.tool is None
     assert right._tab_keys[right._active_index] == "color"
     assert pages.footer.isHidden() and not right.develop_steps.isHidden()
+
+
+def test_a_card_header_names_each_button_under_a_larger_icon(qapp) -> None:
+    from negpy.desktop.view.sidebar import baryta_develop as dev
+    from negpy.desktop.view.styles.templates import LABELED_BUTTON_HEIGHT, LABELED_HEADER_HEIGHT, LABELED_ICON_SIZE
+    from negpy.desktop.view.widgets.collapsible import CollapsibleSection
+
+    card = CollapsibleSection("Card", info=True)
+    toggle = card.add_header_toggle("fa5s.adjust", "Overlay Mode: show it on the photo")
+    dev._labeled_header(card, {toggle: "Overlay"})
+    assert card.toggle_button.height() == LABELED_HEADER_HEIGHT
+    assert card.info_btn.accessibleName() == "Guide" and toggle.accessibleName() == "Overlay"
+    assert toggle.height() == LABELED_BUTTON_HEIGHT and toggle.iconSize().width() == LABELED_ICON_SIZE
+    later = card.add_header_button("fa5s.undo", "Later: built on first use")
+    assert later.accessibleName() == "Later"
+    card.set_scope_buttons(True, "frame")
+    assert card.frame_btn.accessibleName() == "Frame" and card.roll_btn.accessibleName() == "Roll"
+    toggle.grab()

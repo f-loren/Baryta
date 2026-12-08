@@ -240,3 +240,37 @@ QFrame#baryta_rail_rule {
     background-color: @border_input;
     margin: @space_smpx @space_xlpx;
 }
+
+/* Menus read like the panel: 15 px rows a button tall, a soft corner, a gray chip on hover. */
+QMenu {
+    background-color: @bg_header;
+    border: 1px solid @border_input;
+    border-radius: @radius_xlpx;
+    padding: @space_smpx;
+    font-size: @font_size_basepx;
+}
+
+QMenu::item {
+    padding: @button_pad_ypx @space_2xlpx @button_pad_ypx @space_lgpx;
+    border-radius: @radius_lgpx;
+}
+
+QMenu::item:selected {
+    background-color: @bg_selected;
+}
+
+QMenu::icon {
+    padding-left: @space_mdpx;
+}
+
+QMenu::separator {
+    background-color: @border_input;
+    margin: @space_smpx @space_lgpx;
+}
+
+/* A back row's title sits on the arrow's center line. */
+QLabel#baryta_back_title {
+    font-size: @font_size_headerpx;
+    font-weight: @weight_semibold;
+    color: @text_primary;
+}

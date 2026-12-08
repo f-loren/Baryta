@@ -9,7 +9,7 @@ from negpy.desktop.view.styles.fonts import ui_font_family
 from negpy.desktop.view.styles.theme import THEME
 
 _STACKED_ICON = 21
-_ICON = 17
+_ICON = THEME.icon_size
 _DOT = 6
 
 
