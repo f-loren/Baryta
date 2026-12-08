@@ -1,5 +1,6 @@
-"""Every NegPy card, group and Frame tab has exactly one Baryta zone, and the RightPanel methods the layer replaces keep their signatures."""
+"""Every NegPy card, group and Frame tab has exactly one Baryta zone, and the NegPy methods the layer replaces keep their signatures."""
 
+import importlib
 import inspect
 import json
 from collections import Counter
@@ -26,12 +27,11 @@ def test_every_group_and_frame_tab_has_a_zone() -> None:
     assert set(FRAME_TAB_CARDS) <= set(TAB_ZONES) and set(FRAME_TAB_CARDS) <= set(CARD_ZONES)
 
 
-def test_the_replaced_right_panel_methods_keep_their_signatures() -> None:
-    from negpy.desktop.view.sidebar.right_panel import RightPanel
-
-    for name, params in REPLACED_METHODS.items():
-        method = getattr(RightPanel, name, None)
-        assert callable(method), f"RightPanel.{name} is gone; baryta_column.py replaces it"
+def test_the_replaced_negpy_methods_keep_their_signatures() -> None:
+    for path, params in REPLACED_METHODS.items():
+        module, cls, name = path.rsplit(".", 2)
+        method = getattr(getattr(importlib.import_module(module), cls), name, None)
+        assert callable(method), f"{cls}.{name} is gone; find the Baryta module that replaces it"
         assert tuple(inspect.signature(method).parameters)[1:] == params, (
-            f"RightPanel.{name} changed its parameters; update the replacement in baryta_column.py"
+            f"{cls}.{name} changed its parameters; update its replacement in the Baryta layer"
         )

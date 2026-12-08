@@ -40,6 +40,7 @@ from negpy.desktop.view.update_notice import UpdateNotice
 from negpy.desktop.view.styles.templates import choice_label, hint_label, labeled_action
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.baryta_glass import glass_behind_panels
+from negpy.desktop.view.baryta_title_bar import blend_title_bar
 from negpy.desktop.view.baryta_auto_update import AutoUpdate
 from negpy.desktop.view.canvas.baryta_tool_pill import tool_row_on_the_photo
 from negpy.desktop.view.canvas.baryta_tool_rail import rail_beside_the_photo
@@ -456,6 +457,7 @@ class MainWindow(QMainWindow):
             apply_develop(self)
             rail_beside_the_photo(self)
         glass_behind_panels(self)
+        blend_title_bar(self)
 
     TOOL_LABELS: dict[ToolMode, str] = {
         ToolMode.WB_PICK: tr("WB Picker"),

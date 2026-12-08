@@ -52,6 +52,8 @@ class _NoScrollSlider(QSlider):
         self._drag_anchor_value: int = 0
         # The QSS clears the groove and sub-page of a painted slider: paintEvent draws the track.
         self.setProperty("painted", True)
+        # The knob overhangs the groove, so the slider is at least the knob tall or its edge clips.
+        self.setMinimumHeight(_HANDLE_W)
 
     def wheelEvent(self, event) -> None:
         if self.hasFocus():

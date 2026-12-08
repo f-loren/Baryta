@@ -17,7 +17,7 @@ from PyQt6.QtWidgets import QAbstractButton, QHBoxLayout, QLabel, QMenu, QVBoxLa
 
 from negpy.desktop.session import ToolMode
 from negpy.desktop.view.sidebar.baryta_column import STRIP_HEIGHT, _StripPlacer
-from negpy.desktop.view.sidebar.baryta_layout import _drop_empty_rows, _take
+from negpy.desktop.view.sidebar.baryta_layout import _drop_empty_rows, _take, keep_hidden
 from negpy.desktop.view.styles.fonts import ui_font_family
 from negpy.desktop.view.styles.templates import (
     BAR_BUTTON_HEIGHT,
@@ -35,6 +35,8 @@ from negpy.desktop.view.widgets.tab_header import TabHeader
 from negpy.kernel.system.i18n import tr
 
 SHOW_LAB_SETTING = "baryta_show_lab"
+# The Analysis chart's least height in an open card, so a saved split never squeezes it flat.
+ANALYSIS_CHART_MIN_HEIGHT = 120
 
 # The rail's tools: the canvas tools each one arms.
 TOOL_MODES = {
@@ -96,6 +98,7 @@ def apply_develop(window) -> None:
     for card in right.findChildren(CollapsibleSection):
         _labeled_header(card, names)
     _histogram_over_zones(right)
+    _analysis_pane(right)
     _hint_only_pill(window)
     window.menuWidget().crop_btn.hide()
 
@@ -104,8 +107,7 @@ def _hint_only_pill(window) -> None:
     """The pill over the photo keeps the tool's hint: its settings, Undo and Done are in the panel."""
     toolbar = window.toolbar
     for widget in (toolbar.tool_name, toolbar.btn_tool_undo, toolbar.btn_tool_redo, toolbar.btn_tool_done):
-        widget.hide()
-        widget.setVisible = lambda _visible: None
+        keep_hidden(widget)
     layout = toolbar._tool_layout
     for i in range(layout.count()):
         item = layout.itemAt(i).widget()
@@ -209,8 +211,7 @@ def _move_header_actions(row: QHBoxLayout, card: CollapsibleSection, headers: li
     buttons = [b for b in card.toggle_button.findChildren(QAbstractButton) if b is not info]
     for header in headers:
         buttons += header.toggle_button.findChildren(QAbstractButton)
-        header.hide()
-        header.setVisible = lambda _visible: None
+        keep_hidden(header)
     more = header_button(qta.icon("fa5s.ellipsis-h", color=THEME.text_secondary), tr("More actions for this step"))
     more.setAccessibleName(tr("More actions"))
     menu = _ActionsMenu(more, [b for b in buttons if b.parentWidget() is not None])
@@ -280,6 +281,23 @@ def _histogram_over_zones(right) -> None:
     strip.setFixedHeight(STRIP_HEIGHT)
     right.zones_holder.layout().insertWidget(0, strip)
     right.zones_holder.layout().setSpacing(THEME.space_xs)
+
+
+def _analysis_pane(right) -> None:
+    """An open Analysis card keeps a readable chart; a closed one has nothing to resize, so its grip hides."""
+    right.curve_widget.setMinimumHeight(ANALYSIS_CHART_MIN_HEIGHT)
+    native, grip = right._resize_splitter_for_analysis, right.splitter.handleWidth()
+
+    def resize(expanded: bool) -> None:
+        if expanded:
+            right._analysis_expanded_size = max(right._analysis_expanded_size, right.analysis_section.sizeHint().height())
+        native(expanded)
+        right.splitter.setHandleWidth(grip if expanded else 0)
+
+    right._resize_splitter_for_analysis = resize
+    right.analysis_section.expanded_changed.disconnect(native)
+    right.analysis_section.expanded_changed.connect(resize)
+    resize(right.analysis_section.toggle_button.isChecked())
 
 
 def _label_button(button: QAbstractButton, text: str) -> None:
@@ -442,8 +460,7 @@ def _page_fold(fold: Fold, layout, caption: str) -> _PageFoldButton:
     button = _PageFoldButton(tr("More Adjustments"), caption)
     button._fold = fold
     for old in fold.buttons:
-        old.hide()
-        old.setVisible = lambda _visible: None
+        keep_hidden(old)
         old.toggled.disconnect(fold.set_open)
     fold.buttons.clear()
     fold._add(button)
@@ -513,8 +530,7 @@ class _ToolPages(QObject):
         for card in (cp.retouch_section, cp.local_section):
             _headless(card)
         # Done closes Crop, so its back row has nothing left to do.
-        right.crop_view._header.hide()
-        right.crop_view._header.setVisible = lambda _visible: None
+        keep_hidden(right.crop_view._header)
 
         self.clear_btn = labeled_action("fa5s.trash-alt", tr("Clear All"), tr("Remove every stroke of this tool from the frame"))
         self.clear_btn.setObjectName("baryta_quiet")
@@ -554,8 +570,7 @@ class _ToolPages(QObject):
                 row.addWidget(info)
                 self._infos[key] = info
         for header in [h for h in page.findChildren(TabHeader) if h.parentWidget() is page]:
-            header.hide()
-            header.setVisible = lambda _visible: None
+            keep_hidden(header)
         top = QWidget()
         col = QVBoxLayout(top)
         col.setContentsMargins(THEME.space_xl, THEME.space_md, THEME.space_xl, THEME.space_sm)
