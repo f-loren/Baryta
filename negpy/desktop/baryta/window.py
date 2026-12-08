@@ -5,12 +5,13 @@ from typing import Optional
 
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QFileDialog, QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLayout, QWidget
 
 from negpy.desktop.baryta import tokens as tk
 from negpy.desktop.baryta.ground import Ground
+from negpy.desktop.baryta.import_sheet import ImportSheet
 from negpy.desktop.baryta.kit import Pill, Toast, label
-from negpy.desktop.baryta.provino import ContactSheetPage
+from negpy.desktop.baryta.provino import ALL, ContactSheetPage
 from negpy.kernel.system.brand import APP_NAME
 from negpy.kernel.system.i18n import tr
 from negpy.kernel.system.text import count_of
@@ -28,7 +29,7 @@ class TopBar(QWidget):
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(tk.SPACE_M)
         self.import_button = Pill(tr("Import…"), kind="flat", icon="ph.folder-open")
-        self.import_button.setToolTip(tr("Import a folder of scans as a roll"))
+        self.import_button.setToolTip(tr("Import a roll from a folder, a film scanner or a camera"))
         row.addWidget(self.import_button)
         titles = QVBoxLayout()
         titles.setSpacing(0)
@@ -66,9 +67,13 @@ class BarytaWindow(QMainWindow):
         self.toast = Toast(self.ground)
         self.contact_sheet = ContactSheetPage(controller, self.toast.show_text)
         self.places.addWidget(self.contact_sheet)
+        self.import_sheet = ImportSheet(controller, self.toast.show_text, self.ground)
 
-        self.top.import_button.clicked.connect(self.prompt_import)
+        self.top.import_button.clicked.connect(self.import_sheet.open_sheet)
         self.contact_sheet.develop_requested.connect(self._open_first_selected)
+        # A roll opens on all its frames with nothing selected; its kept and rejected marks stay.
+        self.import_sheet.finished.connect(lambda: self.contact_sheet.marks.set_value(ALL))
+        self.import_sheet.shown.connect(self.contact_sheet.set_covered)
         session = controller.session
         session.files_changed.connect(self._refresh_title)
         session.asset_model.dataChanged.connect(lambda *_args: self._refresh_ground())
@@ -90,6 +95,8 @@ class BarytaWindow(QMainWindow):
             self.controller.open_launch_request(list(request.paths), request.recipe)
         elif self.controller.saved_session_paths():
             self.controller.restore_session()
+        else:
+            self.import_sheet.open_sheet()
 
     def open_launch_request(self, request) -> None:
         if not self._restore_checked:
@@ -98,14 +105,6 @@ class BarytaWindow(QMainWindow):
         self.raise_()
         self.activateWindow()
         self.controller.open_launch_request(list(request.paths), request.recipe)
-
-    def prompt_import(self) -> None:
-        repo = self.controller.session.repo
-        path = QFileDialog.getExistingDirectory(self, tr("Import a Roll"), repo.get_global_setting("last_open_folder", "") or "")
-        if not path:
-            return
-        repo.save_global_setting("last_open_folder", path)
-        self.controller.open_library_folder(path)
 
     def _refresh_title(self) -> None:
         state = self.controller.state
@@ -138,5 +137,7 @@ class BarytaWindow(QMainWindow):
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)
+        if self.import_sheet.isVisible():
+            self.import_sheet.setGeometry(self.ground.rect())
         if self.toast.isVisible():
             self.toast.move((self.ground.width() - self.toast.width()) // 2, self.toast.y())

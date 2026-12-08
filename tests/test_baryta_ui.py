@@ -1,5 +1,6 @@
 """Baryta's own interface (negpy/desktop/baryta): tokens, the ground and the contact sheet."""
 
+import os
 import re
 from pathlib import Path
 
@@ -124,3 +125,115 @@ def test_a_sheet_row_names_its_place_in_the_file_list_whatever_the_sort():
     assert [state.uploaded_files[i]["name"] for i in first] == ["d.tif"]
     roll.set_mode(REJECTED)
     assert actual_indices(roll, [roll.index(0, 0)]) == [1]
+
+
+class _Repo:
+    def __init__(self, store=None):
+        self.store = dict(store or {})
+
+    def get_global_setting(self, key, default=None):
+        return self.store.get(key, default)
+
+    read_global_setting = get_global_setting
+
+    def save_global_setting(self, key, value):
+        self.store[key] = value
+
+
+def _import_sheet(repo):
+    from types import SimpleNamespace
+
+    from PyQt6.QtCore import QObject, pyqtSignal
+    from PyQt6.QtWidgets import QWidget
+
+    from negpy.desktop.baryta.import_sheet import ImportSheet
+
+    class Worker(QObject):
+        progress = pyqtSignal(int, int, str)
+        finished = pyqtSignal(list)
+        error = pyqtSignal(str)
+
+    class Controller(QObject):
+        thumbnail_activity_changed = pyqtSignal(str)
+
+        def __init__(self):
+            super().__init__()
+            self.session = SimpleNamespace(repo=repo)
+            self.state = SimpleNamespace(uploaded_files=[])
+            self.discovery_worker = Worker()
+            self._thumbnail_queue_active = False
+            self.opened, self.rigs, self.refreshed = [], [], []
+
+        def open_library_folder(self, path):
+            self.opened.append(path)
+
+        def apply_scan_setup(self, capture, light):
+            self.rigs.append((capture, light))
+
+        def refresh_thumbnails_for(self, hashes):
+            self.refreshed.append(hashes)
+
+    window = QWidget()
+    window.resize(1200, 800)
+    controller = Controller()
+    toasts = []
+    return ImportSheet(controller, toasts.append, window), controller, toasts, window
+
+
+def _scans(folder, n):
+    folder.mkdir()
+    for i in range(n):
+        (folder / f"f{i}.tif").write_bytes(b"")
+    return str(folder)
+
+
+def test_import_names_the_scans_or_reopens_a_known_roll(tmp_path):
+    repo = _Repo()
+    sheet, _controller, _toasts, _window = _import_sheet(repo)
+    assert not sheet.go.isEnabled()
+    sheet.folder_page.set_folder(_scans(tmp_path / "empty", 0))
+    assert not sheet.go.isEnabled()
+    roll = _scans(tmp_path / "roll", 3)
+    sheet.folder_page.set_folder(roll)
+    assert sheet.go.isEnabled() and "3" in sheet.go.text()
+    from negpy.services.assets.rolls import ROLLS_KEY
+
+    repo.store[ROLLS_KEY] = {"r1": {"kind": "folder", "folder_path": roll}}
+    sheet.folder_page.set_folder(roll)
+    assert sheet.go.isEnabled() and sheet.go.text() == "Open Roll"
+
+
+def test_a_new_roll_imports_takes_its_rig_after_the_load_and_converts(tmp_path):
+    repo = _Repo({"scan_setup": {"capture": "auto", "light": "white"}})
+    sheet, controller, toasts, _window = _import_sheet(repo)
+    sheet.open_sheet()
+    sheet.folder_page.set_folder(_scans(tmp_path / "roll", 2))
+    sheet.folder_page.light.set_value("narrowband")
+    sheet.start_import()
+    assert controller.opened and not sheet.cancel.isEnabled() and not controller.rigs
+    sheet.close_sheet()
+    assert not sheet.isHidden()
+    controller.discovery_worker.finished.emit([{"path": "/elsewhere/x.tif"}])
+    assert not sheet.isHidden() and not controller.rigs
+    controller._thumbnail_queue_active = True
+    controller.state.uploaded_files = [{"hash": "a"}, {"hash": "b"}]
+    controller.discovery_worker.finished.emit([{"path": os.path.join(controller.opened[0], "f0.tif")}])
+    assert controller.rigs == [("auto", "narrowband")] and sheet.isHidden() and toasts
+    assert not controller.refreshed
+    controller._thumbnail_queue_active = False
+    controller.thumbnail_activity_changed.emit("")
+    assert controller.refreshed == [["a", "b"]]
+
+
+def test_a_known_roll_opens_without_converting_again(tmp_path):
+    from negpy.services.assets.rolls import ROLLS_KEY
+
+    roll = _scans(tmp_path / "roll", 2)
+    repo = _Repo({ROLLS_KEY: {"r1": {"kind": "folder", "folder_path": roll}}})
+    sheet, controller, _toasts, _window = _import_sheet(repo)
+    sheet.folder_page.set_folder(roll)
+    sheet.start_import()
+    controller.state.uploaded_files = [{"hash": "a"}]
+    controller.discovery_worker.finished.emit([])
+    controller.thumbnail_activity_changed.emit("")
+    assert not controller.refreshed and not controller.rigs
