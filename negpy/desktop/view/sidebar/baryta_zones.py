@@ -44,8 +44,21 @@ TAB_ZONES = {
     "history": "menu",
 }
 
-# RightPanel methods that the layer replaces on the instance; their signatures must hold.
-REPLACED_METHODS = {"_switch_tab": ("index",), "_switch_group": ("index",), "reveal_widget": ("widget",)}
+# NegPy methods that the layer replaces on an instance: a renamed one would leave the replacement uncalled.
+_VIEW = "negpy.desktop.view"
+REPLACED_METHODS = {
+    f"{_VIEW}.sidebar.right_panel.RightPanel._switch_tab": ("index",),
+    f"{_VIEW}.sidebar.right_panel.RightPanel._switch_group": ("index",),
+    f"{_VIEW}.sidebar.right_panel.RightPanel.reveal_widget": ("widget",),
+    f"{_VIEW}.sidebar.right_panel.RightPanel._resize_splitter_for_analysis": ("expanded",),
+    f"{_VIEW}.sidebar.controls_panel.ControlsPanel._card_off_config": ("key",),
+    f"{_VIEW}.sidebar.files._FilmGridView._paint_marks": ("painter", "delegate", "area"),
+    f"{_VIEW}.widgets.tab_header.TabHeader._set_lead_visible": ("visible",),
+    f"{_VIEW}.canvas.toolbar.ActionToolbar._sync_rows": (),
+    f"{_VIEW}.canvas.toolbar.ActionToolbar.set_available_width": ("w",),
+    f"{_VIEW}.canvas.toolbar.ActionToolbar._swap_tool_slider": ("path",),
+    f"{_VIEW}.canvas.widget.ImageCanvas._raise_floating_widgets": (),
+}
 
 
 def groups_in(zone: str) -> tuple[str, ...]:

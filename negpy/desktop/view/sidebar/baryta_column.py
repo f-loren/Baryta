@@ -40,6 +40,7 @@ from negpy.desktop.view.styles.templates import (
 )
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.sidebar.baryta_export import export_choices
+from negpy.desktop.view.sidebar.baryta_layout import keep_hidden
 from negpy.desktop.view.sidebar.baryta_steps import STEPS, DevelopSteps
 from negpy.desktop.view.sidebar.baryta_zones import groups_in, tabs_in
 from negpy.desktop.view.sidebar.scan_setup import ScanSetupSidebar
@@ -95,8 +96,7 @@ def apply_column_layout(right, tools_on_rail: bool = False) -> None:
         chart.hide()
     for setup in right.findChildren(ScanSetupSidebar):
         # Its notes restate the choices above them; refresh() would show them again.
-        setup.hint.hide()
-        setup.hint.setVisible = lambda _visible: None
+        keep_hidden(setup.hint)
     header = _view_header(right)
     native_switch = right._switch_group
 
