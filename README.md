@@ -20,14 +20,14 @@ The Mac build has no Apple signature. If macOS blocks Baryta at the first start 
 
 Baryta changes only the interface. The image pipeline, the file formats and the scanner support are NegPy's.
 
-* **One column**: the controls are in one column on the right, in the order you use them on a roll: setup, convert, roll settings, then each frame. The group tabs are gone.
+* **Four steps**: Library, Pick, Develop and Export sit in one bar at the top. Pick shows the roll on the Light Table, Develop shows one frame.
+* **Develop in three steps**: Tone, Color and Finish. Each step opens with its title, a line of help and its test strip, then the main controls. Less common settings are behind one More Adjustments fold.
 * **Plain names**: the controls have everyday names, for example Brightness for Print Density.
 * **A new roll opens converted**: an imported roll opens on the Light Table with every frame converted. The first frame you open shows the Test Strip, so you start by picking a version by eye.
-* **Test strips first**: the Tone, Color and Print Look cards start with a button for their test strip (Test Strip, Ring-around, Paper Test Strip).
-* **Tools beside the photo**: Crop, Dust, Clone and Dodge sit in a column on the left of the photo. Crop opens the crop and straighten tools in place of the column, and Done closes them.
-* **Night and Day**: a slate Night appearance and a lighter gray Day appearance, both dark, chosen in Preferences. The sliders have a thick track, a large knob and a mark at the default value.
-* **Spacing**: more space around the controls, and larger buttons.
-* **Card layout**: Preferences can merge related cards into fewer, larger cards (Combined layout).
+* **Tools beside the photo**: Crop, Dust, Clone and Dodge sit in a column on the left of the photo. A tool takes the panel for its own settings until you click Done.
+* **Night and Day**: a slate Night appearance and a lighter gray Day appearance, both dark, chosen in Preferences. A gray glass of the photo shows behind the panels, and on macOS the title bar takes the panel color.
+* **Larger type and buttons**: four text sizes, 36 px buttons, and icons with their names under them.
+* **Laboratory**: NegPy's full cards stay available. Turn on Preferences > Show Laboratory.
 * **Updates install themselves**: a new version downloads in the background and installs when you close Baryta. Turn it off in Preferences.
 
 Each new NegPy release merges into Baryta automatically when the tests pass ([NegPy Sync](.github/workflows/upstream-sync.yml)). A merge that needs a person opens an issue. NegPy's files keep their text, so the merges stay clean: the name Baryta and the plain control names replace NegPy's at display time.

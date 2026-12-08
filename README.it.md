@@ -20,14 +20,14 @@ La versione per Mac non ha la firma Apple. Se macOS blocca Baryta al primo avvio
 
 Baryta cambia solo l'interfaccia. L'elaborazione delle immagini, i formati dei file e il supporto degli scanner sono quelli di NegPy.
 
-* **Una colonna**: i controlli sono in una colonna a destra, nell'ordine in cui li usi su un rullino: configurazione, conversione, impostazioni del rullino, poi ogni fotogramma. Le schede dei gruppi non ci sono più.
+* **Quattro passi**: Libreria, Scegli, Sviluppa ed Esporta stanno in una barra in alto. Scegli mostra il rullino sul Tavolo luminoso, Sviluppa mostra un fotogramma.
+* **Sviluppa in tre passi**: Tono, Colore e Finitura. Ogni passo si apre con il titolo, una riga di aiuto e la sua striscia di prova, poi i controlli principali. Le impostazioni meno comuni stanno dietro una sola piega Più regolazioni.
 * **Nomi semplici**: i controlli hanno nomi di tutti i giorni, per esempio Luminosità per Densità di stampa.
 * **Un rullino nuovo si apre convertito**: un rullino importato si apre sul Tavolo luminoso con ogni fotogramma convertito. Il primo fotogramma che apri mostra la Striscia di prova, così cominci scegliendo una versione a occhio.
-* **Prima le strisce di prova**: i riquadri Tono, Colore e Resa di stampa cominciano con un pulsante per la loro striscia di prova.
-* **Strumenti accanto alla foto**: Ritaglio, Polvere, Clona e Schermatura stanno in una colonna a sinistra della foto. Ritaglio apre gli strumenti di ritaglio e raddrizzamento al posto della colonna, e Fatto li chiude.
-* **Notte e Giorno**: un aspetto Notte ardesia e un aspetto Giorno grigio più chiaro, entrambi scuri, da scegliere nelle Preferenze. I cursori hanno una traccia spessa, un pomello grande e una tacca sul valore predefinito.
-* **Spaziatura**: più spazio intorno ai controlli, e pulsanti più grandi.
-* **Disposizione dei riquadri**: nelle Preferenze si possono unire i riquadri vicini in riquadri meno numerosi e più grandi (disposizione Combinata).
+* **Strumenti accanto alla foto**: Ritaglio, Polvere, Clona e Schermatura stanno in una colonna a sinistra della foto. Uno strumento prende il pannello per le sue impostazioni finché non fai clic su Fatto.
+* **Notte e Giorno**: un aspetto Notte ardesia e un aspetto Giorno grigio più chiaro, entrambi scuri, da scegliere nelle Preferenze. Dietro i pannelli si vede un vetro grigio della foto, e su macOS la barra del titolo prende il colore dei pannelli.
+* **Testi e pulsanti più grandi**: quattro corpi di testo, pulsanti da 36 px e icone con il nome sotto.
+* **Laboratorio**: i riquadri completi di NegPy restano disponibili. Attiva Preferenze > Mostra Laboratorio.
 * **Aggiornamenti da soli**: una nuova versione si scarica in background e si installa quando chiudi Baryta. Si spegne nelle Preferenze.
 
 Ogni nuova versione di NegPy entra in Baryta da sola quando i test passano ([NegPy Sync](.github/workflows/upstream-sync.yml)). Un'unione che ha bisogno di una persona apre una issue. I file di NegPy tengono il loro testo, così le unioni restano pulite: il nome Baryta e i nomi semplici sostituiscono quelli di NegPy solo a schermo.
