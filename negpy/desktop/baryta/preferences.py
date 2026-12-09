@@ -1,6 +1,6 @@
 """NegPy's Preferences with Baryta's rows: Appearance and Updates. NegPy's window-only buttons hide."""
 
-from PyQt6.QtWidgets import QPushButton, QWidget
+from PyQt6.QtWidgets import QGridLayout, QPushButton, QWidget
 
 from negpy.desktop.baryta.auto_update import AUTO_UPDATE_SETTING
 from negpy.desktop.baryta.theme import APPEARANCE_SETTING, APPEARANCES
@@ -28,6 +28,7 @@ class BarytaPreferences(PreferencesDialog):
             if button.text().strip() in WINDOW_ONLY:
                 button.hide()
         grid = host.layout()
+        assert isinstance(grid, QGridLayout)
         row = grid.rowCount()
 
         self.appearance_choice = SegmentedChoice(
