@@ -239,6 +239,179 @@ def test_a_known_roll_opens_without_converting_again(tmp_path):
     assert not controller.refreshed and not controller.rigs
 
 
+def test_the_strips_grow_lighter_or_harder_to_the_right_and_name_grades():
+    from negpy.desktop.baryta.proof import DENSITY, GRADE, LADDERS, band_text, grade_number, nearest_band
+
+    assert list(LADDERS[DENSITY]) == sorted(LADDERS[DENSITY], reverse=True)
+    assert list(LADDERS[GRADE]) == sorted(LADDERS[GRADE], reverse=True)
+    assert [grade_number(r) for r in LADDERS[GRADE]] == [0, 1, 2, 3, 4]
+    assert band_text(GRADE, 95.0) == "Gr 3 · R95"
+    assert band_text(DENSITY, 1.0) == "D 1.0" and band_text(DENSITY, 1.02) == "D 1.02"
+    assert LADDERS[DENSITY][nearest_band(DENSITY, 0.75)] == 0.7
+
+
+def test_next_answers_each_question_with_a_panel_then_the_next_photo():
+    from negpy.desktop.baryta.develop import QUESTIONS, next_step
+
+    assert next_step(QUESTIONS, "density", 0, 3) == ("contrast", 0)
+    assert next_step(QUESTIONS, "contrast", 0, 3) == ("density", 1)
+    assert next_step(QUESTIONS, "contrast", 2, 3) is None
+
+
+def test_an_inverted_slider_runs_low_to_the_right_and_resets_on_a_double_click():
+    from PyQt6.QtCore import QPointF
+    from PyQt6.QtGui import QKeyEvent, QMouseEvent
+
+    from negpy.desktop.baryta.kit import Slider
+
+    slider = Slider("Grade", "", 50.0, 180.0, step=1.0, text=str, inverted=True)
+    slider.resize(300, slider.height())
+    slider.set_value(110.0, 110.0)
+    assert slider._x(180.0) < slider._x(50.0)
+    committed = []
+    slider.committed.connect(committed.append)
+    slider.keyPressEvent(QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Right, Qt.KeyboardModifier.NoModifier))
+    assert committed == [109.0] and slider.edited()
+    point = QPointF(5, 5)
+    slider.mouseDoubleClickEvent(
+        QMouseEvent(
+            QMouseEvent.Type.MouseButtonDblClick,
+            point,
+            point,
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.LeftButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+    )
+    assert committed[-1] == 110.0 and not slider.edited()
+    slider.keyPressEvent(QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Right, Qt.KeyboardModifier.NoModifier))
+    reset = slider._reset_rect().center()
+    for kind in (QMouseEvent.Type.MouseButtonPress, QMouseEvent.Type.MouseButtonRelease):
+        event = QMouseEvent(kind, reset, reset, Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+        (slider.mousePressEvent if kind == QMouseEvent.Type.MouseButtonPress else slider.mouseReleaseEvent)(event)
+    assert committed[-2:] == [109.0, 110.0] and not slider.edited()
+
+
+def test_the_question_bar_writes_answers_and_waits_on_questions_without_a_panel():
+    from negpy.desktop.baryta.develop import QuestionBar
+    from negpy.domain.models import WorkspaceConfig
+
+    bar = QuestionBar()
+    config = WorkspaceConfig()
+    bar.show_answers(config, {"density": 1.02})
+    assert bar.cells["density"].answer == "D 1.02" and not bar.cells["density"].edited
+    assert bar.cells["contrast"].isEnabled() and not bar.cells["framing"].isEnabled()
+    bar.open("contrast")
+    assert bar.cells["contrast"].isChecked() and not bar.cells["density"].isChecked()
+    bar.show_next(("contrast", 0), 0)
+    assert bar.next.text() == "Next: Contrast"
+    bar.show_next(("density", 1), 0)
+    assert bar.next.text() == "Next: photo 2"
+
+
+def test_develop_names_negpy_canvas_views_with_its_own_tag():
+    from negpy.desktop.view.canvas.overlay import CanvasOverlay
+
+    # DevelopPage replaces these on its canvas, so a NegPy rename must fail here.
+    for name in ("_draw_peek_badge", "_draw_compare_hold", "_compare_before_qimage", "_compare_before_src", "_content_view_rect"):
+        assert callable(getattr(CanvasOverlay, name, None)), name
+
+
+def test_a_click_on_the_strip_names_its_band():
+    from PyQt6.QtCore import QPointF
+
+    from negpy.desktop.baryta.proof import StripView
+
+    view = StripView()
+    view.resize(560, 400)
+    image = QImage(500, 300, QImage.Format.Format_RGB32)
+    view.show_strip(image, ["a", "b", "c", "d", "e"], 2)
+    rect = view.picture_rect()
+    assert view.band_at(QPointF(rect.left() + 1, rect.center().y())) == 0
+    assert view.band_at(QPointF(rect.right() - 1, rect.center().y())) == 4
+    assert view.band_at(QPointF(1, 1)) == -1
+
+
+def _printer():
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    import numpy as np
+    from PyQt6.QtCore import QObject, pyqtSignal
+
+    from negpy.desktop.baryta.proof import ProofPrinter
+    from negpy.domain.models import WorkspaceConfig
+
+    class Worker(QObject):
+        strip_finished = pyqtSignal(object, object, object)
+        error = pyqtSignal(str)
+
+    class Controller(QObject):
+        strip_requested = pyqtSignal(object)
+
+        def __init__(self):
+            super().__init__()
+            self.render_worker = Worker()
+            self.state = SimpleNamespace(
+                config=WorkspaceConfig(),
+                preview_raw=np.zeros((4, 4, 3), np.float32),
+                current_file_hash="h",
+                test_strip_pending=False,
+                gpu_enabled=False,
+                preview_ir=None,
+                preview_detect=None,
+                preview_orientation=1,
+            )
+            self.tasks = []
+            self.strip_requested.connect(self.tasks.append)
+
+        def _render_memo_key(self, config):
+            return repr(config.exposure)
+
+        def _effective_cam_xyz(self):
+            return None, None
+
+        def display_transform_params(self):
+            from negpy.infrastructure.display.color_spaces import WORKING_COLOR_SPACE
+
+            return WORKING_COLOR_SPACE, None, None
+
+    controller = Controller()
+    return ProofPrinter(controller), controller, replace
+
+
+def test_a_strip_prints_once_per_edit_that_changes_it():
+    import numpy as np
+
+    from negpy.desktop.baryta.proof import DENSITY, GRADE, LADDERS
+
+    printer, controller, replace = _printer()
+    printer.want(DENSITY)
+    assert len(controller.tasks) == 1
+    task = controller.tasks[0]
+    assert task.grid == (1, 5) and [o[DENSITY] for o in task.overrides] == list(LADDERS[DENSITY])
+    assert printer.image() is None
+    controller.render_worker.strip_finished.emit((np.zeros((4, 10, 3), np.float32),) * 4, None, None)
+    assert printer.image() is not None
+    state = controller.state
+    state.config = replace(state.config, exposure=replace(state.config.exposure, density=0.7))
+    printer.refresh()
+    assert len(controller.tasks) == 1 and printer.image() is not None
+    state.config = replace(state.config, exposure=replace(state.config.exposure, grade=95.0))
+    printer.refresh()
+    assert len(controller.tasks) == 2 and printer.image() is None
+    printer.want(GRADE)
+    assert len(controller.tasks) == 2, "one print at a time"
+
+
+def test_a_strip_ignores_results_it_did_not_ask_for():
+    import numpy as np
+
+    printer, controller, _replace = _printer()
+    controller.render_worker.strip_finished.emit((np.zeros((4, 10, 3), np.float32),) * 4, None, None)
+    assert printer.image() is None
+
+
 def test_sub_headers_take_sentence_case_and_keep_acronyms():
     from negpy.desktop.baryta.dress import sentence_case
 

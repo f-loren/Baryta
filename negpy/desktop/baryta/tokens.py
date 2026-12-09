@@ -127,12 +127,33 @@ SWITCH_WIDTH = 44
 SWITCH_HEIGHT = 26
 SWITCH_INSET = 3
 
+TOP_BAR_THUMB = (48, 32)
+RADIUS_THUMB = 4
+QUESTION_BAR_HEIGHT = 72
+QUESTION_CELL = (104, 60)
+RADIUS_QUESTION = 12
+QUESTION_ICON_SIZE = 18
+PANEL_WIDTH = 380
+HISTOGRAM_HEIGHT = 96
+RADIUS_WELL = 8
+SLIDER_ICON_SIZE = 16
+SLIDER_TRACK = 6
+SLIDER_KNOB = 20
+SLIDER_NOTCH = (2, 14)
+EDITED_DOT = 6
+
 SHEET_WIDTH = 720
 SHEET_TOP = 120
 SHEET_PAD = SPACE_XL
 FIELD_LABEL_WIDTH = 110
 PROGRESS_HEIGHT = 6
 TOAST_MS = 2600
+
+
+# The histogram keeps NegPy's channel colors (theme.channel_*_text), the tier that reads on a dark well.
+CHANNEL_COLORS = (_hex("#FF6868"), _hex("#5ADC78"), _hex("#6398FF"))
+# The line between two bands of a test strip, on the photo in either appearance.
+BAND_EDGE = _rgba(0, 0, 0, 0.6)
 
 
 def use(appearance: str) -> None:
