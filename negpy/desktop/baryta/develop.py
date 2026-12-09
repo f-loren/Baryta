@@ -6,7 +6,7 @@ from typing import Callable, Optional
 import numpy as np
 from PyQt6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QIcon, QMouseEvent, QPainter, QPainterPath, QPen
-from PyQt6.QtWidgets import QApplication, QHBoxLayout, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QAbstractSlider, QApplication, QHBoxLayout, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget
 
 from negpy.desktop.auto_sliders import shown_values, stored_value
 from negpy.desktop.baryta import keys, tokens as tk
@@ -866,6 +866,14 @@ class DevelopPage(QWidget):
             return False
         if QApplication.activeWindow() is not self.window():
             return False
+        # Keys go to Develop only while focus is on it: a sheet or the Laboratory keeps its own.
+        focus = QApplication.focusWidget()
+        if (
+            focus is not None
+            and focus is not self.window()
+            and not (focus is self or self.isAncestorOf(focus) or self.top_bar.isAncestorOf(focus))
+        ):
+            return False
         if kind == QEvent.Type.KeyPress and keys.pressed(event, "copy"):
             self.copy_settings()
             return True
@@ -875,7 +883,7 @@ class DevelopPage(QWidget):
         if keys.pressed(event, "toggle_negative_peek"):
             self.controller.toggle_negative_peek(True)
             return True
-        if kind != QEvent.Type.KeyPress or isinstance(QApplication.focusWidget(), (Slider, ColorSquare)):
+        if kind != QEvent.Type.KeyPress or isinstance(QApplication.focusWidget(), (Slider, ColorSquare, QAbstractSlider)):
             return False
         for action, step in (("prev_file", -1), ("next_file", 1)):
             if keys.pressed(event, action):

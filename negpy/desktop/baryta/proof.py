@@ -153,8 +153,9 @@ class ProofPrinter(QObject):
         self.refresh()
 
     def _failed(self, _message: str) -> None:
-        # The next refresh prints again; a strip still on the worker is counted and dropped.
+        # A failed strip never reports back, so nothing stays counted; the next refresh prints again.
         self._pending = None
+        self._in_flight = 0
 
 
 class StripView(QWidget):

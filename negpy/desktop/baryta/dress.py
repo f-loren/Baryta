@@ -230,8 +230,9 @@ class KitPaint(QObject):
             return NEGPY_HANDLE / 2 + (1 - fraction if slider.invertedAppearance() else fraction) * usable
 
         knob = x((slider.value() - slider.minimum()) / span)
+        # NegPy stores _default_pos already mirrored for an inverted slider, as a screen fraction.
         default = getattr(slider, "_default_pos", None)
-        start = x(default) if default is not None else x(0.0)
+        start = NEGPY_HANDLE / 2 + default * usable if default is not None else x(0.0)
         y, h = slider.height() / 2, tk.SLIDER_TRACK
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(t.track)

@@ -109,10 +109,10 @@ class BarytaWindow(QMainWindow):
         self.top.export_button.clicked.connect(self.open_export)
         self.top.find_button.clicked.connect(self.palette.open_sheet)
         self.top.more_button.clicked.connect(self._show_menu)
-        self._shortcuts: list[QShortcut] = []
-        self.bind_keys()
         self.update_notice = UpdateNotice(self, repo)
         self.auto_update = AutoUpdate(self.update_notice, repo)
+        self._shortcuts: list[QShortcut] = []
+        self.bind_keys()
         blend_title_bar(self)
 
         self.top.import_button.clicked.connect(self.import_sheet.open_sheet)
@@ -141,14 +141,9 @@ class BarytaWindow(QMainWindow):
             shortcut.setEnabled(False)
             shortcut.deleteLater()
         self._shortcuts = [
-            QShortcut(QKeySequence(key_for(action)), self, activated=slot)
-            for action, slot in (
-                ("command_palette", self.palette.open_sheet),
-                ("export", self.open_export),
-                ("open_preferences", self.open_preferences),
-                ("import_roll", self.import_sheet.open_sheet),
-            )
-            if key_for(action)
+            QShortcut(QKeySequence(key_for(command.shortcut)), self, activated=command.run)
+            for command in self.commands(cards=False)
+            if command.shortcut and key_for(command.shortcut)
         ]
 
     def showEvent(self, event) -> None:  # noqa: N802

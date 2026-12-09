@@ -420,8 +420,11 @@ class ContactSheetPage(QWidget):
         from negpy.desktop.baryta.develop import paste_rows
 
         clip = self.controller.state.clipboard
-        if clip is None or not self.selected_indices():
+        indices = self.selected_indices()
+        if clip is None or not indices:
             return
+        # Develop narrows the session's selection to the photos it opened; Paste takes the sheet's.
+        self.controller.session.update_selection(indices)
         n = self.controller.session.apply_preset_fields(clip, paste_rows(), "selection", label=tr("Pasted"))
         if n:
             self.controller.request_render()

@@ -427,6 +427,20 @@ def test_a_strip_ignores_results_it_did_not_ask_for():
     assert printer.image() is None
 
 
+def test_a_failed_strip_does_not_stop_the_next_one():
+    import numpy as np
+
+    from negpy.desktop.baryta.proof import DENSITY
+
+    printer, controller, _replace = _printer()
+    printer.want(DENSITY)
+    controller.render_worker.error.emit("boom")
+    printer.refresh()
+    assert len(controller.tasks) == 2
+    controller.render_worker.strip_finished.emit((np.zeros((4, 10, 3), np.float32),) * 4, None, None)
+    assert printer.image() is not None
+
+
 def test_paste_carries_the_look_and_leaves_what_belongs_to_one_frame():
     from negpy.desktop.baryta.develop import paste_rows
 
