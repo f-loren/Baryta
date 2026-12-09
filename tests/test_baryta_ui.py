@@ -237,3 +237,57 @@ def test_a_known_roll_opens_without_converting_again(tmp_path):
     controller.discovery_worker.finished.emit([])
     controller.thumbnail_activity_changed.emit("")
     assert not controller.refreshed and not controller.rigs
+
+
+def test_sub_headers_take_sentence_case_and_keep_acronyms():
+    from negpy.desktop.baryta.dress import sentence_case
+
+    assert sentence_case("LED LEVELS") == "LED levels"
+    assert sentence_case("ESPOSIZIONE FOTOCAMERA") == "Esposizione fotocamera"
+    assert sentence_case("LED-PEGEL", nouns_capitalized=True) == "LED-Pegel"
+
+
+def test_a_device_page_dresses_negpy_rows_and_folds_second_level_settings():
+    from PyQt6.QtCore import QObject, pyqtSignal
+    from PyQt6.QtWidgets import QVBoxLayout, QWidget
+
+    from negpy.desktop.baryta.dress import dress
+    from negpy.desktop.baryta.import_sheet import DevicePage
+    from negpy.desktop.view.styles.templates import field_row, section_subheader
+
+    class Panel(QObject):
+        cards_changed = pyqtSignal()
+
+        def __init__(self):
+            super().__init__()
+            self.footer = QWidget()
+
+    panel = Panel()
+    group = QWidget()
+    rows = QVBoxLayout(group)
+    rows.addLayout(field_row("A very long field name", QWidget()))
+    header = section_subheader("LED LEVELS")
+    rows.addWidget(header)
+    log = QWidget()
+    page = DevicePage(panel, [("Device", group)], [("Diagnostics", "A log", [log])])
+    dress(page)
+    caption = rows.itemAt(0).layout().itemAt(0).widget()
+    assert caption.width() > tk.FIELD_LABEL_WIDTH and caption.alignment() & Qt.AlignmentFlag.AlignLeft
+    assert header.text() == "LED levels"
+    fold = page.folds[0]
+    assert not fold.isHidden() and fold.content.isHidden()
+    fold.setChecked(True)
+    assert not fold.content.isHidden()
+    log.hide()
+    panel.cards_changed.emit()
+    assert fold.isHidden() and fold.content.isHidden()
+
+
+def test_negpy_controls_paint_with_kit_colors_and_get_the_theme_back():
+    from negpy.desktop.baryta.dress import kit_theme
+    from negpy.desktop.view.styles.theme import THEME
+
+    before = THEME.slider_track
+    with kit_theme():
+        assert QColor(THEME.slider_track) == tk.T.track and QColor(THEME.bg_selected) == tk.T.sel
+    assert THEME.slider_track == before
