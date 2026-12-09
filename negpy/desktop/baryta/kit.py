@@ -146,12 +146,20 @@ class Segmented(QWidget):
             self.changed.emit(self._values[index])
 
     def value(self) -> object:
-        return self._values[self._group.checkedId()]
+        index = self._group.checkedId()
+        return self._values[index] if index >= 0 else None
 
     def set_value(self, value: object) -> None:
-        button = self._group.button(self._values.index(value))
-        if not button.isChecked():
-            button.setChecked(True)
+        """Check *value*'s segment; a value with no segment leaves none checked and says nothing."""
+        if value in self._values:
+            self._group.button(self._values.index(value)).setChecked(True)
+            return
+        self._group.blockSignals(True)
+        self._group.setExclusive(False)
+        for button in self._group.buttons():
+            button.setChecked(False)
+        self._group.setExclusive(True)
+        self._group.blockSignals(False)
 
     def paintEvent(self, event) -> None:  # noqa: N802
         p = QPainter(self)
@@ -501,4 +509,44 @@ class Fold(QAbstractButton):
         p.drawText(QRectF(x, 0, right - x, rect.height()), Qt.AlignmentFlag.AlignVCenter, caption)
         icon = "ph.caret-down" if self.isChecked() else "ph.caret-right"
         p.drawPixmap(int(right), int((rect.height() - chevron) / 2), icon_pixmap(icon, tk.T.ink2, chevron))
+        p.end()
+
+
+class Switch(QAbstractButton):
+    """An on/off row: the name on the left, a 44 × 26 switch on the right, as dress paints NegPy's toggles."""
+
+    def __init__(self, text: str, parent=None):
+        super().__init__(parent)
+        self.setText(text)
+        self.setAccessibleName(text)
+        self.setCheckable(True)
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.setFixedHeight(tk.CONTROL_HEIGHT)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        return QSize(QFontMetrics(tk.font()).horizontalAdvance(self.text()) + tk.SPACE_M + tk.SWITCH_WIDTH, tk.CONTROL_HEIGHT)
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        t = tk.T
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if not self.isEnabled():
+            p.setOpacity(0.4)
+        w, h = tk.SWITCH_WIDTH, tk.SWITCH_HEIGHT
+        track = QRectF(self.width() - w - 2, (self.height() - h) / 2, w, h)
+        p.setFont(tk.font())
+        p.setPen(t.ink)
+        p.drawText(QRectF(0, 0, track.left() - tk.SPACE_M, self.height()), Qt.AlignmentFlag.AlignVCenter, self.text())
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(t.ink2 if self.isChecked() else t.track)
+        p.drawRoundedRect(track, h / 2, h / 2)
+        inset = tk.SWITCH_INSET
+        knob = h - 2 * inset
+        p.setBrush(t.ring)
+        p.drawEllipse(QRectF(track.right() - inset - knob if self.isChecked() else track.left() + inset, track.top() + inset, knob, knob))
+        if self.hasFocus():
+            p.setPen(QPen(t.ring, 2))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawRoundedRect(track.adjusted(-3, -3, 3, 3), h / 2 + 3, h / 2 + 3)
         p.end()

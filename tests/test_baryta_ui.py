@@ -247,15 +247,17 @@ def test_the_strips_grow_lighter_or_harder_to_the_right_and_name_grades():
     assert [grade_number(r) for r in LADDERS[GRADE]] == [0, 1, 2, 3, 4]
     assert band_text(GRADE, 95.0) == "Gr 3 · R95"
     assert band_text(DENSITY, 1.0) == "D 1.0" and band_text(DENSITY, 1.02) == "D 1.02"
-    assert LADDERS[DENSITY][nearest_band(DENSITY, 0.75)] == 0.7
+    assert LADDERS[DENSITY][nearest_band(LADDERS[DENSITY], 0.75)] == 0.7
 
 
 def test_next_answers_each_question_with_a_panel_then_the_next_photo():
     from negpy.desktop.baryta.develop import QUESTIONS, next_step
 
     assert next_step(QUESTIONS, "density", 0, 3) == ("contrast", 0)
-    assert next_step(QUESTIONS, "contrast", 0, 3) == ("density", 1)
-    assert next_step(QUESTIONS, "contrast", 2, 3) is None
+    assert next_step(QUESTIONS, "contrast", 0, 3) == ("color", 0)
+    assert next_step(QUESTIONS, "dodging", 0, 3) == ("density", 1)
+    assert next_step(QUESTIONS, "framing", 1, 3) == ("density", 1), "Framing is off the way: Next starts at Density"
+    assert next_step(QUESTIONS, "dodging", 2, 3) is None
 
 
 def test_an_inverted_slider_runs_low_to_the_right_and_resets_on_a_double_click():
@@ -292,15 +294,28 @@ def test_an_inverted_slider_runs_low_to_the_right_and_resets_on_a_double_click()
     assert committed[-2:] == [109.0, 110.0] and not slider.edited()
 
 
-def test_the_question_bar_writes_answers_and_waits_on_questions_without_a_panel():
+def test_the_question_bar_writes_every_answer_and_marks_the_edited_ones():
+    from dataclasses import replace
+
     from negpy.desktop.baryta.develop import QuestionBar
     from negpy.domain.models import WorkspaceConfig
+    from negpy.features.local.models import LocalMask
 
     bar = QuestionBar()
     config = WorkspaceConfig()
     bar.show_answers(config, {"density": 1.02})
     assert bar.cells["density"].answer == "D 1.02" and not bar.cells["density"].edited
-    assert bar.cells["contrast"].isEnabled() and not bar.cells["framing"].isEnabled()
+    assert all(cell.isEnabled() for cell in bar.cells.values())
+    assert bar.cells["color"].answer == "Y 0 · M 0" and not bar.cells["color"].edited
+    edited = replace(
+        config,
+        exposure=replace(config.exposure, wb_yellow=0.2, shadow_magenta=-0.1),
+        retouch=replace(config.retouch, dust_remove=True),
+        local=replace(config.local, masks=(LocalMask(), LocalMask())),
+    )
+    bar.show_answers(edited, {})
+    assert bar.cells["color"].answer == "Y +4 · M 0" and bar.cells["color"].edited, "a shadow filter edits Color too"
+    assert bar.cells["cleanup"].edited and bar.cells["dodging"].answer == "2"
     bar.open("contrast")
     assert bar.cells["contrast"].isChecked() and not bar.cells["density"].isChecked()
     bar.show_next(("contrast", 0), 0)
@@ -410,6 +425,82 @@ def test_a_strip_ignores_results_it_did_not_ask_for():
     printer, controller, _replace = _printer()
     controller.render_worker.strip_finished.emit((np.zeros((4, 10, 3), np.float32),) * 4, None, None)
     assert printer.image() is None
+
+
+def test_paste_carries_the_look_and_leaves_what_belongs_to_one_frame():
+    from negpy.desktop.baryta.develop import paste_rows
+
+    fields = {(row.section, f) for row in paste_rows() for f in row.fields}
+    for kept in (("exposure", "density"), ("exposure", "grade"), ("exposure", "wb_yellow"), ("exposure", "paper_profile")):
+        assert kept in fields
+    assert ("geometry", "autocrop_ratio") not in fields and ("retouch", "dust_remove") in fields
+    for own in ("crop_rect", "rotation", "manual_dust_spots", "masks", "local_floors"):
+        assert not any(f == own for _section, f in fields), own
+
+
+def test_the_color_square_moves_by_one_unit_and_resets_on_a_double_click():
+    from PyQt6.QtCore import QPointF
+    from PyQt6.QtGui import QKeyEvent, QMouseEvent
+
+    from negpy.desktop.baryta.questions import CC_STEP, ColorSquare, filters_text
+
+    square = ColorSquare()
+    square.resize(348, 348)
+    committed = []
+    square.committed.connect(lambda y, m: committed.append((round(y, 4), round(m, 4))))
+    square.keyPressEvent(QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Right, Qt.KeyboardModifier.NoModifier))
+    square.keyPressEvent(QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Down, Qt.KeyboardModifier.NoModifier))
+    assert committed[-1] == (CC_STEP, -CC_STEP) and filters_text(square.yellow, square.magenta) == "Y +1 · M −1"
+    moved = []
+    square.moved.connect(lambda y, m: moved.append((y, m)))
+    corner = QPointF(347, 1)
+    square.mousePressEvent(
+        QMouseEvent(
+            QMouseEvent.Type.MouseButtonPress,
+            corner,
+            corner,
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.LeftButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+    )
+    assert moved[-1][0] > 0.9 and moved[-1][1] > 0.9, "top right is yellow and magenta"
+    square.mouseDoubleClickEvent(
+        QMouseEvent(
+            QMouseEvent.Type.MouseButtonDblClick,
+            corner,
+            corner,
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.LeftButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+    )
+    assert committed[-1] == (0.0, 0.0)
+
+
+def test_a_segmented_value_with_no_segment_leaves_none_chosen():
+    from negpy.desktop.baryta.kit import Segmented
+
+    seg = Segmented([("a", "A", ""), ("b", "B", "")])
+    said = []
+    seg.changed.connect(said.append)
+    seg.set_value("b")
+    assert seg.value() == "b" and said == ["b"]
+    seg.set_value("z")
+    assert seg.value() is None and said == ["b"]
+
+
+def test_the_paper_strip_prints_each_paper_of_the_film():
+    from negpy.desktop.baryta.proof import PAPER, band_text, nearest_band
+
+    printer, controller, _replace = _printer()
+    controller.paper_strip_keys = lambda: ["neutral", "ilford_fb_classic"]
+    printer.want(PAPER)
+    task = controller.tasks[-1]
+    assert task.grid == (1, 2) and [o[PAPER] for o in task.overrides] == ["neutral", "ilford_fb_classic"]
+    assert band_text(PAPER, "ilford_fb_classic") == "MG FB"
+    assert nearest_band(("neutral", "ilford_fb_classic"), "ilford_fb_classic") == 1
+    assert nearest_band(("neutral",), "gone") == -1
 
 
 def test_sub_headers_take_sentence_case_and_keep_acronyms():
