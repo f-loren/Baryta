@@ -4,12 +4,16 @@ The controls, their order inside a group and their logic stay NegPy's, so a new 
 reaches Baryta by itself. Baryta sets the groups, the folds and the look.
 """
 
-from PyQt6.QtCore import QEvent, QObject, QRectF, Qt
-from PyQt6.QtGui import QFontMetrics, QPainter, QPen
-from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from contextlib import contextmanager
+
+from PyQt6.QtCore import QEvent, QObject, QRectF, QSize, Qt
+from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPen
+from PyQt6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QSlider, QWidget
 
 from negpy.desktop.baryta import tokens as tk
 from negpy.desktop.baryta.kit import icon_pixmap
+from negpy.desktop.view.styles.theme import THEME
+from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.step_combo import StepCombo
 from negpy.desktop.view.styles.templates import FieldLabel
 from negpy.kernel.system.i18n import language
@@ -50,6 +54,10 @@ QLineEdit, QComboBox:editable {{ background: {c(t.field)}; color: {c(t.ink)}; bo
     font-size: {tk.FONT_BASE}px; }}
 QLineEdit:focus, QComboBox:editable:focus {{ border: 1px solid {c(t.ring)}; }}
 QAbstractSpinBox QLineEdit, QComboBox QLineEdit {{ background: transparent; border: none; padding: 0px; min-height: 0px; }}
+QSlider::handle:horizontal {{ background: {c(t.ring)}; border: 2px solid {c(t.label)}; }}
+QSlider::handle:horizontal:hover, QSlider::handle:horizontal:pressed {{ background: {c(t.ring)}; }}
+QComboBox:editable::drop-down {{ border: none; width: {tk.CONTROL_HEIGHT}px; }}
+QComboBox::down-arrow {{ image: none; width: 0px; height: 0px; }}
 QLabel[hint] {{ font-size: {tk.FONT_CAPTION}px; background: transparent; }}
 QLabel[hint="muted"] {{ color: {c(t.ink3)}; }}
 """
@@ -79,6 +87,16 @@ def dress(root: QWidget) -> None:
                 f"color: {tk.css(tk.T.ink)}; background: transparent; font-size: {tk.FONT_BASE}px;"
                 f" font-weight: 600; margin-top: {tk.SPACE_S}px;"
             )
+    paint = root.findChild(KitPaint) or KitPaint(root)
+    for widget in [*root.findChildren(QSlider), *root.findChildren(SegmentedChoice)]:
+        widget.installEventFilter(paint)
+    for combo in root.findChildren(QComboBox):
+        if combo.isEditable():
+            combo.installEventFilter(paint)
+    for button in root.findChildren(QPushButton):
+        # An on/off button with a name becomes a switch row; scan_btn's checked state is NegPy's.
+        if button.isCheckable() and button.text().strip() and button.objectName() != "scan_btn":
+            button.installEventFilter(paint)
     look = root.findChild(ChoiceLook) or ChoiceLook(root)
     for combo in root.findChildren(StepCombo):
         combo.installEventFilter(look)
@@ -142,6 +160,100 @@ def _row_of(label: QWidget, layout) -> object:
     return None
 
 
+def _hex(color: QColor) -> str:
+    return color.name(QColor.NameFormat.HexArgb)
+
+
+@contextmanager
+def kit_theme():
+    """NegPy's theme tokens set to the kit's colors while a NegPy control paints itself."""
+    t = tk.T
+    swap = {
+        "text_primary": _hex(t.ink),
+        "text_secondary": _hex(t.ink2),
+        "text_hint": _hex(t.ink3),
+        "text_muted": _hex(t.ink3),
+        "slider_track": _hex(t.track),
+        "slider_fill": _hex(t.ink2),
+        "border_input": _hex(t.track),
+        "bg_input": _hex(t.rail),
+        "bg_selected": _hex(t.sel),
+        "bg_header": _hex(t.ctl),
+        "surface_hover_faint": _hex(t.ctl),
+        "border_focus": _hex(t.ring),
+        "mark_edited": _hex(t.accent),
+        "radius_lg": tk.SEGMENT_HEIGHT // 2,
+    }
+    saved = {key: getattr(THEME, key) for key in swap}
+    for key, value in swap.items():
+        object.__setattr__(THEME, key, value)
+    try:
+        yield
+    finally:
+        for key, value in saved.items():
+            object.__setattr__(THEME, key, value)
+
+
+class KitPaint(QObject):
+    """Repaints NegPy controls under *root* with the kit's colors, and every on/off button as a switch row."""
+
+    def eventFilter(self, widget, event) -> bool:  # noqa: N802
+        if event.type() != QEvent.Type.Paint:
+            return False
+        if isinstance(widget, QPushButton):
+            self._switch_row(widget)
+            return True
+        with kit_theme():
+            widget.paintEvent(event)
+        if isinstance(widget, QComboBox):
+            self._chevron(widget)
+        return True
+
+    @staticmethod
+    def _chevron(combo) -> None:
+        p = QPainter(combo)
+        icon = tk.FOLD_ICON_SIZE
+        if not combo.isEnabled():
+            p.setOpacity(0.4)
+        p.drawPixmap(combo.width() - tk.SPACE_M - icon, (combo.height() - icon) // 2, icon_pixmap("ph.caret-down", tk.T.ink2, icon))
+        p.end()
+
+    @staticmethod
+    def _switch_row(button) -> None:
+        t = tk.T
+        p = QPainter(button)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if not button.isEnabled():
+            p.setOpacity(0.4)
+        rect = QRectF(button.rect())
+        radius = rect.height() / 2
+        p.setPen(QPen(t.ring, 2) if button.hasFocus() else Qt.PenStyle.NoPen)
+        p.setBrush(t.ctlh if button.underMouse() and button.isEnabled() else t.ctl)
+        p.drawRoundedRect(rect.adjusted(1, 1, -1, -1), radius - 1, radius - 1)
+        x = rect.left() + tk.SPACE_L
+        if not button.icon().isNull():
+            size = QSize(tk.ICON_SIZE, tk.ICON_SIZE)
+            pix = button.icon().pixmap(
+                size, mode=button.icon().Mode.Normal, state=button.icon().State.On if button.isChecked() else button.icon().State.Off
+            )
+            p.drawPixmap(int(x), int(rect.center().y() - tk.ICON_SIZE / 2), pix)
+            x += tk.ICON_SIZE + tk.SPACE_S
+        sw, sh = tk.SWITCH_WIDTH, tk.SWITCH_HEIGHT
+        track = QRectF(rect.right() - tk.SPACE_S - sw, rect.center().y() - sh / 2, sw, sh)
+        p.setPen(t.ink)
+        p.setFont(tk.font(tk.FONT_BASE))
+        text = p.fontMetrics().elidedText(button.text().strip(), Qt.TextElideMode.ElideRight, int(track.left() - tk.SPACE_S - x))
+        p.drawText(QRectF(x, rect.top(), track.left() - x, rect.height()), Qt.AlignmentFlag.AlignVCenter, text)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(t.ink2 if button.isChecked() else t.track)
+        p.drawRoundedRect(track, sh / 2, sh / 2)
+        knob = sh - 2 * tk.SWITCH_INSET
+        kx = track.right() - tk.SWITCH_INSET - knob if button.isChecked() else track.left() + tk.SWITCH_INSET
+        p.setBrush(t.ring)
+        p.drawEllipse(QRectF(kx, track.top() + tk.SWITCH_INSET, knob, knob))
+        p.end()
+
+
 def cards_qss() -> str:
     """The card rules on top of ``sheet_qss``: a card header is the kit's fold row."""
     t, c = tk.T, tk.css
@@ -154,11 +266,9 @@ QFrame#collapsible_content {{ background: transparent; border: none; }}
 
 
 def dress_cards(root: QWidget) -> None:
-    """``dress`` for NegPy's cards: fold-row headers, the kit's segments, sliders and switches."""
+    """``dress`` for NegPy's cards: fold-row headers, sentence-case folds and sub-headers, switches only for settings."""
     from negpy.desktop.view.widgets.collapsible import CollapsibleSection
     from negpy.desktop.view.widgets.fold import FoldButton
-    from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
-    from negpy.desktop.view.widgets.sliders import _NoScrollSlider
 
     dress(root)
     root.setStyleSheet(sheet_qss() + cards_qss())
@@ -175,172 +285,30 @@ def dress_cards(root: QWidget) -> None:
         button.setText(sentence_case(button.text(), nouns_capitalized=german))
         button._font = tk.font(tk.FONT_BASE, True)
         button.updateGeometry()
-    looks = root.findChild(CardLook) or CardLook(root)
-    for widget in root.findChildren(SegmentedChoice) + root.findChildren(_NoScrollSlider):
-        widget.installEventFilter(looks)
+    paint = root.findChild(KitPaint)
     for button in root.findChildren(QPushButton):
-        # A toggle with a row of its own is a setting, on or off: the kit's switch. A toggle among others arms a tool.
+        # A toggle that shares its row with others arms a tool: it stays a pill, never a switch.
         row = _row_of(button, QWidget.layout(button.parentWidget()))
-        widgets = 0 if row is None else sum(1 for i in range(row.count()) if row.itemAt(i).widget() is not None)
-        alone = isinstance(row, QVBoxLayout) or (isinstance(row, QHBoxLayout) and widgets == 1)
-        if button.isCheckable() and button.text() and alone:
-            button.setProperty("switch", True)
-            button.installEventFilter(looks)
-            button.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        if isinstance(row, QHBoxLayout) and sum(1 for i in range(row.count()) if row.itemAt(i).widget() is not None) > 1:
+            button.removeEventFilter(paint)
+        else:
+            button.setProperty("switch", button.isCheckable() and bool(button.text().strip()))
+    case = root.findChild(SubheaderCase) or SubheaderCase(root)
     for lbl in root.findChildren(QLabel):
         if "margin-top" in lbl.styleSheet() and not isinstance(lbl, FieldLabel):
-            lbl.installEventFilter(looks)
+            lbl.installEventFilter(case)
 
 
-FILTER_SLIDERS = {"cyan_slider", "magenta_slider", "yellow_slider"}
+class SubheaderCase(QObject):
+    """Paints a sub-header in sentence case, also after NegPy sets its all-caps text again (a count in it)."""
 
-
-class CardLook(QObject):
-    """Paints NegPy's segmented choices, slider tracks and on/off toggles as the kit draws them."""
-
-    def eventFilter(self, widget, event) -> bool:  # noqa: N802
+    def eventFilter(self, lbl, event) -> bool:  # noqa: N802
         if event.type() != QEvent.Type.Paint:
             return False
-        from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
-
-        if isinstance(widget, SegmentedChoice):
-            self._segments(widget)
-        elif isinstance(widget, QLabel):
-            self._subheader(widget)
-        elif isinstance(widget, QPushButton):
-            self._switch(widget)
-        else:
-            self._slider(widget, event)
-        return True
-
-    def _segments(self, choice) -> None:
-        t = tk.T
-        p = QPainter(choice)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        live = choice.isEnabled()
-        if not live:
-            p.setOpacity(0.4)
-        rect = QRectF(choice.rect())
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(t.rail)
-        p.drawRoundedRect(rect, rect.height() / 2, rect.height() / 2)
-        segments = choice._segments()
-        if segments:
-            chip = QRectF(segments[choice.currentIndex()]).adjusted(2, 2, -2, -2)
-            if choice._slide.state() == choice._slide.State.Running:
-                chip.moveLeft(choice._chip_x + 2)
-            p.setBrush(t.sel)
-            p.drawRoundedRect(chip, chip.height() / 2, chip.height() / 2)
-        for i, (r, (icon_name, text, *_color)) in enumerate(zip(segments, choice._choices)):
-            current = i == choice.currentIndex()
-            usable = live and choice.is_choice_enabled(i)
-            ink = t.ink if current or (usable and i == choice._hover) else (t.ink2 if usable else t.ink3)
-            if i in choice._icon_only:
-                size = tk.ICON_SIZE
-                p.drawPixmap(int(r.center().x() - size / 2), int(r.center().y() - size / 2), icon_pixmap(icon_name, ink, size))
-            else:
-                font = tk.font(tk.FONT_BASE, current)
-                p.setFont(font)
-                p.setPen(ink)
-                label = QFontMetrics(font).elidedText(text, Qt.TextElideMode.ElideRight, int(r.width()) - 2 * tk.SPACE_S)
-                p.drawText(r, Qt.AlignmentFlag.AlignCenter, label)
-            if choice.is_edited(i):
-                p.setPen(Qt.PenStyle.NoPen)
-                p.setBrush(t.accent)
-                p.drawEllipse(QRectF(r.right() - tk.EDITED_DOT - tk.SPACE_S, r.top() + tk.SPACE_S, tk.EDITED_DOT, tk.EDITED_DOT))
-        p.end()
-
-    def _subheader(self, lbl) -> None:
-        """A sub-header in sentence case, also after NegPy sets its all-caps text again (a count in it)."""
         p = QPainter(lbl)
         p.setFont(tk.font(tk.FONT_BASE, True))
         p.setPen(tk.T.ink if lbl.isEnabled() else tk.T.ink3)
-        rect = lbl.contentsRect()
-        p.drawText(
-            rect,
-            int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap),
-            sentence_case(lbl.text(), nouns_capitalized=language() == "de"),
-        )
+        flags = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap
+        p.drawText(lbl.contentsRect(), int(flags), sentence_case(lbl.text(), nouns_capitalized=language() == "de"))
         p.end()
-
-    def _switch(self, button) -> None:
-        """An on/off toggle: its icon and name at the left, the kit's switch at the right."""
-        t = tk.T
-        p = QPainter(button)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        if not button.isEnabled():
-            p.setOpacity(0.4)
-        rect = QRectF(button.rect())
-        if button.underMouse() and button.isEnabled():
-            p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(t.ctl)
-            p.drawRoundedRect(rect, tk.RADIUS_FIELD, tk.RADIUS_FIELD)
-        w, h = tk.SWITCH
-        track = QRectF(rect.right() - w - tk.SPACE_XS, rect.center().y() - h / 2, w, h)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(t.ink3 if button.isChecked() else t.track)
-        p.drawRoundedRect(track, h / 2, h / 2)
-        knob = h - 6
-        x = track.right() - 3 - knob if button.isChecked() else track.left() + 3
-        p.setBrush(t.ring)
-        p.drawEllipse(QRectF(x, track.top() + 3, knob, knob))
-        x = tk.SPACE_XS
-        if not button.icon().isNull():
-            size = tk.SLIDER_ICON_SIZE
-            p.drawPixmap(int(x), int(rect.center().y() - size / 2), button.icon().pixmap(size, size))
-            x += size + tk.SPACE_S
-        font = tk.font(tk.FONT_BASE)
-        p.setFont(font)
-        p.setPen(t.ink)
-        room = int(track.left() - tk.SPACE_S - x)
-        p.drawText(
-            QRectF(x, 0, room, rect.height()),
-            Qt.AlignmentFlag.AlignVCenter,
-            QFontMetrics(font).elidedText(button.text().strip(), Qt.TextElideMode.ElideRight, room),
-        )
-        if button.hasFocus():
-            p.setPen(QPen(t.ring, 2))
-            p.setBrush(Qt.BrushStyle.NoBrush)
-            p.drawRoundedRect(rect.adjusted(1, 1, -1, -1), tk.RADIUS_FIELD, tk.RADIUS_FIELD)
-        p.end()
-
-    def _slider(self, slider, event) -> None:
-        """The kit's track, fill and notch; the kit's knob, or NegPy's where it carries a hue."""
-        from PyQt6.QtWidgets import QSlider, QStyle
-
-        t = tk.T
-        knob = tk.SLIDER_KNOB
-        usable = slider.width() - knob
-        x = knob / 2 + QStyle.sliderPositionFromValue(
-            slider.minimum(), slider.maximum(), slider.value(), usable, slider.invertedAppearance()
-        )
-        default = slider._default_pos
-        start = knob / 2 + (default if default is not None else 0.0) * usable
-        y = slider.height() / 2
-        th = tk.SLIDER_TRACK
-        p = QPainter(slider)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        if not slider.isEnabled():
-            p.setOpacity(0.4)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(t.track)
-        p.drawRoundedRect(QRectF(0, y - th / 2, slider.width(), th), th / 2, th / 2)
-        p.setBrush(t.ink2)
-        p.drawRoundedRect(QRectF(min(start, x), y - th / 2, abs(x - start), th), th / 2, th / 2)
-        if default is not None:
-            notch_w, notch_h = tk.SLIDER_NOTCH
-            p.setBrush(t.ink)
-            p.drawRect(QRectF(start - notch_w / 2, y - notch_h / 2, notch_w, notch_h))
-        # A hue (temperature, tint) sets the knob in its own sheet; a filter in its name (modern_dark.qss).
-        hue = bool(slider.styleSheet()) or slider.objectName() in FILTER_SLIDERS
-        if not hue:
-            p.setPen(QPen(t.well, 1.5))
-            p.setBrush(t.ring)
-            p.drawEllipse(QRectF(x - knob / 2, y - knob / 2, knob, knob))
-        if slider.hasFocus():
-            p.setPen(QPen(t.ring, 2))
-            p.setBrush(Qt.BrushStyle.NoBrush)
-            p.drawEllipse(QRectF(x - knob / 2 - 3, y - knob / 2 - 3, knob + 6, knob + 6))
-        p.end()
-        if hue:
-            QSlider.paintEvent(slider, event)
+        return True

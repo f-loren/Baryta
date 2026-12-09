@@ -8,9 +8,9 @@ from PyQt6.QtGui import QIcon, QKeySequence, QShortcut
 from PyQt6.QtWidgets import QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLayout, QWidget
 
 from negpy.desktop.baryta import tokens as tk
+from negpy.desktop.baryta.develop import DevelopPage
 from negpy.desktop.baryta.commands import Command, CommandPalette, build_menu
 from negpy.desktop.baryta.export_sheet import ExportSheet
-from negpy.desktop.baryta.develop import DevelopPage
 from negpy.desktop.baryta.ground import Ground
 from negpy.desktop.baryta.import_sheet import ImportSheet
 from negpy.desktop.baryta.kit import Pill, Toast, label
@@ -113,12 +113,12 @@ class BarytaWindow(QMainWindow):
         self.develop.back_requested.connect(lambda: self.show_place(self.contact_sheet))
         # A roll opens on all its frames with nothing selected; its kept and rejected marks stay.
         self.import_sheet.finished.connect(lambda: self.contact_sheet.marks.set_value(ALL))
+        self.import_sheet.finished.connect(lambda: self.show_place(self.contact_sheet))
+        self.import_sheet.shown.connect(self.contact_sheet.set_covered)
         for sheet in (self.import_sheet, self.export_sheet, self.palette):
             sheet.shown.connect(self.contact_sheet.set_covered)
             # Focus goes back to the photos, so P, X and the arrows work again at once.
             sheet.shown.connect(lambda on: on or self.contact_sheet.sheet.setFocus())
-        self.import_sheet.finished.connect(lambda: self.show_place(self.contact_sheet))
-        self.import_sheet.shown.connect(self.contact_sheet.set_covered)
         session = controller.session
         session.files_changed.connect(self._refresh_title)
         session.asset_model.dataChanged.connect(lambda *_args: self._refresh_ground())

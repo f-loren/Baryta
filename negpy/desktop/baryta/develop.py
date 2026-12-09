@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import QApplication, QHBoxLayout, QSizePolicy, QStackedWidg
 
 from negpy.desktop.auto_sliders import shown_values, stored_value
 from negpy.desktop.baryta import tokens as tk
-from negpy.desktop.baryta.kit import Glass, Pill, Slider, icon_pixmap, label
+from negpy.desktop.baryta.kit import Glass, Pill, Segmented, Slider, icon_pixmap, label
 from negpy.desktop.baryta.proof import DENSITY, GRADE, LADDERS, ProofPrinter, StripView, band_text, density_text, grade_text, nearest_band
 from negpy.features.exposure.analysis import RING_CC_PER_UNIT, output_histogram
 from negpy.features.exposure.auto_sliders import NEUTRAL
@@ -189,6 +189,18 @@ class QuestionBar(Glass):
         for cell_key, cell in self.cells.items():
             cell.setChecked(cell_key == key)
 
+    def show_next(self, step: Optional[tuple[str, int]], photo: int) -> None:
+        """Next names where it goes: the next question, or the next photo."""
+        if step is None:
+            text = tr("Next")
+        elif step[1] != photo:
+            text = tr("Next: photo {n}", n=step[1] + 1)
+        else:
+            text = tr("Next: {step}", step=self.cells[step[0]].question.name)
+        self.next.setText(text)
+        self.next.setAccessibleName(text)
+        self.next.updateGeometry()
+
     def show_answers(self, config, shown: dict) -> None:
         for cell in self.cells.values():
             cell.set_answer(cell.question.answer(config, shown), cell.question.changed(config))
@@ -205,9 +217,12 @@ class QuestionPanel(Glass):
         self.title = label(size=tk.FONT_TITLE, bold=True)
         self.help = label(tr("Which band is right? Click it on the print."), color=tk.T.ink2)
         self.help.setWordWrap(True)
+        self.view = Segmented([(True, tr("Strip"), ""), (False, tr("Whole Photo"), "")], small=True)
+        self.view.setToolTip(tr("Show the test strip or the whole photo"))
         body.addWidget(self.title)
         body.addWidget(self.help)
-        body.addSpacing(tk.SPACE_S)
+        body.addWidget(self.view)
+        body.addSpacing(tk.SPACE_XS)
         self.sliders = {
             DENSITY: Slider(tr("Print Density"), "ph.sun", *DENSITY_RANGE, step=0.01, text=density_text, inverted=True),
             GRADE: Slider(tr("Paper grade"), "ph.circle-half", *GRADE_RANGE, step=1.0, text=grade_text, inverted=True),
@@ -216,6 +231,9 @@ class QuestionPanel(Glass):
         self.sliders[GRADE].setToolTip(tr("How hard the paper prints: move it right for more contrast."))
         for slider in self.sliders.values():
             body.addWidget(slider)
+        self.hint = label(size=tk.FONT_CAPTION, color=tk.T.ink2)
+        self.hint.setWordWrap(True)
+        body.addWidget(self.hint)
         self.setFixedWidth(tk.PANEL_WIDTH)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Maximum)
 
@@ -223,6 +241,33 @@ class QuestionPanel(Glass):
         self.title.setText(question.name)
         for field, slider in self.sliders.items():
             slider.setVisible(field == question.field)
+
+
+class Easel(QWidget):
+    """The opaque stage gray the photo lies on; the question panel and the histogram float over it."""
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(tk.T.stage)
+        p.drawRoundedRect(QRectF(self.rect()), tk.RADIUS_PANEL, tk.RADIUS_PANEL)
+        p.end()
+
+
+def draw_tag(p: QPainter, area: QRectF, text: str) -> None:
+    """A view's name on the photo's top left corner, as the Negative and Before views show it."""
+    p.save()
+    p.setFont(tk.font(tk.FONT_CAPTION, True))
+    fm = p.fontMetrics()
+    w, h = fm.horizontalAdvance(text) + 2 * tk.SPACE_M, fm.height() + tk.SPACE_S
+    tag = QRectF(area.left() + tk.SPACE_M, area.top() + tk.SPACE_M, w, h)
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(tk.T.label)
+    p.drawRoundedRect(tag, h / 2, h / 2)
+    p.setPen(tk.T.ink)
+    p.drawText(tag, Qt.AlignmentFlag.AlignCenter, text)
+    p.restore()
 
 
 class Histogram(Glass):
@@ -283,10 +328,17 @@ class SelectionStrip(QWidget):
         self.frames: list[int] = []
         self.current = 0
         self.setFixedHeight(tk.TOP_BAR_THUMB[1] + 4)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        self.setMinimumWidth(tk.TOP_BAR_THUMB[0] + 4)
         self.setAccessibleName(tr("Selection"))
 
+    def sizeHint(self) -> QSize:  # noqa: N802
+        n = max(1, len(self.frames))
+        return QSize(n * (tk.TOP_BAR_THUMB[0] + tk.SPACE_XS) - tk.SPACE_XS + 4, self.height())
+
     def show_frames(self, frames: list[int], current: int) -> None:
+        if len(frames) != len(self.frames):
+            self.updateGeometry()
         self.frames, self.current = frames, current
         self.update()
 
@@ -348,12 +400,12 @@ class DevelopBar(QWidget):
         self.back = Pill(tr("Contact Sheet"), kind="flat", icon="ph.caret-left")
         self.back.setToolTip(tr("Go back to the contact sheet"))
         row.addWidget(self.back)
-        row.addSpacing(tk.SPACE_L)
+        row.addStretch(1)
         self.strip = SelectionStrip(controller)
-        row.addWidget(self.strip, 1)
+        row.addWidget(self.strip)
         self.count = label(size=tk.FONT_CAPTION, color=tk.T.ink3)
         row.addWidget(self.count)
-        row.addStretch(0)
+        row.addStretch(1)
         self.undo = Pill(icon="ph.arrow-counter-clockwise")
         self.undo.setAccessibleName(tr("Undo"))
         self.undo.setToolTip(tr("Undo the last change to this photo"))
@@ -362,7 +414,7 @@ class DevelopBar(QWidget):
         self.redo.setToolTip(tr("Redo the change you undid"))
         self.compare = Pill(tr("Before / After"), icon="ph.columns")
         self.compare.setCheckable(True)
-        self.compare.setToolTip(tr("Show the photo before and after your changes side by side"))
+        self.compare.setToolTip(tr("Show the photo as it was before your changes"))
         for button in (self.undo, self.redo, self.compare):
             row.addWidget(button)
 
@@ -395,7 +447,9 @@ class DevelopPage(QWidget):
         self.photo.addWidget(self.canvas)
         self.photo.addWidget(self.strip_view)
 
-        self.table = Glass()
+        self._view_strip = True
+        self._dress_canvas()
+        self.table = Easel()
         inside = QHBoxLayout(self.table)
         inside.setContentsMargins(tk.SPACE_L, tk.SPACE_L, tk.SPACE_L, tk.SPACE_L)
         inside.setSpacing(tk.SPACE_L)
@@ -425,6 +479,7 @@ class DevelopPage(QWidget):
         self.bar.opened.connect(self.open_question)
         self.bar.next.clicked.connect(self.advance)
         self.strip_view.picked.connect(self._pick_band)
+        self.panel.view.changed.connect(self._set_view)
         for field, slider in self.panel.sliders.items():
             slider.moved.connect(lambda value, f=field: self._set_shown(f, value, persist=False, dragging=True))
             slider.committed.connect(lambda value, f=field: self._set_shown(f, value, persist=True))
@@ -437,10 +492,10 @@ class DevelopPage(QWidget):
         # Only a real render of the open photo: a remembered frame lands before its preview buffers do.
         controller.metrics_available.connect(lambda _metrics: self._print_strip())
         controller.compare_frame_ready.connect(self.canvas.refresh_compare)
-        controller.compare_changed.connect(self._compare_changed)
+        controller.compare_hold_changed.connect(self._before_changed)
         controller.negative_peek_changed.connect(self._peek_changed)
         session.history_changed.connect(self._sync)
-        session.file_selected.connect(lambda _path: self._sync())
+        session.file_selected.connect(self._photo_changed)
         QApplication.instance().installEventFilter(self)
         # The page holds the keyboard, so a cell or a slider takes focus only when the user moves it there.
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
@@ -487,7 +542,26 @@ class DevelopPage(QWidget):
 
     def _print_strip(self) -> None:
         # A hidden page prints nothing: the photo may have opened from the contact sheet only.
-        self.printer.want(self.question.field if self.isVisible() else None)
+        self.printer.want(self.question.field if self.isVisible() and self._view_strip else None)
+
+    def _dress_canvas(self) -> None:
+        overlay = self.canvas.overlay
+
+        def before(p: QPainter) -> None:
+            image, target = overlay._compare_before_qimage(), overlay._content_view_rect()
+            if image is not None and not target.isEmpty():
+                p.drawImage(target, image, overlay._compare_before_src(image))
+                draw_tag(p, target, tr("Before"))
+
+        # shortcut: NegPy's view badges are private overlay methods, replaced on this canvas only;
+        # tests/test_baryta_ui.py fails when NegPy renames them.
+        overlay._draw_peek_badge = lambda p: draw_tag(p, overlay._content_view_rect(), tr("Negative"))
+        overlay._draw_compare_hold = before
+
+    def _set_view(self, strip: object) -> None:
+        self._view_strip = bool(strip)
+        self._print_strip()
+        self._sync_photo()
 
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
@@ -496,11 +570,21 @@ class DevelopPage(QWidget):
     def hideEvent(self, event) -> None:  # noqa: N802
         super().hideEvent(event)
         self.controller.toggle_negative_peek(False)
+        self.controller.end_compare_hold()
 
     def _toggle_compare(self) -> None:
-        self.controller.toggle_compare()
-        # A photo still loading refuses the split and says nothing.
-        self.top_bar.compare.setChecked(self.controller.state.compare_mode)
+        """Before shows the whole photo as it was, until a second click, the next photo or N."""
+        controller = self.controller
+        if controller.state.compare_hold:
+            controller.end_compare_hold()
+        else:
+            controller.begin_compare_hold()
+        # A photo still loading refuses it and says nothing.
+        self.top_bar.compare.setChecked(controller.state.compare_hold)
+
+    def _photo_changed(self, _path=None) -> None:
+        self.controller.end_compare_hold()
+        self._sync()
 
     def _set_shown(self, field: str, shown: float, persist: bool, dragging: bool = False) -> None:
         # While the knob travels the photo shows instead of the strip, which ignores its own field.
@@ -524,10 +608,18 @@ class DevelopPage(QWidget):
         config, meters = state.config, self._meters()
         shown = shown_values(config, meters)
         self.bar.show_answers(config, shown)
+        defaults = {}
         for field, slider in self.panel.sliders.items():
             neutral = replace(config, exposure=replace(config.exposure, **{field: NEUTRAL[field]}))
-            slider.set_value(_shown(config, shown, field), _shown(neutral, shown_values(neutral, meters), field))
+            defaults[field] = _shown(neutral, shown_values(neutral, meters), field)
+            slider.set_value(_shown(config, shown, field), defaults[field])
+        if self.question.field == DENSITY:
+            hint = tr("Meter neutral: {value}. Lighter to the right, like the strip.", value=density_text(defaults[DENSITY]))
+        else:
+            hint = tr("Harder to the right. Density stays {value}.", value=density_text(_shown(config, shown, DENSITY)))
+        self.panel.hint.setText(hint)
         index = self.photo_index()
+        self.bar.show_next(next_step(QUESTIONS, self.question.key, index, len(self.frames)), index)
         self.top_bar.strip.show_frames(self.frames, index)
         self.top_bar.count.setText(tr("Photo {n} of {total} selected", n=index + 1, total=len(self.frames)) if self.frames else "")
         self.top_bar.undo.setEnabled(state.undo_index > 0)
@@ -550,19 +642,22 @@ class DevelopPage(QWidget):
         self._sync_photo()
 
     def _sync_photo(self) -> None:
-        """The strip stands in for the photo, except while N shows the negative or Before / After is on."""
+        """The strip stands in for the photo, unless Whole Photo, N, Before or a moving knob asks for the photo."""
         state = self.controller.state
-        strip = self.question.field is not None and not (state.negative_peek or state.compare_mode or self._dragging)
+        busy = state.negative_peek or state.compare_hold or self._dragging
+        strip = self.question.field is not None and self._view_strip and not busy
         self.photo.setCurrentWidget(self.strip_view if strip else self.canvas)
 
     def _peek_changed(self, on: bool) -> None:
+        if on:
+            self.controller.end_compare_hold()
         # The negative has no print histogram, and its render brings no new one.
         self.histogram.setVisible(not on)
         self._sync_photo()
 
-    def _compare_changed(self, on: bool) -> None:
+    def _before_changed(self, on: bool) -> None:
         self.top_bar.compare.setChecked(on)
-        self.canvas.refresh_compare()
+        self.canvas.overlay.update()
         self._sync_photo()
 
     def _image_updated(self) -> None:

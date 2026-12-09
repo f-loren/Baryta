@@ -239,50 +239,6 @@ def test_a_known_roll_opens_without_converting_again(tmp_path):
     assert not controller.refreshed and not controller.rigs
 
 
-def test_sub_headers_take_sentence_case_and_keep_acronyms():
-    from negpy.desktop.baryta.dress import sentence_case
-
-    assert sentence_case("LED LEVELS") == "LED levels"
-    assert sentence_case("ESPOSIZIONE FOTOCAMERA") == "Esposizione fotocamera"
-    assert sentence_case("LED-PEGEL", nouns_capitalized=True) == "LED-Pegel"
-
-
-def test_a_device_page_dresses_negpy_rows_and_folds_second_level_settings():
-    from PyQt6.QtCore import QObject, pyqtSignal
-    from PyQt6.QtWidgets import QVBoxLayout, QWidget
-
-    from negpy.desktop.baryta.dress import dress
-    from negpy.desktop.baryta.import_sheet import DevicePage
-    from negpy.desktop.view.styles.templates import field_row, section_subheader
-
-    class Panel(QObject):
-        cards_changed = pyqtSignal()
-
-        def __init__(self):
-            super().__init__()
-            self.footer = QWidget()
-
-    panel = Panel()
-    group = QWidget()
-    rows = QVBoxLayout(group)
-    rows.addLayout(field_row("A very long field name", QWidget()))
-    header = section_subheader("LED LEVELS")
-    rows.addWidget(header)
-    log = QWidget()
-    page = DevicePage(panel, [("Device", group)], [("Diagnostics", "A log", [log])])
-    dress(page)
-    caption = rows.itemAt(0).layout().itemAt(0).widget()
-    assert caption.width() > tk.FIELD_LABEL_WIDTH and caption.alignment() & Qt.AlignmentFlag.AlignLeft
-    assert header.text() == "LED levels"
-    fold = page.folds[0]
-    assert not fold.isHidden() and fold.content.isHidden()
-    fold.setChecked(True)
-    assert not fold.content.isHidden()
-    log.hide()
-    panel.cards_changed.emit()
-    assert fold.isHidden() and fold.content.isHidden()
-
-
 def test_the_strips_grow_lighter_or_harder_to_the_right_and_name_grades():
     from negpy.desktop.baryta.proof import DENSITY, GRADE, LADDERS, band_text, grade_number, nearest_band
 
@@ -328,6 +284,12 @@ def test_an_inverted_slider_runs_low_to_the_right_and_resets_on_a_double_click()
         )
     )
     assert committed[-1] == 110.0 and not slider.edited()
+    slider.keyPressEvent(QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Right, Qt.KeyboardModifier.NoModifier))
+    reset = slider._reset_rect().center()
+    for kind in (QMouseEvent.Type.MouseButtonPress, QMouseEvent.Type.MouseButtonRelease):
+        event = QMouseEvent(kind, reset, reset, Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+        (slider.mousePressEvent if kind == QMouseEvent.Type.MouseButtonPress else slider.mouseReleaseEvent)(event)
+    assert committed[-2:] == [109.0, 110.0] and not slider.edited()
 
 
 def test_the_question_bar_writes_answers_and_waits_on_questions_without_a_panel():
@@ -341,6 +303,18 @@ def test_the_question_bar_writes_answers_and_waits_on_questions_without_a_panel(
     assert bar.cells["contrast"].isEnabled() and not bar.cells["framing"].isEnabled()
     bar.open("contrast")
     assert bar.cells["contrast"].isChecked() and not bar.cells["density"].isChecked()
+    bar.show_next(("contrast", 0), 0)
+    assert bar.next.text() == "Next: Contrast"
+    bar.show_next(("density", 1), 0)
+    assert bar.next.text() == "Next: photo 2"
+
+
+def test_develop_names_negpy_canvas_views_with_its_own_tag():
+    from negpy.desktop.view.canvas.overlay import CanvasOverlay
+
+    # DevelopPage replaces these on its canvas, so a NegPy rename must fail here.
+    for name in ("_draw_peek_badge", "_draw_compare_hold", "_compare_before_qimage", "_compare_before_src", "_content_view_rect"):
+        assert callable(getattr(CanvasOverlay, name, None)), name
 
 
 def test_a_click_on_the_strip_names_its_band():
@@ -436,6 +410,60 @@ def test_a_strip_ignores_results_it_did_not_ask_for():
     printer, controller, _replace = _printer()
     controller.render_worker.strip_finished.emit((np.zeros((4, 10, 3), np.float32),) * 4, None, None)
     assert printer.image() is None
+
+
+def test_sub_headers_take_sentence_case_and_keep_acronyms():
+    from negpy.desktop.baryta.dress import sentence_case
+
+    assert sentence_case("LED LEVELS") == "LED levels"
+    assert sentence_case("ESPOSIZIONE FOTOCAMERA") == "Esposizione fotocamera"
+    assert sentence_case("LED-PEGEL", nouns_capitalized=True) == "LED-Pegel"
+
+
+def test_a_device_page_dresses_negpy_rows_and_folds_second_level_settings():
+    from PyQt6.QtCore import QObject, pyqtSignal
+    from PyQt6.QtWidgets import QVBoxLayout, QWidget
+
+    from negpy.desktop.baryta.dress import dress
+    from negpy.desktop.baryta.import_sheet import DevicePage
+    from negpy.desktop.view.styles.templates import field_row, section_subheader
+
+    class Panel(QObject):
+        cards_changed = pyqtSignal()
+
+        def __init__(self):
+            super().__init__()
+            self.footer = QWidget()
+
+    panel = Panel()
+    group = QWidget()
+    rows = QVBoxLayout(group)
+    rows.addLayout(field_row("A very long field name", QWidget()))
+    header = section_subheader("LED LEVELS")
+    rows.addWidget(header)
+    log = QWidget()
+    page = DevicePage(panel, [("Device", group)], [("Diagnostics", "A log", [log])])
+    dress(page)
+    caption = rows.itemAt(0).layout().itemAt(0).widget()
+    assert caption.width() > tk.FIELD_LABEL_WIDTH and caption.alignment() & Qt.AlignmentFlag.AlignLeft
+    assert header.text() == "LED levels"
+    fold = page.folds[0]
+    assert not fold.isHidden() and fold.content.isHidden()
+    fold.setChecked(True)
+    assert not fold.content.isHidden()
+    log.hide()
+    panel.cards_changed.emit()
+    assert fold.isHidden() and fold.content.isHidden()
+
+
+def test_negpy_controls_paint_with_kit_colors_and_get_the_theme_back():
+    from negpy.desktop.baryta.dress import kit_theme
+    from negpy.desktop.view.styles.theme import THEME
+
+    before = THEME.slider_track
+    with kit_theme():
+        assert QColor(THEME.slider_track) == tk.T.track and QColor(THEME.bg_selected) == tk.T.sel
+    assert THEME.slider_track == before
 
 
 def test_the_laboratory_dresses_negpy_cards_in_the_kit_look():
