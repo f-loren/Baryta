@@ -9,11 +9,10 @@ import os
 from typing import Optional
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtGui import QPainter
-from PyQt6.QtWidgets import QFileDialog, QHBoxLayout, QScrollArea, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFileDialog, QScrollArea, QStackedWidget, QVBoxLayout, QWidget
 
 from negpy.desktop.baryta import tokens as tk
-from negpy.desktop.baryta.kit import Field, Glass, Pill, Progress, Segmented, field_row, label
+from negpy.desktop.baryta.kit import Field, Pill, Progress, Segmented, Sheet, field_row, footer, label
 from negpy.features.process.models import scan_setup_rig
 from negpy.kernel.system.i18n import tr
 from negpy.kernel.system.text import count_of
@@ -138,14 +137,13 @@ class DevicePage(QWidget):
             heading.setVisible(not group.isHidden())
 
 
-class ImportSheet(QWidget):
-    """The veil over the window and the sheet on it. ``finished`` fires when a folder's roll is open."""
+class ImportSheet(Sheet):
+    """``finished`` fires when a folder's roll is open."""
 
     finished = pyqtSignal()
-    shown = pyqtSignal(bool)
 
     def __init__(self, controller, toast, parent: QWidget):
-        super().__init__(parent)
+        super().__init__(tr("Import a Roll"), parent)
         self.controller = controller
         self._toast = toast
         self._importing: Optional[dict] = None
@@ -153,12 +151,7 @@ class ImportSheet(QWidget):
         self._output = None
         repo = controller.session.repo
 
-        self.panel = Glass(self, sheet=True)
-        self.panel.setFixedWidth(tk.SHEET_WIDTH)
-        self.panel.setAccessibleName(tr("Import a Roll"))
-        column = QVBoxLayout(self.panel)
-        column.setContentsMargins(tk.SHEET_PAD, tk.SHEET_PAD, tk.SHEET_PAD, tk.SHEET_PAD)
-        column.setSpacing(tk.SPACE_L)
+        column = self.column
         column.addWidget(label(tr("Import a Roll"), size=tk.FONT_TITLE, bold=True))
         lead = label(tr("Scanner and light come from the last roll. Change only what is different."), color=tk.T.ink2)
         lead.setWordWrap(True)
@@ -179,14 +172,9 @@ class ImportSheet(QWidget):
         self.progress_note = label(size=tk.FONT_CAPTION, color=tk.T.ink3)
         column.addWidget(self.progress)
         column.addWidget(self.progress_note)
-        foot = QHBoxLayout()
-        foot.setSpacing(tk.SPACE_S)
-        foot.addStretch(1)
         self.cancel = Pill(tr("Cancel"))
         self.go = Pill(kind="primary")
-        foot.addWidget(self.cancel)
-        foot.addWidget(self.go)
-        column.addLayout(foot)
+        column.addLayout(footer(self.cancel, self.go))
 
         self.source.changed.connect(self._show_source)
         self.folder_page.chosen.connect(self._refresh_footer)
@@ -198,7 +186,6 @@ class ImportSheet(QWidget):
         worker.error.connect(self._on_failed)
         controller.thumbnail_activity_changed.connect(lambda key: key or self._convert())
         self._set_busy(False)
-        self.hide()
 
     # --- showing ---
 
@@ -206,21 +193,18 @@ class ImportSheet(QWidget):
         self.folder_page.set_folder(
             self.folder_page.folder.text() or self.controller.session.repo.get_global_setting(LAST_FOLDER_KEY, "") or ""
         )
-        self.setGeometry(self.parentWidget().rect())
-        self.show()
-        self.raise_()
-        self._place()
+        super().open_sheet()
         (self.go if self.go.isEnabled() else self.folder_page.choose).setFocus()
 
     def close_sheet(self) -> None:
         if self._importing is None:
-            self.hide()
+            super().close_sheet()
 
     def _show_source(self, source: str) -> None:
         if source != FOLDER and source not in self._device_pages:
             page = self._device_pages[source] = self._device_page(source)
             self.pages.addWidget(page)
-            page.panel.cards_changed.connect(self._place)
+            page.panel.cards_changed.connect(self.place)
         page = self.folder_page if source == FOLDER else self._device_pages[source]
         self.pages.setCurrentWidget(page)
         if source != FOLDER:
@@ -228,7 +212,7 @@ class ImportSheet(QWidget):
             self.controller.session.repo.save_global_setting(SCAN_SOURCE_KEY, "film" if source == SCANNER else "camera")
             page.panel.on_activated()
         self._refresh_footer()
-        self._place()
+        self.place()
 
     def _device_page(self, source: str) -> DevicePage:
         from negpy.desktop.view.sidebar.scan_output import ScanOutputPanel
@@ -328,43 +312,17 @@ class ImportSheet(QWidget):
 
     # --- layout and keys ---
 
-    def _place(self) -> None:
-        self.panel.setMinimumHeight(0)
-        self.panel.setMaximumHeight(16777215)
-        height = self.panel.sizeHint().height()
+    def sheet_height(self) -> int:
+        height = super().sheet_height()
         page = self.pages.currentWidget()
         if isinstance(page, DevicePage):
             # The device page scrolls inside the sheet, which keeps a margin to the window's edges.
             height += page.body.sizeHint().height() - page.scroll.sizeHint().height()
             height = min(height, self.height() - 2 * tk.SPACE_XL)
-        self.panel.setFixedHeight(height)
-        self.panel.move((self.width() - self.panel.width()) // 2, min(tk.SHEET_TOP, max(tk.SPACE_XL, (self.height() - height) // 2)))
-
-    def resizeEvent(self, event) -> None:  # noqa: N802
-        super().resizeEvent(event)
-        self._place()
-
-    def showEvent(self, event) -> None:  # noqa: N802
-        super().showEvent(event)
-        self.shown.emit(True)
-
-    def hideEvent(self, event) -> None:  # noqa: N802
-        super().hideEvent(event)
-        self.shown.emit(False)
+        return height
 
     def keyPressEvent(self, event) -> None:  # noqa: N802
-        if event.key() == Qt.Key.Key_Escape:
-            self.close_sheet()
-        elif event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.go.isVisible():
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.go.isVisible():
             self.start_import()
         else:
             super().keyPressEvent(event)
-
-    def mousePressEvent(self, event) -> None:  # noqa: N802
-        # The veil takes the click, so the contact sheet behind it never does.
-        event.accept()
-
-    def paintEvent(self, event) -> None:  # noqa: N802
-        p = QPainter(self)
-        p.fillRect(self.rect(), tk.T.veil)
-        p.end()

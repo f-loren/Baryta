@@ -8,7 +8,7 @@ from typing import Optional
 import qtawesome as qta
 from PyQt6.QtCore import QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath, QPen
-from PyQt6.QtWidgets import QAbstractButton, QButtonGroup, QHBoxLayout, QLabel, QSizePolicy, QWidget
+from PyQt6.QtWidgets import QAbstractButton, QButtonGroup, QHBoxLayout, QLabel, QLineEdit, QSizePolicy, QVBoxLayout, QWidget
 
 from negpy.desktop.baryta import tokens as tk
 from negpy.kernel.system.i18n import tr
@@ -41,6 +41,11 @@ class Pill(QAbstractButton):
         self.setAttribute(Qt.WidgetAttribute.WA_Hover)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self._height = tk.CONTROL_HEIGHT
+
+    def set_icon(self, icon: str) -> None:
+        self._icon = icon
+        self.updateGeometry()
+        self.update()
 
     def set_height(self, height: int) -> None:
         self._height = height
@@ -296,3 +301,93 @@ class Progress(QWidget):
             p.setBrush(tk.T.ring)
             p.drawRoundedRect(QRectF(rect.x(), rect.y(), max(rect.height(), rect.width() * self._fraction), rect.height()), radius, radius)
         p.end()
+
+
+class Entry(QLineEdit):
+    """A 36 px text field on the same dark well as ``Field``, for a value the user types."""
+
+    def __init__(self, placeholder: str = "", parent=None):
+        super().__init__(parent)
+        self.setPlaceholderText(placeholder)
+        self.setAccessibleName(placeholder)
+        self.setFixedHeight(tk.CONTROL_HEIGHT)
+        self.setFont(tk.font())
+        self.setStyleSheet(
+            f"QLineEdit {{ background: {tk.css(tk.T.field)}; color: {tk.css(tk.T.ink)}; border: 1px solid {tk.css(tk.T.line)};"
+            f" border-radius: {tk.RADIUS_FIELD}px; padding: 0 {tk.SPACE_M}px; font-size: {tk.FONT_BASE}px; }}"
+            f" QLineEdit:focus {{ border: 2px solid {tk.css(tk.T.ring)}; }}"
+        )
+
+
+class Sheet(QWidget):
+    """The veil over the window and one ``Glass`` sheet on it, centered near the top.
+
+    The veil takes every click, so nothing behind it does; Esc calls ``close_sheet``.
+    """
+
+    shown = pyqtSignal(bool)
+
+    def __init__(self, title: str, parent: QWidget):
+        super().__init__(parent)
+        self.panel = Glass(self, sheet=True)
+        self.panel.setFixedWidth(tk.SHEET_WIDTH)
+        self.panel.setAccessibleName(title)
+        self.column = QVBoxLayout(self.panel)
+        self.column.setContentsMargins(tk.SHEET_PAD, tk.SHEET_PAD, tk.SHEET_PAD, tk.SHEET_PAD)
+        self.column.setSpacing(tk.SPACE_L)
+        self.hide()
+
+    def open_sheet(self) -> None:
+        self.setGeometry(self.parentWidget().rect())
+        self.show()
+        self.raise_()
+        self.place()
+
+    def close_sheet(self) -> None:
+        self.hide()
+
+    def sheet_height(self) -> int:
+        return self.panel.sizeHint().height()
+
+    def place(self) -> None:
+        self.panel.setMinimumHeight(0)
+        self.panel.setMaximumHeight(16777215)
+        height = self.sheet_height()
+        self.panel.setFixedHeight(height)
+        self.panel.move((self.width() - self.panel.width()) // 2, min(tk.SHEET_TOP, max(tk.SPACE_XL, (self.height() - height) // 2)))
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self.place()
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        self.shown.emit(True)
+
+    def hideEvent(self, event) -> None:  # noqa: N802
+        super().hideEvent(event)
+        self.shown.emit(False)
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802
+        if event.key() == Qt.Key.Key_Escape:
+            self.close_sheet()
+        else:
+            super().keyPressEvent(event)
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802
+        event.accept()
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.fillRect(self.rect(), tk.T.veil)
+        p.end()
+
+
+def footer(*buttons: QWidget) -> QHBoxLayout:
+    """A sheet's last row: its buttons at the right, the primary one last."""
+    row = QHBoxLayout()
+    row.setSpacing(tk.SPACE_S)
+    row.addStretch(1)
+    for button in buttons:
+        row.addWidget(button)
+    return row
