@@ -1,4 +1,4 @@
-"""The Laboratory: NegPy's own cards, with NegPy's look, in a drawer at the right of the window.
+"""The Laboratory: NegPy's own cards, in Baryta's look, in a drawer at the right of the window.
 
 Every engine setting is here, a new NegPy one included, until Baryta draws it in its own place.
 The cards come from one ``ControlsPanel``, which keeps their sync, resets and roll values.
@@ -8,6 +8,7 @@ from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
 
 from negpy.desktop.baryta import tokens as tk
+from negpy.desktop.baryta.dress import dress_cards
 from negpy.desktop.baryta.kit import Glass, Pill, label
 from negpy.kernel.system.i18n import tr
 
@@ -87,6 +88,14 @@ class Laboratory(Glass):
         self.panel._sync_all_sidebars()
         self.export_sidebar.sync_ui()
         self.metadata_sidebar.sync_ui()
+        dress_cards(body)
+        # NegPy's rows set the column's least width; the drawer grows to it, so nothing clips.
+        self.setFixedWidth(
+            max(
+                DRAWER_WIDTH,
+                body.minimumSizeHint().width() + self.scroll.verticalScrollBar().sizeHint().width() + tk.SPACE_L + tk.SPACE_S + tk.SPACE_S,
+            )
+        )
 
     def card_titles(self) -> list[tuple[str, object]]:
         self.build()
@@ -111,4 +120,4 @@ class Laboratory(Glass):
     def place(self) -> None:
         parent = self.parentWidget()
         top = tk.TOP_BAR_HEIGHT
-        self.setGeometry(parent.width() - DRAWER_WIDTH - tk.WINDOW_MARGIN, top, DRAWER_WIDTH, parent.height() - top - tk.WINDOW_MARGIN)
+        self.setGeometry(parent.width() - self.width() - tk.WINDOW_MARGIN, top, self.width(), parent.height() - top - tk.WINDOW_MARGIN)

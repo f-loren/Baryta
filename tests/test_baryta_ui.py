@@ -436,3 +436,37 @@ def test_a_strip_ignores_results_it_did_not_ask_for():
     printer, controller, _replace = _printer()
     controller.render_worker.strip_finished.emit((np.zeros((4, 10, 3), np.float32),) * 4, None, None)
     assert printer.image() is None
+
+
+def test_the_laboratory_dresses_negpy_cards_in_the_kit_look():
+    from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
+
+    from negpy.desktop.baryta.dress import dress_cards
+    from negpy.desktop.view.styles.templates import labeled_toggle, section_subheader
+    from negpy.desktop.view.widgets.collapsible import CollapsibleSection
+    from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
+
+    root = QWidget()
+    column = QVBoxLayout(root)
+    card = CollapsibleSection("Tone")
+    body = QWidget()
+    rows = QVBoxLayout(body)
+    setting = labeled_toggle("", "Half Frame", False, "")
+    rows.addWidget(setting)
+    tools = QHBoxLayout()
+    tool = labeled_toggle("", "Draw", False, "")
+    tools.addWidget(tool)
+    tools.addWidget(labeled_toggle("", "Oval", False, ""))
+    rows.addLayout(tools)
+    header = section_subheader("MASKS · 0")
+    rows.addWidget(header)
+    rows.addWidget(SegmentedChoice((("", "Global"), ("", "Shadows")), ""))
+    card.set_content(body)
+    column.addWidget(card)
+    dress_cards(root)
+    root.resize(420, 600)
+    root.grab()
+    assert card.toggle_button.height() == tk.FOLD_HEIGHT
+    assert setting.property("switch") and not tool.property("switch")
+    header.setText("MASKS · 2")
+    root.grab()
