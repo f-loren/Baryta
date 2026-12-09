@@ -3995,5 +3995,8 @@
   "→ lands {achieved}": "→ 결과 {achieved}",
   "● {value}": "● {value}",
   "✓ Captured": "✓ 캡처됨",
-  "✓ Frame {frame} captured": "✓ 프레임 {frame} 캡처됨"
+  "✓ Frame {frame} captured": "✓ 프레임 {frame} 캡처됨",
+  "A log for a bug report": "버그 보고용 로그",
+  "Diagnostics": "진단",
+  "Format and file name of each scan": "각 스캔의 형식과 파일 이름"
 }

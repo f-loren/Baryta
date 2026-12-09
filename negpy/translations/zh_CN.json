@@ -3995,5 +3995,8 @@
   "→ lands {achieved}": "→ 得到 {achieved}",
   "● {value}": "● {value}",
   "✓ Captured": "✓ 已拍摄",
-  "✓ Frame {frame} captured": "✓ 第 {frame} 帧已拍摄"
+  "✓ Frame {frame} captured": "✓ 第 {frame} 帧已拍摄",
+  "A log for a bug report": "用于错误报告的日志",
+  "Diagnostics": "诊断",
+  "Format and file name of each scan": "每次扫描的格式和文件名"
 }

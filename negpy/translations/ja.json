@@ -3995,5 +3995,8 @@
   "→ lands {achieved}": "→ 到達 {achieved}",
   "● {value}": "● {value}",
   "✓ Captured": "✓ 撮影しました",
-  "✓ Frame {frame} captured": "✓ フレーム {frame} を撮影しました"
+  "✓ Frame {frame} captured": "✓ フレーム {frame} を撮影しました",
+  "A log for a bug report": "不具合報告用のログ",
+  "Diagnostics": "診断",
+  "Format and file name of each scan": "各スキャンの形式とファイル名"
 }

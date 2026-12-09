@@ -3995,5 +3995,8 @@
   "→ lands {achieved}": "→ ergibt {achieved}",
   "● {value}": "● {value}",
   "✓ Captured": "✓ Aufgenommen",
-  "✓ Frame {frame} captured": "✓ Bild {frame} aufgenommen"
+  "✓ Frame {frame} captured": "✓ Bild {frame} aufgenommen",
+  "A log for a bug report": "Ein Protokoll für einen Fehlerbericht",
+  "Diagnostics": "Diagnose",
+  "Format and file name of each scan": "Format und Dateiname jedes Scans"
 }

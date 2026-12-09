@@ -398,3 +398,57 @@ def footer(*buttons: QWidget) -> QHBoxLayout:
     for button in buttons:
         row.addWidget(button)
     return row
+
+
+class Fold(QAbstractButton):
+    """A 44 px row over second-level settings: name, caption and a chevron. It starts closed."""
+
+    def __init__(self, title: str, caption: str, content: QWidget, parent=None):
+        super().__init__(parent)
+        self.content = content
+        self._caption = caption
+        self.setText(title)
+        self.setAccessibleName(title)
+        self.setAccessibleDescription(caption)
+        self.setCheckable(True)
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        self.setFixedHeight(tk.FOLD_HEIGHT)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        content.setVisible(False)
+        self.toggled.connect(content.setVisible)
+
+    def setVisible(self, visible: bool) -> None:  # noqa: N802
+        super().setVisible(visible)
+        # A hidden fold takes its open content with it.
+        self.content.setVisible(visible and self.isChecked())
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        return QSize(tk.FIELD_LABEL_WIDTH, tk.FOLD_HEIGHT)
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = QRectF(self.rect())
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(tk.T.ctlh if self.underMouse() else tk.T.ctl)
+        p.drawRoundedRect(rect, tk.RADIUS_FIELD, tk.RADIUS_FIELD)
+        if self.hasFocus():
+            p.setPen(QPen(tk.T.ring, 2))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawRoundedRect(rect.adjusted(1, 1, -1, -1), tk.RADIUS_FIELD - 1, tk.RADIUS_FIELD - 1)
+        chevron = tk.FOLD_ICON_SIZE
+        x, right = tk.SPACE_M, rect.width() - tk.SPACE_M - chevron
+        name_font = tk.font(tk.FONT_BASE, True)
+        name_w = QFontMetrics(name_font).horizontalAdvance(self.text())
+        p.setFont(name_font)
+        p.setPen(tk.T.ink)
+        p.drawText(QRectF(x, 0, name_w + 1, rect.height()), Qt.AlignmentFlag.AlignVCenter, self.text())
+        x += name_w + tk.SPACE_S
+        p.setFont(tk.font(tk.FONT_CAPTION))
+        p.setPen(tk.T.ink3)
+        caption = p.fontMetrics().elidedText(self._caption, Qt.TextElideMode.ElideRight, int(max(0, right - tk.SPACE_S - x)))
+        p.drawText(QRectF(x, 0, right - x, rect.height()), Qt.AlignmentFlag.AlignVCenter, caption)
+        icon = "ph.caret-down" if self.isChecked() else "ph.caret-right"
+        p.drawPixmap(int(right), int((rect.height() - chevron) / 2), icon_pixmap(icon, tk.T.ink2, chevron))
+        p.end()

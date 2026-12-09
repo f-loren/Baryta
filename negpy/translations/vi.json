@@ -3995,5 +3995,8 @@
   "→ lands {achieved}": "→ đạt {achieved}",
   "● {value}": "● {value}",
   "✓ Captured": "✓ Đã chụp",
-  "✓ Frame {frame} captured": "✓ Đã chụp khung hình {frame}"
+  "✓ Frame {frame} captured": "✓ Đã chụp khung hình {frame}",
+  "A log for a bug report": "Nhật ký để báo lỗi",
+  "Diagnostics": "Chẩn đoán",
+  "Format and file name of each scan": "Định dạng và tên tệp của mỗi bản quét"
 }

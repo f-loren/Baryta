@@ -3995,5 +3995,8 @@
   "→ lands {achieved}": "→ havner på {achieved}",
   "● {value}": "● {value}",
   "✓ Captured": "✓ Tatt opp",
-  "✓ Frame {frame} captured": "✓ Bilde {frame} tatt opp"
+  "✓ Frame {frame} captured": "✓ Bilde {frame} tatt opp",
+  "A log for a bug report": "En logg for en feilrapport",
+  "Diagnostics": "Diagnostikk",
+  "Format and file name of each scan": "Format og filnavn for hver skanning"
 }
