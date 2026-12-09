@@ -3,16 +3,20 @@
 import os
 from typing import Optional
 
-from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QIcon
+from PyQt6.QtCore import QPoint, Qt, QTimer
+from PyQt6.QtGui import QIcon, QKeySequence, QShortcut
 from PyQt6.QtWidgets import QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLayout, QWidget
 
 from negpy.desktop.baryta import tokens as tk
 from negpy.desktop.baryta.develop import DevelopPage
+from negpy.desktop.baryta.commands import Command, CommandPalette, build_menu
+from negpy.desktop.baryta.export_sheet import ExportSheet
 from negpy.desktop.baryta.ground import Ground
 from negpy.desktop.baryta.import_sheet import ImportSheet
 from negpy.desktop.baryta.kit import Pill, Toast, label
+from negpy.desktop.baryta.laboratory import Laboratory
 from negpy.desktop.baryta.provino import ALL, ContactSheetPage
+from negpy.desktop.view.shortcut_registry import key_for, load_bindings, set_current_bindings
 from negpy.kernel.system.brand import APP_NAME
 from negpy.kernel.system.i18n import tr
 from negpy.kernel.system.text import count_of
@@ -42,8 +46,20 @@ class TopBar(QWidget):
             titles.addWidget(widget)
         titles.addStretch(1)
         row.addLayout(titles, 1)
-        # Balances the left button so the title stays centered over the window.
-        row.addSpacing(self.import_button.sizeHint().width())
+        self.export_button = Pill(tr("Export…"), icon="ph.export")
+        self.export_button.setToolTip(tr("Export the developed photos, each with its own print"))
+        self.find_button = Pill(icon="ph.magnifying-glass")
+        self.find_button.setAccessibleName(tr("Find a Command"))
+        self.find_button.setToolTip(tr("Find any command or Laboratory card"))
+        self.more_button = Pill(icon="ph.dots-three")
+        self.more_button.setAccessibleName(tr("More"))
+        self.more_button.setToolTip(tr("Rare commands, the Laboratory and Preferences"))
+        right = (self.export_button, self.find_button, self.more_button)
+        # Balances the two sides so the title stays centered over the window.
+        width = sum(b.sizeHint().width() for b in right) + 2 * tk.SPACE_M
+        row.insertSpacing(1, max(0, width - self.import_button.sizeHint().width()))
+        for button in right:
+            row.addWidget(button)
 
 
 class BarytaWindow(QMainWindow):
@@ -77,6 +93,20 @@ class BarytaWindow(QMainWindow):
         self.places.addWidget(self.contact_sheet)
         self.places.addWidget(self.develop)
         self.import_sheet = ImportSheet(controller, self.toast.show_text, self.ground)
+        self.laboratory = Laboratory(controller, self.ground)
+        self.export_sheet = ExportSheet(controller, self.toast.show_text, self.ground)
+        self.palette = CommandPalette(self.commands, self.ground)
+        self.top.export_button.clicked.connect(self.open_export)
+        self.top.find_button.clicked.connect(self.palette.open_sheet)
+        self.top.more_button.clicked.connect(self._show_menu)
+        set_current_bindings(load_bindings(controller.session.repo))
+        for action, slot in (
+            ("command_palette", self.palette.open_sheet),
+            ("export", self.open_export),
+            ("open_preferences", self.open_preferences),
+        ):
+            if key_for(action):
+                QShortcut(QKeySequence(key_for(action)), self, activated=slot)
 
         self.top.import_button.clicked.connect(self.import_sheet.open_sheet)
         self.contact_sheet.develop_requested.connect(self._develop_selection)
@@ -85,6 +115,10 @@ class BarytaWindow(QMainWindow):
         self.import_sheet.finished.connect(lambda: self.contact_sheet.marks.set_value(ALL))
         self.import_sheet.finished.connect(lambda: self.show_place(self.contact_sheet))
         self.import_sheet.shown.connect(self.contact_sheet.set_covered)
+        for sheet in (self.import_sheet, self.export_sheet, self.palette):
+            sheet.shown.connect(self.contact_sheet.set_covered)
+            # Focus goes back to the photos, so P, X and the arrows work again at once.
+            sheet.shown.connect(lambda on: on or self.contact_sheet.sheet.setFocus())
         session = controller.session
         session.files_changed.connect(self._refresh_title)
         session.asset_model.dataChanged.connect(lambda *_args: self._refresh_ground())
@@ -152,9 +186,45 @@ class BarytaWindow(QMainWindow):
             self.develop.open(indices)
             self.show_place(self.develop)
 
+    # --- commands ---
+
+    def commands(self, cards: bool = True) -> list[Command]:
+        """Every command of the ⋯ menu, then, for ⌘K, one per Laboratory card."""
+        controller = self.controller
+        lab = tr("Laboratory")
+        listed = [
+            Command(tr("Import a Roll…"), self.import_sheet.open_sheet, shortcut="import_roll", menu=True),
+            Command(tr("Export…"), self.open_export, shortcut="export", menu=True),
+            Command(tr("Contact Sheet…"), controller.request_contact_sheet, shortcut="contact_sheet", menu=True),
+            Command(lab, self.laboratory.toggle, hint=tr("Every engine setting"), menu=True),
+            Command(tr("Find a Command…"), self.palette.open_sheet, shortcut="command_palette", menu=True),
+            Command(tr("Preferences…"), self.open_preferences, shortcut="open_preferences", menu=True),
+        ]
+        if not cards:
+            return listed
+        return listed + [
+            Command(title, lambda c=card: self.laboratory.open_drawer(c), hint=lab) for title, card in self.laboratory.card_titles()
+        ]
+
+    def _show_menu(self) -> None:
+        button = self.top.more_button
+        menu = build_menu(self.commands(cards=False), self)
+        menu.exec(button.mapToGlobal(button.rect().bottomRight()) - menu.sizeHint().width() * QPoint(1, 0))
+
+    def open_export(self) -> None:
+        self.export_sheet.open_for(self.contact_sheet.selected_indices())
+
+    def open_preferences(self) -> None:
+        from negpy.desktop.view.widgets.preferences_dialog import open_preferences
+
+        open_preferences(self, self.controller)
+
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)
-        if self.import_sheet.isVisible():
-            self.import_sheet.setGeometry(self.ground.rect())
+        for sheet in (self.import_sheet, self.export_sheet, self.palette):
+            if sheet.isVisible():
+                sheet.setGeometry(self.ground.rect())
+        if self.laboratory.isVisible():
+            self.laboratory.place()
         if self.toast.isVisible():
             self.toast.move((self.ground.width() - self.toast.width()) // 2, self.toast.y())

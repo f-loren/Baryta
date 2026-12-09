@@ -1,4 +1,4 @@
-"""NegPy's scanner and camera controls in Baryta's look, inside the Import sheet.
+"""NegPy controls in Baryta's look: the scanner and camera pages of Import, and the Laboratory's cards.
 
 The controls, their order inside a group and their logic stay NegPy's, so a new scanner setting
 reaches Baryta by itself. Baryta sets the groups, the folds and the look.
@@ -8,7 +8,7 @@ from contextlib import contextmanager
 
 from PyQt6.QtCore import QEvent, QObject, QRectF, QSize, Qt
 from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPen
-from PyQt6.QtWidgets import QComboBox, QLabel, QPushButton, QSlider, QWidget
+from PyQt6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QSlider, QWidget
 
 from negpy.desktop.baryta import tokens as tk
 from negpy.desktop.baryta.kit import icon_pixmap
@@ -76,7 +76,7 @@ def dress(root: QWidget) -> None:
         lbl.setContentsMargins(0, 0, 0, 0)
         lbl.setStyleSheet(ink2)
         # One gap after the label, whether the row is a layout or a widget of its own.
-        row = _row_of(lbl, lbl.parentWidget().layout())
+        row = _row_of(lbl, QWidget.layout(lbl.parentWidget()))
         if row is not None:
             row.setSpacing(tk.SPACE_M)
     for lbl in root.findChildren(QLabel):
@@ -252,3 +252,63 @@ class KitPaint(QObject):
         p.setBrush(t.ring)
         p.drawEllipse(QRectF(kx, track.top() + tk.SWITCH_INSET, knob, knob))
         p.end()
+
+
+def cards_qss() -> str:
+    """The card rules on top of ``sheet_qss``: a card header is the kit's fold row."""
+    t, c = tk.T, tk.css
+    return f"""
+QPushButton#collapsible_header, QPushButton#collapsible_header:checked {{ background: {c(t.ctl)};
+    border-radius: {tk.RADIUS_FIELD}px; padding: 0px; font-weight: 400; }}
+QPushButton#collapsible_header:hover {{ background: {c(t.ctlh)}; }}
+QFrame#collapsible_content {{ background: transparent; border: none; }}
+"""
+
+
+def dress_cards(root: QWidget) -> None:
+    """``dress`` for NegPy's cards: fold-row headers, sentence-case folds and sub-headers, switches only for settings."""
+    from negpy.desktop.view.widgets.collapsible import CollapsibleSection
+    from negpy.desktop.view.widgets.fold import FoldButton
+
+    dress(root)
+    root.setStyleSheet(sheet_qss() + cards_qss())
+    german = language() == "de"
+    for card in root.findChildren(CollapsibleSection):
+        card.toggle_button.setFixedHeight(tk.FOLD_HEIGHT)
+        card._header_row.setContentsMargins(tk.SPACE_M, 0, tk.SPACE_XS, 0)
+        card._header_row.setSpacing(tk.SPACE_S)
+        card.title_label.setStyleSheet(
+            f"color: {tk.css(tk.T.ink)}; background: transparent; font-size: {tk.FONT_BASE}px; font-weight: 600;"
+        )
+        card.content_layout.setContentsMargins(0, tk.SPACE_M, 0, tk.SPACE_L)
+    for button in root.findChildren(FoldButton):
+        button.setText(sentence_case(button.text(), nouns_capitalized=german))
+        button._font = tk.font(tk.FONT_BASE, True)
+        button.updateGeometry()
+    paint = root.findChild(KitPaint)
+    for button in root.findChildren(QPushButton):
+        # A toggle that shares its row with others arms a tool: it stays a pill, never a switch.
+        row = _row_of(button, QWidget.layout(button.parentWidget()))
+        if isinstance(row, QHBoxLayout) and sum(1 for i in range(row.count()) if row.itemAt(i).widget() is not None) > 1:
+            button.removeEventFilter(paint)
+        else:
+            button.setProperty("switch", button.isCheckable() and bool(button.text().strip()))
+    case = root.findChild(SubheaderCase) or SubheaderCase(root)
+    for lbl in root.findChildren(QLabel):
+        if "margin-top" in lbl.styleSheet() and not isinstance(lbl, FieldLabel):
+            lbl.installEventFilter(case)
+
+
+class SubheaderCase(QObject):
+    """Paints a sub-header in sentence case, also after NegPy sets its all-caps text again (a count in it)."""
+
+    def eventFilter(self, lbl, event) -> bool:  # noqa: N802
+        if event.type() != QEvent.Type.Paint:
+            return False
+        p = QPainter(lbl)
+        p.setFont(tk.font(tk.FONT_BASE, True))
+        p.setPen(tk.T.ink if lbl.isEnabled() else tk.T.ink3)
+        flags = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap
+        p.drawText(lbl.contentsRect(), int(flags), sentence_case(lbl.text(), nouns_capitalized=language() == "de"))
+        p.end()
+        return True
