@@ -1,7 +1,6 @@
 """Import: a sheet over the window that brings a roll in from a folder, a film scanner or a camera.
 
-A folder imports here. The scanner and the camera keep NegPy's own panels inside the sheet until
-Baryta draws them. A roll seen for the first time converts itself: every frame renders with its
+A folder imports here. The scanner and the camera show NegPy's own controls in Baryta's groups and look. A roll seen for the first time converts itself: every frame renders with its
 own edit, so the contact sheet opens in positive.
 """
 
@@ -13,7 +12,8 @@ from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import QFileDialog, QHBoxLayout, QScrollArea, QStackedWidget, QVBoxLayout, QWidget
 
 from negpy.desktop.baryta import tokens as tk
-from negpy.desktop.baryta.kit import Field, Glass, Pill, Progress, Segmented, field_row, label
+from negpy.desktop.baryta.dress import dress
+from negpy.desktop.baryta.kit import Field, Fold, Glass, Pill, Progress, Segmented, field_row, label
 from negpy.features.process.models import scan_setup_rig
 from negpy.kernel.system.i18n import tr
 from negpy.kernel.system.text import count_of
@@ -90,18 +90,19 @@ class FolderPage(QWidget):
 
 
 class DevicePage(QWidget):
-    """NegPy's scanner or camera panel, its groups under Baryta's group titles, its Scan buttons pinned below.
+    """A scanner or camera page: NegPy's groups under Baryta's titles, second-level ones in folds, Scan pinned below.
 
-    shortcut: these panels keep NegPy's controls and look; Baryta draws its own in a later step.
+    ``changed`` fires when a group shows, hides, opens or closes, so the sheet can fit it.
     """
 
-    def __init__(self, panel, groups: list[tuple[str, QWidget]], parent=None):
+    changed = pyqtSignal()
+
+    def __init__(self, panel, groups: list[tuple[str, QWidget]], folds: list[tuple[str, str, list[QWidget]]], parent=None):
         super().__init__(parent)
         self.panel = panel
         # The output folder panel is shared by both devices; the page in front holds it.
         self.output = QWidget()
         QVBoxLayout(self.output).setContentsMargins(0, 0, 0, 0)
-        groups = [*groups, (tr("Output"), self.output)]
         column = QVBoxLayout(self)
         column.setContentsMargins(0, 0, 0, 0)
         column.setSpacing(tk.SPACE_M)
@@ -110,12 +111,27 @@ class DevicePage(QWidget):
         stack = QVBoxLayout(body)
         stack.setContentsMargins(0, 0, tk.SPACE_M, 0)
         stack.setSpacing(tk.SPACE_S)
-        self._titles: list[tuple[QWidget, QWidget]] = []
-        for title, group in groups:
+        self._titles: list[tuple[QWidget, list[QWidget]]] = []
+        for title, group in [*groups, (tr("Output"), self.output)]:
             heading = label(title, size=tk.FONT_GROUP, bold=True)
+            stack.addSpacing(tk.SPACE_S)
             stack.addWidget(heading)
             stack.addWidget(group)
-            self._titles.append((heading, group))
+            self._titles.append((heading, [group]))
+        self.folds: list[Fold] = []
+        for title, caption, widgets in folds:
+            content = QWidget()
+            inner = QVBoxLayout(content)
+            inner.setContentsMargins(0, tk.SPACE_XS, 0, tk.SPACE_XS)
+            inner.setSpacing(tk.SPACE_M)
+            for widget in widgets:
+                inner.addWidget(widget)
+            fold = Fold(title, caption, content)
+            fold.toggled.connect(lambda _on: self.changed.emit())
+            stack.addWidget(fold)
+            stack.addWidget(content)
+            self.folds.append(fold)
+            self._titles.append((fold, widgets))
         stack.addStretch(1)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -133,9 +149,10 @@ class DevicePage(QWidget):
         self._sync_titles()
 
     def _sync_titles(self) -> None:
-        # A panel hides a group its device cannot use; its title goes with it.
-        for heading, group in self._titles:
-            heading.setVisible(not group.isHidden())
+        # A panel hides a group or a row its device cannot use; its title or fold goes with it.
+        for heading, widgets in self._titles:
+            heading.setVisible(any(not w.isHidden() for w in widgets))
+        self.changed.emit()
 
 
 class ImportSheet(QWidget):
@@ -220,11 +237,12 @@ class ImportSheet(QWidget):
         if source != FOLDER and source not in self._device_pages:
             page = self._device_pages[source] = self._device_page(source)
             self.pages.addWidget(page)
-            page.panel.cards_changed.connect(self._place)
+            page.changed.connect(self._place)
         page = self.folder_page if source == FOLDER else self._device_pages[source]
         self.pages.setCurrentWidget(page)
         if source != FOLDER:
             page.output.layout().insertWidget(0, self._output)
+            dress(page)
             self.controller.session.repo.save_global_setting(SCAN_SOURCE_KEY, "film" if source == SCANNER else "camera")
             page.panel.on_activated()
         self._refresh_footer()
@@ -239,15 +257,18 @@ class ImportSheet(QWidget):
             from negpy.desktop.view.sidebar.scan import ScanSidebar
 
             panel = ScanSidebar(self.controller, self._output)
-            page = DevicePage(
-                panel, [(tr("Device"), panel.device_body), (tr("Film & Quality"), panel.quality_body), (tr("Framing"), panel.framing_body)]
+            return DevicePage(
+                panel,
+                [(tr("Device"), panel.device_body), (tr("Film & Quality"), panel.quality_body), (tr("Framing"), panel.framing_body)],
+                [
+                    (tr("File"), tr("Format and file name of each scan"), [panel.output_body]),
+                    (tr("Diagnostics"), tr("A log for a bug report"), [panel.debug_log_widget]),
+                ],
             )
-            page.output.layout().addWidget(panel.output_body)
-            return page
         from negpy.desktop.view.sidebar.scanlight import ScanlightSidebar
 
         panel = ScanlightSidebar(self.controller, self._output)
-        return DevicePage(panel, [(tr("Camera"), panel.camera_body), (tr("Preset"), panel.light_body)])
+        return DevicePage(panel, [(tr("Camera"), panel.camera_body), (tr("Light"), panel.light_body)], [])
 
     def _refresh_footer(self) -> None:
         folder = self.source.value() == FOLDER
