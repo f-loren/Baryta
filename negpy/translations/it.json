@@ -3998,5 +3998,21 @@
   "✓ Frame {frame} captured": "✓ Fotogramma {frame} acquisito",
   "A log for a bug report": "Un registro per segnalare un errore",
   "Diagnostics": "Diagnostica",
-  "Format and file name of each scan": "Formato e nome del file di ogni scansione"
+  "Format and file name of each scan": "Formato e nome del file di ogni scansione",
+  "Cleanup": "Pulizia",
+  "Contrast": "Contrasto",
+  "Dodging": "Schermature",
+  "Go back to the contact sheet": "Torna al provino",
+  "Go to the next question, then to the next photo": "Passa alla domanda dopo, poi alla foto dopo",
+  "Histogram": "Istogramma",
+  "How hard the paper prints: move it right for more contrast.": "Quanto è dura la carta: spostalo a destra per più contrasto.",
+  "How light or dark the print is: move it right for a lighter print.": "Quanto è chiara o scura la stampa: spostalo a destra per una stampa più chiara.",
+  "Paper grade": "Gradazione",
+  "Photo {n} of {total} selected": "Foto {n} di {total} selezionate",
+  "Redo the change you undid": "Ripeti la modifica annullata",
+  "Selection": "Selezione",
+  "Show the photo before and after your changes side by side": "Mostra la foto prima e dopo le modifiche, affiancate",
+  "This is the last photo of the selection.": "Questa è l'ultima foto della selezione.",
+  "Undo the last change to this photo": "Annulla l'ultima modifica a questa foto",
+  "Which band is right? Click it on the print.": "Quale striscia è giusta? Cliccala sulla stampa."
 }

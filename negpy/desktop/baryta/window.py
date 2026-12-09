@@ -1,4 +1,4 @@
-"""Baryta's window: the ground, the top bar and one place at a time: the contact sheet."""
+"""Baryta's window: the ground, the top bar and one place at a time: the contact sheet or Develop."""
 
 import os
 from typing import Optional
@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLayou
 from negpy.desktop.baryta import tokens as tk
 from negpy.desktop.baryta.commands import Command, CommandPalette, build_menu
 from negpy.desktop.baryta.export_sheet import ExportSheet
+from negpy.desktop.baryta.develop import DevelopPage
 from negpy.desktop.baryta.ground import Ground
 from negpy.desktop.baryta.import_sheet import ImportSheet
 from negpy.desktop.baryta.kit import Pill, Toast, label
@@ -77,12 +78,20 @@ class BarytaWindow(QMainWindow):
         column.setContentsMargins(tk.WINDOW_MARGIN, 0, tk.WINDOW_MARGIN, tk.WINDOW_MARGIN)
         column.setSpacing(0)
         self.top = TopBar()
-        column.addWidget(self.top)
+        self.bars = QStackedWidget()
+        self.bars.addWidget(self.top)
+        column.addWidget(self.bars)
         self.places = QStackedWidget()
         column.addWidget(self.places, 1)
         self.toast = Toast(self.ground)
         self.contact_sheet = ContactSheetPage(controller, self.toast.show_text)
+        self.develop = DevelopPage(controller, self.toast.show_text)
+        for stack in (self.bars, self.places):
+            # NegPy's app stylesheet paints every QStackedWidget; the ground shows through these.
+            stack.setStyleSheet("QStackedWidget { background: transparent; }")
+        self.bars.addWidget(self.develop.top_bar)
         self.places.addWidget(self.contact_sheet)
+        self.places.addWidget(self.develop)
         self.import_sheet = ImportSheet(controller, self.toast.show_text, self.ground)
         self.laboratory = Laboratory(controller, self.ground)
         self.export_sheet = ExportSheet(controller, self.toast.show_text, self.ground)
@@ -100,13 +109,16 @@ class BarytaWindow(QMainWindow):
                 QShortcut(QKeySequence(key_for(action)), self, activated=slot)
 
         self.top.import_button.clicked.connect(self.import_sheet.open_sheet)
-        self.contact_sheet.develop_requested.connect(self._open_first_selected)
+        self.contact_sheet.develop_requested.connect(self._develop_selection)
+        self.develop.back_requested.connect(lambda: self.show_place(self.contact_sheet))
         # A roll opens on all its frames with nothing selected; its kept and rejected marks stay.
         self.import_sheet.finished.connect(lambda: self.contact_sheet.marks.set_value(ALL))
         for sheet in (self.import_sheet, self.export_sheet, self.palette):
             sheet.shown.connect(self.contact_sheet.set_covered)
             # Focus goes back to the photos, so P, X and the arrows work again at once.
             sheet.shown.connect(lambda on: on or self.contact_sheet.sheet.setFocus())
+        self.import_sheet.finished.connect(lambda: self.show_place(self.contact_sheet))
+        self.import_sheet.shown.connect(self.contact_sheet.set_covered)
         session = controller.session
         session.files_changed.connect(self._refresh_title)
         session.asset_model.dataChanged.connect(lambda *_args: self._refresh_ground())
@@ -162,11 +174,17 @@ class BarytaWindow(QMainWindow):
         image = icon.pixmap(icon.availableSizes()[-1]).toImage() if isinstance(icon, QIcon) and icon.availableSizes() else None
         self.ground.set_frame(image)
 
-    def _open_first_selected(self) -> None:
-        # shortcut: Develop opens the photo in the controller only; it gets its own place when that place exists.
+    def show_place(self, place: QWidget) -> None:
+        self.places.setCurrentWidget(place)
+        self.bars.setCurrentIndex(1 if place is self.develop else 0)
+        if place is self.contact_sheet:
+            self.contact_sheet.sheet.setFocus()
+
+    def _develop_selection(self) -> None:
         indices = [i for i in self.contact_sheet.selected_indices() if not self.controller.state.uploaded_files[i].get("excluded")]
         if indices:
-            self.controller.session.select_file(indices[0], selection_override=indices)
+            self.develop.open(indices)
+            self.show_place(self.develop)
 
     # --- commands ---
 

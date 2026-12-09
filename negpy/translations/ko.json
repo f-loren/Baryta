@@ -3998,5 +3998,21 @@
   "✓ Frame {frame} captured": "✓ 프레임 {frame} 캡처됨",
   "A log for a bug report": "버그 보고용 로그",
   "Diagnostics": "진단",
-  "Format and file name of each scan": "각 스캔의 형식과 파일 이름"
+  "Format and file name of each scan": "각 스캔의 형식과 파일 이름",
+  "Cleanup": "정리",
+  "Contrast": "대비",
+  "Dodging": "닷징",
+  "Go back to the contact sheet": "밀착 인화로 돌아가기",
+  "Go to the next question, then to the next photo": "다음 질문으로, 그다음 다음 사진으로 이동합니다",
+  "Histogram": "히스토그램",
+  "How hard the paper prints: move it right for more contrast.": "인화지의 경도: 오른쪽으로 움직이면 대비가 높아집니다.",
+  "How light or dark the print is: move it right for a lighter print.": "인화의 밝기: 오른쪽으로 움직이면 더 밝게 인화됩니다.",
+  "Paper grade": "호수",
+  "Photo {n} of {total} selected": "선택한 {total}장 중 {n}번째 사진",
+  "Redo the change you undid": "취소한 변경을 다시 실행",
+  "Selection": "선택",
+  "Show the photo before and after your changes side by side": "변경 전후의 사진을 나란히 표시합니다",
+  "This is the last photo of the selection.": "선택의 마지막 사진입니다.",
+  "Undo the last change to this photo": "이 사진의 마지막 변경 취소",
+  "Which band is right? Click it on the print.": "어느 띠가 맞습니까? 인화에서 클릭하세요."
 }

@@ -3998,5 +3998,21 @@
   "✓ Frame {frame} captured": "✓ フレーム {frame} を撮影しました",
   "A log for a bug report": "不具合報告用のログ",
   "Diagnostics": "診断",
-  "Format and file name of each scan": "各スキャンの形式とファイル名"
+  "Format and file name of each scan": "各スキャンの形式とファイル名",
+  "Cleanup": "クリーンアップ",
+  "Contrast": "コントラスト",
+  "Dodging": "覆い焼き",
+  "Go back to the contact sheet": "コンタクトシートに戻る",
+  "Go to the next question, then to the next photo": "次の質問へ、その後次の写真へ進みます",
+  "Histogram": "ヒストグラム",
+  "How hard the paper prints: move it right for more contrast.": "印画紙の硬さ:右に動かすとコントラストが上がります。",
+  "How light or dark the print is: move it right for a lighter print.": "プリントの明るさ:右に動かすと明るいプリントになります。",
+  "Paper grade": "号数",
+  "Photo {n} of {total} selected": "選択中 {total} 枚のうち {n} 枚目",
+  "Redo the change you undid": "取り消した変更をやり直す",
+  "Selection": "選択",
+  "Show the photo before and after your changes side by side": "変更前と変更後の写真を並べて表示します",
+  "This is the last photo of the selection.": "これは選択の最後の写真です。",
+  "Undo the last change to this photo": "この写真の最後の変更を取り消す",
+  "Which band is right? Click it on the print.": "どの帯が正しいですか?プリント上でクリックしてください。"
 }

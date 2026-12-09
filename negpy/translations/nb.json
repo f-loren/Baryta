@@ -3998,5 +3998,21 @@
   "✓ Frame {frame} captured": "✓ Bilde {frame} tatt opp",
   "A log for a bug report": "En logg for en feilrapport",
   "Diagnostics": "Diagnostikk",
-  "Format and file name of each scan": "Format og filnavn for hver skanning"
+  "Format and file name of each scan": "Format og filnavn for hver skanning",
+  "Cleanup": "Rengjøring",
+  "Contrast": "Kontrast",
+  "Dodging": "Skygging",
+  "Go back to the contact sheet": "Tilbake til kontaktarket",
+  "Go to the next question, then to the next photo": "Gå til neste spørsmål, deretter til neste foto",
+  "Histogram": "Histogram",
+  "How hard the paper prints: move it right for more contrast.": "Hvor hardt papiret kopierer: flytt til høyre for mer kontrast.",
+  "How light or dark the print is: move it right for a lighter print.": "Hvor lys eller mørk kopien er: flytt til høyre for en lysere kopi.",
+  "Paper grade": "Gradering",
+  "Photo {n} of {total} selected": "Foto {n} av {total} valgt",
+  "Redo the change you undid": "Gjør om endringen du angret",
+  "Selection": "Utvalg",
+  "Show the photo before and after your changes side by side": "Vis fotoet før og etter endringene side om side",
+  "This is the last photo of the selection.": "Dette er det siste fotoet i utvalget.",
+  "Undo the last change to this photo": "Angre den siste endringen av dette fotoet",
+  "Which band is right? Click it on the print.": "Hvilken stripe er riktig? Klikk på den på kopien."
 }

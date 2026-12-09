@@ -3998,5 +3998,21 @@
   "✓ Frame {frame} captured": "✓ 第 {frame} 帧已拍摄",
   "A log for a bug report": "用于错误报告的日志",
   "Diagnostics": "诊断",
-  "Format and file name of each scan": "每次扫描的格式和文件名"
+  "Format and file name of each scan": "每次扫描的格式和文件名",
+  "Cleanup": "清理",
+  "Contrast": "对比度",
+  "Dodging": "遮挡",
+  "Go back to the contact sheet": "返回印样",
+  "Go to the next question, then to the next photo": "进入下一个问题,然后进入下一张照片",
+  "Histogram": "直方图",
+  "How hard the paper prints: move it right for more contrast.": "相纸的硬度:向右移动可提高对比度。",
+  "How light or dark the print is: move it right for a lighter print.": "照片的明暗:向右移动可使照片更亮。",
+  "Paper grade": "相纸号数",
+  "Photo {n} of {total} selected": "已选 {total} 张中的第 {n} 张",
+  "Redo the change you undid": "重做已撤销的更改",
+  "Selection": "所选",
+  "Show the photo before and after your changes side by side": "并排显示更改前后的照片",
+  "This is the last photo of the selection.": "这是所选的最后一张照片。",
+  "Undo the last change to this photo": "撤销对这张照片的上一次更改",
+  "Which band is right? Click it on the print.": "哪一条正确?请在照片上点击它。"
 }

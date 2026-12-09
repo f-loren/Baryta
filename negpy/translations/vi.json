@@ -3998,5 +3998,21 @@
   "✓ Frame {frame} captured": "✓ Đã chụp khung hình {frame}",
   "A log for a bug report": "Nhật ký để báo lỗi",
   "Diagnostics": "Chẩn đoán",
-  "Format and file name of each scan": "Định dạng và tên tệp của mỗi bản quét"
+  "Format and file name of each scan": "Định dạng và tên tệp của mỗi bản quét",
+  "Cleanup": "Làm sạch",
+  "Contrast": "Tương phản",
+  "Dodging": "Che sáng",
+  "Go back to the contact sheet": "Quay lại tờ ảnh mẫu",
+  "Go to the next question, then to the next photo": "Sang câu hỏi tiếp theo, rồi sang ảnh tiếp theo",
+  "Histogram": "Biểu đồ tần suất",
+  "How hard the paper prints: move it right for more contrast.": "Độ cứng của giấy in: kéo sang phải để tăng tương phản.",
+  "How light or dark the print is: move it right for a lighter print.": "Độ sáng hay tối của bản in: kéo sang phải để bản in sáng hơn.",
+  "Paper grade": "Cấp giấy",
+  "Photo {n} of {total} selected": "Ảnh {n} trên {total} ảnh đã chọn",
+  "Redo the change you undid": "Làm lại thay đổi đã hoàn tác",
+  "Selection": "Lựa chọn",
+  "Show the photo before and after your changes side by side": "Hiển thị ảnh trước và sau khi thay đổi, cạnh nhau",
+  "This is the last photo of the selection.": "Đây là ảnh cuối cùng của lựa chọn.",
+  "Undo the last change to this photo": "Hoàn tác thay đổi cuối cùng của ảnh này",
+  "Which band is right? Click it on the print.": "Dải nào đúng? Hãy nhấp vào dải đó trên bản in."
 }
