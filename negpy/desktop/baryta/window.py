@@ -87,6 +87,11 @@ class BarytaWindow(QMainWindow):
         column.addWidget(self.bars)
         self.places = QStackedWidget()
         column.addWidget(self.places, 1)
+        repo = controller.session.repo
+        # Bindings load before the pages: their buttons show the keys.
+        keys.seed(repo)
+        set_current_bindings(load_bindings(repo))
+        set_current_slider_steps(load_slider_steps(repo))
         self.toast = Toast(self.ground)
         self.contact_sheet = ContactSheetPage(controller, self.toast.show_text)
         self.develop = DevelopPage(controller, self.toast.show_text)
@@ -104,10 +109,6 @@ class BarytaWindow(QMainWindow):
         self.top.export_button.clicked.connect(self.open_export)
         self.top.find_button.clicked.connect(self.palette.open_sheet)
         self.top.more_button.clicked.connect(self._show_menu)
-        repo = controller.session.repo
-        keys.seed(repo)
-        set_current_bindings(load_bindings(repo))
-        set_current_slider_steps(load_slider_steps(repo))
         self._shortcuts: list[QShortcut] = []
         self.bind_keys()
         self.update_notice = UpdateNotice(self, repo)

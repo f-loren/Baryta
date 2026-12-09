@@ -68,6 +68,8 @@ class BarytaPreferences(PreferencesDialog):
             rebind = getattr(self._window, "bind_keys", None)
             if rebind is not None:
                 rebind()
+            # The buttons that show a key read it when they are built.
+            self._mark_restart()
 
 
 def open_preferences(window, controller) -> None:
