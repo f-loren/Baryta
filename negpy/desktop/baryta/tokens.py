@@ -141,6 +141,11 @@ SLIDER_TRACK = 6
 SLIDER_KNOB = 20
 SLIDER_NOTCH = (2, 14)
 EDITED_DOT = 6
+# The kit's square is 348; the panel's content width is 340, so the square takes that at most.
+COLOR_SQUARE = 340
+COLOR_SQUARE_MIN = 200
+RADIUS_SQUARE = 14
+COLOR_KNOB = 26
 
 SHEET_WIDTH = 720
 SHEET_TOP = 120
@@ -152,6 +157,10 @@ TOAST_MS = 2600
 
 # The histogram keeps NegPy's channel colors (theme.channel_*_text), the tier that reads on a dark well.
 CHANNEL_COLORS = (_hex("#FF6868"), _hex("#5ADC78"), _hex("#6398FF"))
+# The color square's four corners of filtration: blue and yellow across, green and magenta up.
+SQUARE_BLUE, SQUARE_YELLOW = _rgba(60, 110, 255, 0.75), _rgba(255, 205, 40, 0.75)
+SQUARE_GREEN, SQUARE_MAGENTA = _rgba(40, 200, 100, 0.75), _rgba(225, 60, 200, 0.75)
+SQUARE_GROUND = _hex("#5A5A5A")
 # The line between two bands of a test strip, on the photo in either appearance.
 BAND_EDGE = _rgba(0, 0, 0, 0.6)
 

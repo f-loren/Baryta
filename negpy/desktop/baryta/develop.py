@@ -11,54 +11,100 @@ from PyQt6.QtWidgets import QApplication, QHBoxLayout, QSizePolicy, QStackedWidg
 from negpy.desktop.auto_sliders import shown_values, stored_value
 from negpy.desktop.baryta import tokens as tk
 from negpy.desktop.baryta.kit import Glass, Pill, Segmented, Slider, icon_pixmap, label
-from negpy.desktop.baryta.proof import DENSITY, GRADE, LADDERS, ProofPrinter, StripView, band_text, density_text, grade_text, nearest_band
-from negpy.features.exposure.analysis import RING_CC_PER_UNIT, output_histogram
+from negpy.desktop.baryta.proof import (
+    DENSITY,
+    GRADE,
+    PAPER,
+    ProofPrinter,
+    StripView,
+    band_text,
+    density_text,
+    grade_text,
+    ladder,
+    nearest_band,
+    paper_name,
+)
+from negpy.desktop.baryta.questions import (
+    CleanupBody,
+    ColorBody,
+    ColorSquare,
+    DodgingBody,
+    FramingBody,
+    PaperBody,
+    filters_text,
+    has_filters,
+    retouch_count,
+)
+from negpy.desktop.session import ToolMode
+from negpy.desktop.settings_catalog import all_rows
+from negpy.features.exposure.analysis import output_histogram
 from negpy.features.exposure.auto_sliders import NEUTRAL
 from negpy.features.exposure.models import EXPOSURE_CONSTANTS
 from negpy.features.exposure.papers import DEFAULT_PROFILE_KEY, effective_paper_profile
+from negpy.features.geometry.logic import has_manual_crop
+from negpy.features.geometry.models import AspectRatio
+from negpy.features.process.path import RenderPath, render_path
+from negpy.kernel.system.config import DEFAULT_WORKSPACE_CONFIG
 from negpy.kernel.system.i18n import tr
 from negpy.services.assets.thumbnails import asset_thumbnail_key
 
-MINUS = "−"
 DENSITY_RANGE = (0.0, 2.0)
 GRADE_RANGE = (float(EXPOSURE_CONSTANTS["iso_r_min"]), float(EXPOSURE_CONSTANTS["iso_r_max"]))
+# Paste carries the look of a print and leaves what belongs to one frame: its crop, its areas and its specks.
+PASTE_SECTIONS = ("exposure", "lab", "toning", "altproc", "finish", "retouch")
 
 
-def _cc(value: float) -> str:
-    cc = round(value * RING_CC_PER_UNIT)
-    return f"+{cc}" if cc > 0 else f"{MINUS}{-cc}" if cc < 0 else "0"
+def paste_rows() -> list:
+    """NegPy's copyable rows that Paste and Like Previous write: the bounds stay each photo's own, so values land on its neutral."""
+    return [row for row in all_rows() if row.section in PASTE_SECTIONS]
 
 
 @dataclass(frozen=True)
 class Question:
-    """One cell of the question bar. ``field`` names the strip its panel prints; a question without a panel waits."""
+    """One cell of the question bar and its panel. ``field`` names the strip the photo becomes; ``walk`` puts it on Next's way."""
 
     key: str
     icon: str
     name: str
+    help: str
     answer: Callable[[object, dict], str]
     changed: Callable[[object], bool]
     field: Optional[str] = None
+    walk: bool = True
 
 
-def _never(_config) -> bool:
-    return False
+def _ratio_text(config, _shown) -> str:
+    ratio = config.geometry.autocrop_ratio
+    return tr(ratio.value) if ratio in (AspectRatio.FREE, AspectRatio.ORIGINAL) else str(ratio.value)
 
 
-def _no_answer(_config, _shown) -> str:
-    return ""
+def _count_text(count: int, auto: bool = False) -> str:
+    if auto:
+        return tr("Auto") + (f" · {count}" if count else "")
+    return str(count) if count else tr("None")
 
 
 def _shown(config, shown: dict, field: str) -> float:
     return shown.get(field, getattr(config.exposure, field))
 
 
+CHOOSE_BAND = tr("Which band is right? Click it on the print.")
+
 QUESTIONS = (
-    Question("framing", "ph.crop", tr("Framing"), _no_answer, _never),
+    Question(
+        "framing",
+        "ph.crop",
+        tr("Framing"),
+        tr("What shape is the print? Choose it, or crop on the photo."),
+        _ratio_text,
+        lambda c: has_manual_crop(c.geometry) or c.geometry.autocrop_ratio != DEFAULT_WORKSPACE_CONFIG.geometry.autocrop_ratio,
+        walk=False,
+    ),
     Question(
         "density",
         "ph.sun",
         tr("Density"),
+        CHOOSE_BAND,
         lambda c, s: density_text(_shown(c, s, DENSITY)),
         lambda c: abs(c.exposure.density - NEUTRAL[DENSITY]) > 1e-6,
         DENSITY,
@@ -67,6 +113,7 @@ QUESTIONS = (
         "contrast",
         "ph.circle-half",
         tr("Contrast"),
+        CHOOSE_BAND,
         lambda c, s: grade_text(_shown(c, s, GRADE)),
         lambda c: abs(c.exposure.grade - NEUTRAL[GRADE]) > 1e-6,
         GRADE,
@@ -75,27 +122,44 @@ QUESTIONS = (
         "color",
         "ph.drop",
         tr("Color"),
-        lambda c, _s: f"Y {_cc(c.exposure.wb_yellow)} · M {_cc(c.exposure.wb_magenta)}",
-        lambda c: bool(c.exposure.wb_yellow or c.exposure.wb_magenta),
+        tr("Drag the point: the photo changes while it moves."),
+        lambda c, _s: filters_text(c.exposure.wb_yellow, c.exposure.wb_magenta),
+        has_filters,
     ),
     Question(
         "paper",
         "ph.file",
         tr("Paper"),
-        lambda c, _s: tr(effective_paper_profile(c.exposure.paper_profile, c.process.process_mode).short),
+        tr("Which paper is right? Click its band on the print."),
+        lambda c, _s: paper_name(effective_paper_profile(c.exposure.paper_profile, c.process.process_mode)),
         lambda c: c.exposure.paper_profile != DEFAULT_PROFILE_KEY,
+        PAPER,
     ),
-    Question("cleanup", "ph.eraser", tr("Cleanup"), _no_answer, _never),
-    Question("dodging", "ph.magnifying-glass", tr("Dodging"), _no_answer, _never),
+    Question(
+        "cleanup",
+        "ph.eraser",
+        tr("Cleanup"),
+        tr("Remove the dust of the scan."),
+        lambda c, _s: _count_text(retouch_count(c), c.retouch.dust_remove),
+        lambda c: c.retouch.dust_remove or retouch_count(c) > 0,
+    ),
+    Question(
+        "dodging",
+        "ph.hand-palm",
+        tr("Dodging"),
+        tr("Draw an area on the photo, then print it lighter or darker."),
+        lambda c, _s: _count_text(len(c.local.masks)),
+        lambda c: bool(c.local.masks),
+    ),
 )
 
 
-FIRST_QUESTION = next(q for q in QUESTIONS if q.field)
+FIRST_QUESTION = next(q for q in QUESTIONS if q.walk)
 
 
 def next_step(questions, open_key: str, photo: int, photos: int) -> Optional[tuple[str, int]]:
-    """Next answers the next question with a panel, then the first one on the next photo; None after the last."""
-    ready = [q.key for q in questions if q.field]
+    """Next answers the next question on the way, then the first one on the next photo; None after the last."""
+    ready = [q.key for q in questions if q.walk]
     later = ready[ready.index(open_key) + 1 :] if open_key in ready else ready
     if later:
         return later[0], photo
@@ -110,7 +174,6 @@ class QuestionCell(Pill):
         self.question = question
         self.answer = ""
         self.edited = False
-        self.setEnabled(question.field is not None)
         self.setFixedSize(*tk.QUESTION_CELL)
 
     def set_answer(self, answer: str, edited: bool) -> None:
@@ -207,15 +270,16 @@ class QuestionBar(Glass):
 
 
 class QuestionPanel(Glass):
-    """The open question: its title, a line of help and the slider that fine-tunes the band chosen on the strip."""
+    """The open question: its title, a line of help, its controls, then Copy, Paste and Like Previous."""
 
-    def __init__(self, parent=None):
+    def __init__(self, controller, parent=None):
         super().__init__(parent)
+        self.controller = controller
         body = QVBoxLayout(self)
         body.setContentsMargins(tk.SPACE_L + 4, tk.SPACE_L + 2, tk.SPACE_L + 4, tk.SPACE_L + 4)
         body.setSpacing(tk.SPACE_S)
         self.title = label(size=tk.FONT_TITLE, bold=True)
-        self.help = label(tr("Which band is right? Click it on the print."), color=tk.T.ink2)
+        self.help = label(color=tk.T.ink2)
         self.help.setWordWrap(True)
         self.view = Segmented([(True, tr("Strip"), ""), (False, tr("Whole Photo"), "")], small=True)
         self.view.setToolTip(tr("Show the test strip or the whole photo"))
@@ -229,18 +293,56 @@ class QuestionPanel(Glass):
         }
         self.sliders[DENSITY].setToolTip(tr("How light or dark the print is: move it right for a lighter print."))
         self.sliders[GRADE].setToolTip(tr("How hard the paper prints: move it right for more contrast."))
-        for slider in self.sliders.values():
-            body.addWidget(slider)
+        self.bodies: dict[str, QWidget] = {
+            "framing": FramingBody(controller),
+            "density": self.sliders[DENSITY],
+            "contrast": self.sliders[GRADE],
+            "color": ColorBody(controller),
+            "paper": PaperBody(controller),
+            "cleanup": CleanupBody(controller),
+            "dodging": DodgingBody(controller),
+        }
+        for widget in self.bodies.values():
+            body.addWidget(widget)
         self.hint = label(size=tk.FONT_CAPTION, color=tk.T.ink2)
         self.hint.setWordWrap(True)
         body.addWidget(self.hint)
+        body.addSpacing(tk.SPACE_S)
+        rule = QWidget()
+        rule.setFixedHeight(1)
+        rule.setStyleSheet(f"background: {tk.css(tk.T.line)};")
+        body.addWidget(rule)
+        body.addSpacing(tk.SPACE_XS)
+        row = QHBoxLayout()
+        row.setSpacing(tk.SPACE_S)
+        self.copy = Pill(tr("Copy"))
+        self.copy.setToolTip(tr("Copy the settings of this photo"))
+        self.paste = Pill(tr("Paste"))
+        self.paste.setToolTip(tr("Paste the copied settings on this photo, added to its own neutral"))
+        self.previous = Pill(tr("Like Previous"), kind="flat")
+        self.previous.setToolTip(tr("Give this photo the settings of the photo before it in the selection"))
+        for button in (self.copy, self.paste, self.previous):
+            row.addWidget(button)
+        row.addStretch(1)
+        body.addLayout(row)
         self.setFixedWidth(tk.PANEL_WIDTH)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Maximum)
 
     def show_question(self, question: Question) -> None:
         self.title.setText(question.name)
-        for field, slider in self.sliders.items():
-            slider.setVisible(field == question.field)
+        self.help.setText(question.help)
+        # Hide before showing: two bodies at once ask for more height than the window has, and the window grows.
+        for key, widget in self.bodies.items():
+            if key != question.key:
+                widget.hide()
+        self.bodies[question.key].show()
+        self.hint.setVisible(question.field in (DENSITY, GRADE))
+        self.view.setVisible(question.field is not None)
+
+    def sync(self) -> None:
+        for widget in self.bodies.values():
+            if not widget.isHidden() and hasattr(widget, "sync"):
+                widget.sync()
 
 
 class Easel(QWidget):
@@ -456,7 +558,7 @@ class DevelopPage(QWidget):
         inside.addWidget(self.photo, 1)
         side = QVBoxLayout()
         side.setSpacing(tk.SPACE_L)
-        self.panel = QuestionPanel()
+        self.panel = QuestionPanel(controller)
         self.histogram = Histogram()
         side.addWidget(self.panel)
         side.addStretch(1)
@@ -484,6 +586,10 @@ class DevelopPage(QWidget):
             slider.moved.connect(lambda value, f=field: self._set_shown(f, value, persist=False, dragging=True))
             slider.committed.connect(lambda value, f=field: self._set_shown(f, value, persist=True))
         self.printer.ready.connect(self._show_strip)
+        self.panel.copy.clicked.connect(self.copy_settings)
+        self.panel.paste.clicked.connect(self.paste_settings)
+        self.panel.previous.clicked.connect(self.like_previous)
+        self._wire_canvas()
 
         session = controller.session
         controller.image_updated.connect(self._image_updated)
@@ -500,6 +606,57 @@ class DevelopPage(QWidget):
         # The page holds the keyboard, so a cell or a slider takes focus only when the user moves it there.
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.open_question(self.question.key)
+
+    def _wire_canvas(self) -> None:
+        """NegPy's canvas gestures for the tools the questions arm: crop, specks and areas."""
+        c, canvas = self.controller, self.canvas
+        canvas.clicked.connect(c.handle_canvas_clicked)
+        canvas.crop_rect_changed.connect(c.handle_crop_rect_changed)
+        canvas.crop_rotation_changed.connect(c.handle_crop_rotation_changed)
+        canvas.crop_confirmed.connect(c.confirm_manual_crop)
+        canvas.local_mask_created.connect(c.handle_local_mask_created)
+        canvas.local_mask_selected.connect(c.select_local_mask)
+        canvas.local_mask_edited.connect(c.handle_local_mask_edited)
+        canvas.local_vertex_deleted.connect(c.delete_local_vertex)
+        c.config_updated.connect(canvas.overlay.update)
+        c.tool_sync_requested.connect(self._tool_changed)
+
+    def _tool_changed(self) -> None:
+        self.canvas.set_tool_mode(self.controller.state.active_tool)
+        self._sync_photo()
+        self.panel.sync()
+
+    def _drop_tool(self) -> None:
+        if self.controller.state.active_tool != ToolMode.NONE:
+            self.controller.set_active_tool(ToolMode.NONE)
+
+    def copy_settings(self) -> None:
+        if not self.frames:
+            return
+        self.controller.session.copy_settings()
+        self._toast(tr("Copied the settings of photo {n}.", n=self.photo_index() + 1))
+        self._sync()
+
+    def paste_settings(self) -> None:
+        clip = self.controller.state.clipboard
+        if clip is not None and self._apply_look(clip, tr("Pasted")):
+            self._toast(tr("Pasted: density, contrast and color on this photo's neutral, the paper the same."))
+
+    def like_previous(self) -> None:
+        index = self.photo_index()
+        if index <= 0:
+            return
+        files = self.controller.state.uploaded_files
+        source = self.controller.session.config_for_asset(files[self.frames[index - 1]])
+        if self._apply_look(source, tr("Like Previous")):
+            self._toast(tr("This photo now prints like photo {n}, on its own neutral.", n=index))
+
+    def _apply_look(self, source, name: str) -> bool:
+        if not self.controller.session.apply_preset_fields(source, paste_rows(), "current", label=name):
+            return False
+        self.controller.request_render()
+        self._sync()
+        return True
 
     def open(self, frames: list[int]) -> None:
         """Develop *frames* one at a time, from the first."""
@@ -518,6 +675,7 @@ class DevelopPage(QWidget):
             self._sync()
 
     def open_question(self, key: str) -> None:
+        self._drop_tool()
         self.question = next(q for q in QUESTIONS if q.key == key)
         self.bar.open(key)
         self.panel.show_question(self.question)
@@ -540,9 +698,17 @@ class DevelopPage(QWidget):
         state = self.controller.state
         return state.auto_meters.get(state.current_file_hash or "", {})
 
+    def strip_field(self) -> Optional[str]:
+        """The field whose strip stands in for the photo: none while a canvas tool is armed, no paper for a slide."""
+        state = self.controller.state
+        field = self.question.field
+        if state.active_tool != ToolMode.NONE or (field == PAPER and render_path(state.config.process) is not RenderPath.PRINT):
+            return None
+        return field
+
     def _print_strip(self) -> None:
         # A hidden page prints nothing: the photo may have opened from the contact sheet only.
-        self.printer.want(self.question.field if self.isVisible() and self._view_strip else None)
+        self.printer.want(self.strip_field() if self.isVisible() and self._view_strip else None)
 
     def _dress_canvas(self) -> None:
         overlay = self.canvas.overlay
@@ -570,6 +736,7 @@ class DevelopPage(QWidget):
     def hideEvent(self, event) -> None:  # noqa: N802
         super().hideEvent(event)
         self.controller.toggle_negative_peek(False)
+        self._drop_tool()
         self.controller.end_compare_hold()
 
     def _toggle_compare(self) -> None:
@@ -596,11 +763,11 @@ class DevelopPage(QWidget):
         self.controller.apply_config(replace(config, exposure=replace(config.exposure, **{field: stored})), persist=persist)
 
     def _pick_band(self, band: int) -> None:
-        field = self.question.field
+        field = self.strip_field()
         if field is None:
             return
         config = self.controller.state.config
-        exposure = replace(config.exposure, **{field: LADDERS[field][band]})
+        exposure = replace(config.exposure, **{field: ladder(self.controller, field)[band]})
         self.controller.apply_config(replace(config, exposure=exposure), persist=True)
 
     def _sync(self, *_args) -> None:
@@ -624,28 +791,35 @@ class DevelopPage(QWidget):
         self.top_bar.count.setText(tr("Photo {n} of {total} selected", n=index + 1, total=len(self.frames)) if self.frames else "")
         self.top_bar.undo.setEnabled(state.undo_index > 0)
         self.top_bar.redo.setEnabled(state.undo_index < state.max_history_index)
+        self.panel.paste.setEnabled(state.clipboard is not None)
+        self.panel.previous.setEnabled(index > 0)
+        self.panel.sync()
         self._show_strip()
 
     def _strip_labels(self, field: str) -> list[str]:
         config, meters = self.controller.state.config, self._meters()
+        if field == PAPER:
+            return [band_text(field, key) for key in ladder(self.controller, field)]
         labels = []
-        for value in LADDERS[field]:
+        for value in ladder(self.controller, field):
             band = replace(config, exposure=replace(config.exposure, **{field: value}))
             labels.append(band_text(field, _shown(band, shown_values(band, meters), field)))
         return labels
 
     def _show_strip(self) -> None:
-        field = self.question.field
+        field = self.strip_field()
         if field is not None:
             stored = getattr(self.controller.state.config.exposure, field)
-            self.strip_view.show_strip(self.printer.image(), self._strip_labels(field), nearest_band(field, stored))
+            self.strip_view.show_strip(
+                self.printer.image(), self._strip_labels(field), nearest_band(ladder(self.controller, field), stored)
+            )
         self._sync_photo()
 
     def _sync_photo(self) -> None:
         """The strip stands in for the photo, unless Whole Photo, N, Before or a moving knob asks for the photo."""
         state = self.controller.state
         busy = state.negative_peek or state.compare_hold or self._dragging
-        strip = self.question.field is not None and self._view_strip and not busy
+        strip = self.strip_field() is not None and self._view_strip and not busy
         self.photo.setCurrentWidget(self.strip_view if strip else self.canvas)
 
     def _peek_changed(self, on: bool) -> None:
@@ -679,7 +853,7 @@ class DevelopPage(QWidget):
         if source is not None:
             self.histogram.set_bins(output_histogram(source))
 
-    # shortcut: N, the arrows and Enter are bound here and named as literals, not through REGISTRY and
+    # shortcut: N, the arrows, Enter, ⌘C and ⌘V are bound here and named as literals, not through REGISTRY and
     # key_for; they move there with the ⌘K step.
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
         kind = event.type()
@@ -692,13 +866,23 @@ class DevelopPage(QWidget):
         if key == Qt.Key.Key_N and kind == QEvent.Type.KeyRelease:
             self.controller.toggle_negative_peek(False)
             return False
+        if QApplication.activeWindow() is not self.window():
+            return False
+        # Qt names ⌘ Control on macOS.
+        if (
+            kind == QEvent.Type.KeyPress
+            and key in (Qt.Key.Key_C, Qt.Key.Key_V)
+            and event.modifiers() == Qt.KeyboardModifier.ControlModifier
+        ):
+            self.copy_settings() if key == Qt.Key.Key_C else self.paste_settings()
+            return True
         # The arrows carry the keypad flag on macOS, and so does the keypad's Enter everywhere.
-        if QApplication.activeWindow() is not self.window() or event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier:
+        if event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier:
             return False
         if key == Qt.Key.Key_N:
             self.controller.toggle_negative_peek(True)
             return True
-        if kind != QEvent.Type.KeyPress or isinstance(QApplication.focusWidget(), Slider):
+        if kind != QEvent.Type.KeyPress or isinstance(QApplication.focusWidget(), (Slider, ColorSquare)):
             return False
         if key in (Qt.Key.Key_Left, Qt.Key.Key_Right):
             self.go(self.photo_index() + (1 if key == Qt.Key.Key_Right else -1))
