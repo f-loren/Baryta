@@ -183,7 +183,7 @@ def test_label_with_shortcut_appends_the_current_binding():
     bindings = default_bindings()
     label = label_with_shortcut("Copy Settings", "copy", bindings)
 
-    assert label.startswith("Copy Settings\t")
+    assert label.startswith("Copy Settings  ")
     assert label.endswith(display_key(bindings["copy"]))
 
 

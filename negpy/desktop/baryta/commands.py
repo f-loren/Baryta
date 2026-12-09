@@ -49,6 +49,8 @@ def menu_style() -> str:
 
 def build_menu(commands: list[Command], parent) -> QMenu:
     menu = QMenu(parent)
+    # A clear window, so the rounded corners show what is behind, not a square.
+    menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
     menu.setStyleSheet(menu_style())
     for command in commands:
         if command.menu:

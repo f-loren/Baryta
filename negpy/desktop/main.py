@@ -1,6 +1,5 @@
 from negpy.kernel.system.i18n import configure, install_qt_translations, tr
-from negpy.kernel.system.brand import APP_NAME, seed_defaults, strip_lighter_to_the_right, use_plain_names
-from negpy.desktop.view.styles.baryta_icons import use_phosphor_icons
+from negpy.kernel.system.brand import APP_NAME, seed_defaults, use_plain_names
 import html
 import os
 import re
@@ -9,7 +8,7 @@ import sys
 from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, Qt, qInstallMessageHandler
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QMenu, QProxyStyle, QStyle, QWidget
+from PyQt6.QtWidgets import QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QProxyStyle, QStyle, QWidget
 
 from negpy.features.flatfield.logic import set_gain_provider
 from negpy.infrastructure.storage.repository import StorageRepository
@@ -70,15 +69,11 @@ def _filter_qt_messages(mode, context, message: str) -> None:
 class AppEventFilter(QObject):
     """The app-wide event rules, in one filter so each event crosses into Python once. Combo and
     spin boxes never take the wheel, every tooltip wraps (Qt never wraps plain text), an
-    icon-only button takes its tooltip's first clause as its accessible name, a menu has a clear
-    window for its rounded corners, and a macOS window takes the theme's background (``mac_window``)."""
+    icon-only button takes its tooltip's first clause as its accessible name, and a macOS window
+    takes the theme's background (``mac_window``)."""
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
         kind = event.type()
-        if kind == QEvent.Type.Polish and isinstance(obj, QMenu):
-            # A clear window, so the stylesheet's rounded corners show the window behind, not a square.
-            obj.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-            return False
         if kind == QEvent.Type.Show and isinstance(obj, QWidget):
             from negpy.desktop.view.mac_window import paint_window_background
 
@@ -123,13 +118,6 @@ class _AppStyle(QProxyStyle):
             # key press can reach. Windows and Linux keep theirs, where Alt+letter does work.
             return 0
         return super().styleHint(hint, option, widget, returnData)
-
-    def pixelMetric(self, metric, option=None, widget=None):  # noqa: N802
-        if metric in (QStyle.PixelMetric.PM_SmallIconSize, QStyle.PixelMetric.PM_ButtonIconSize):
-            from negpy.desktop.view.styles.theme import THEME
-
-            return THEME.icon_size
-        return super().pixelMetric(metric, option, widget)
 
 
 def _install_exception_hook() -> None:
@@ -303,17 +291,15 @@ def main() -> None:
 
         hash_cache.enable(os.path.join(os.path.dirname(APP_CONFIG.edits_db_path), "hash_cache.db"))
         use_plain_names(configure(str(repo.get_global_setting("ui_language", "system") or "system")))
-        use_phosphor_icons()
-        strip_lighter_to_the_right()
-        from negpy.desktop.view.styles.theme import apply_appearance
+        # Baryta's colors and icons reach NegPy's widgets before any view module reads them at import.
+        from negpy.desktop.baryta import theme
 
-        appearance = str(repo.get_global_setting("ui_appearance", "night") or "night")
-        apply_appearance(appearance)
+        theme.use(repo)
 
         # Load the catalog before UI modules construct their static labels.
         from negpy.desktop.controller import AppController
         from negpy.desktop.session import DesktopSessionManager
-        from negpy.desktop.view.main_window import MainWindow
+        from negpy.desktop.baryta.window import BarytaWindow
 
         # Preferences fills in the performance numbers override.toml left alone. After the
         # file's own apply() above, and still before QApplication reads any of them.
@@ -376,15 +362,7 @@ def main() -> None:
         session_manager = DesktopSessionManager(repo)
         controller = AppController(session_manager)
 
-        if os.environ.get("BARYTA_UI") == "new":
-            # Baryta's own interface, opt-in until it covers every place of the current one.
-            from negpy.desktop.baryta import tokens
-            from negpy.desktop.baryta.window import BarytaWindow
-
-            tokens.use(appearance)
-            window = BarytaWindow(controller)
-        else:
-            window = MainWindow(controller)
+        window = BarytaWindow(controller)
         launch_server = LaunchServer(handoff_name, app)
         launch_server.received.connect(window.open_launch_request)
         if launch.paths:

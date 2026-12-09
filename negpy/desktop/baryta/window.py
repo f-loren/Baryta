@@ -5,19 +5,23 @@ from typing import Optional
 
 from PyQt6.QtCore import QPoint, Qt, QTimer
 from PyQt6.QtGui import QIcon, QKeySequence, QShortcut
-from PyQt6.QtWidgets import QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QMainWindow, QMessageBox, QStackedWidget, QVBoxLayout, QWidget
 
-from negpy.desktop.baryta import tokens as tk
+from negpy.desktop.baryta import keys, tokens as tk
+from negpy.desktop.baryta.auto_update import AutoUpdate
 from negpy.desktop.baryta.develop import DevelopPage
 from negpy.desktop.baryta.commands import Command, CommandPalette, build_menu
 from negpy.desktop.baryta.export_sheet import ExportSheet
 from negpy.desktop.baryta.ground import Ground
+from negpy.desktop.baryta.guide import GuideSheet
 from negpy.desktop.baryta.import_sheet import ImportSheet
 from negpy.desktop.baryta.kit import Pill, Toast, label
 from negpy.desktop.baryta.laboratory import Laboratory
 from negpy.desktop.baryta.provino import ALL, ContactSheetPage
-from negpy.desktop.view.shortcut_registry import key_for, load_bindings, set_current_bindings
-from negpy.kernel.system.brand import APP_NAME
+from negpy.desktop.baryta.title_bar import blend_title_bar
+from negpy.desktop.view.shortcut_registry import key_for, load_bindings, load_slider_steps, set_current_bindings, set_current_slider_steps
+from negpy.desktop.view.update_notice import UpdateNotice
+from negpy.kernel.system.brand import APP_NAME, UPSTREAM_NAME, UPSTREAM_REPO
 from negpy.kernel.system.i18n import tr
 from negpy.kernel.system.text import count_of
 from negpy.services.assets import rolls
@@ -83,6 +87,11 @@ class BarytaWindow(QMainWindow):
         column.addWidget(self.bars)
         self.places = QStackedWidget()
         column.addWidget(self.places, 1)
+        repo = controller.session.repo
+        # Bindings load before the pages: their buttons show the keys.
+        keys.seed(repo)
+        set_current_bindings(load_bindings(repo))
+        set_current_slider_steps(load_slider_steps(repo))
         self.toast = Toast(self.ground)
         self.contact_sheet = ContactSheetPage(controller, self.toast.show_text)
         self.develop = DevelopPage(controller, self.toast.show_text)
@@ -95,18 +104,16 @@ class BarytaWindow(QMainWindow):
         self.import_sheet = ImportSheet(controller, self.toast.show_text, self.ground)
         self.laboratory = Laboratory(controller, self.ground)
         self.export_sheet = ExportSheet(controller, self.toast.show_text, self.ground)
+        self.guide_sheet = GuideSheet(self.ground)
         self.palette = CommandPalette(self.commands, self.ground)
         self.top.export_button.clicked.connect(self.open_export)
         self.top.find_button.clicked.connect(self.palette.open_sheet)
         self.top.more_button.clicked.connect(self._show_menu)
-        set_current_bindings(load_bindings(controller.session.repo))
-        for action, slot in (
-            ("command_palette", self.palette.open_sheet),
-            ("export", self.open_export),
-            ("open_preferences", self.open_preferences),
-        ):
-            if key_for(action):
-                QShortcut(QKeySequence(key_for(action)), self, activated=slot)
+        self.update_notice = UpdateNotice(self, repo)
+        self.auto_update = AutoUpdate(self.update_notice, repo)
+        self._shortcuts: list[QShortcut] = []
+        self.bind_keys()
+        blend_title_bar(self)
 
         self.top.import_button.clicked.connect(self.import_sheet.open_sheet)
         self.contact_sheet.develop_requested.connect(self._develop_selection)
@@ -115,7 +122,8 @@ class BarytaWindow(QMainWindow):
         self.import_sheet.finished.connect(lambda: self.contact_sheet.marks.set_value(ALL))
         self.import_sheet.finished.connect(lambda: self.show_place(self.contact_sheet))
         self.import_sheet.shown.connect(self.contact_sheet.set_covered)
-        for sheet in (self.import_sheet, self.export_sheet, self.palette):
+        self.laboratory.shown.connect(lambda on: self.contact_sheet.set_drawer(self.laboratory.width() if on else 0))
+        for sheet in (self.import_sheet, self.export_sheet, self.palette, self.guide_sheet):
             sheet.shown.connect(self.contact_sheet.set_covered)
             # Focus goes back to the photos, so P, X and the arrows work again at once.
             sheet.shown.connect(lambda on: on or self.contact_sheet.sheet.setFocus())
@@ -126,6 +134,17 @@ class BarytaWindow(QMainWindow):
         session.file_selected.connect(lambda _path: self._refresh_ground())
         controller.image_updated.connect(self._refresh_ground)
         self._refresh_title()
+
+    def bind_keys(self) -> None:
+        """The window's keys from the current bindings; Preferences calls it again after a change."""
+        for shortcut in self._shortcuts:
+            shortcut.setEnabled(False)
+            shortcut.deleteLater()
+        self._shortcuts = [
+            QShortcut(QKeySequence(key_for(command.shortcut)), self, activated=command.run)
+            for command in self.commands(cards=False)
+            if command.shortcut and key_for(command.shortcut)
+        ]
 
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
@@ -195,10 +214,16 @@ class BarytaWindow(QMainWindow):
         listed = [
             Command(tr("Import a Roll…"), self.import_sheet.open_sheet, shortcut="import_roll", menu=True),
             Command(tr("Export…"), self.open_export, shortcut="export", menu=True),
+            Command(
+                tr("Roll Settings…"), self.open_roll_settings, hint=tr("Film stock, camera and lens"), shortcut="roll_settings", menu=True
+            ),
             Command(tr("Contact Sheet…"), controller.request_contact_sheet, shortcut="contact_sheet", menu=True),
             Command(lab, self.laboratory.toggle, hint=tr("Every engine setting"), menu=True),
             Command(tr("Find a Command…"), self.palette.open_sheet, shortcut="command_palette", menu=True),
             Command(tr("Preferences…"), self.open_preferences, shortcut="open_preferences", menu=True),
+            Command(tr("{app} Guide…", app=APP_NAME), self.guide_sheet.open_sheet, hint=tr("How {app} works", app=APP_NAME), menu=True),
+            Command(self._update_name(), self.update_notice.check_for_updates, shortcut="check_for_updates", menu=True),
+            Command(tr("About {app}…", app=APP_NAME), self.show_about, menu=True),
         ]
         if not cards:
             return listed
@@ -206,22 +231,70 @@ class BarytaWindow(QMainWindow):
             Command(title, lambda c=card: self.laboratory.open_drawer(c), hint=lab) for title, card in self.laboratory.card_titles()
         ]
 
+    def _update_name(self) -> str:
+        info = self.update_notice.update_info
+        return tr("Update to v{version}…", version=info.version) if info else tr("Check for Updates…")
+
+    def show_about(self) -> None:
+        from negpy.kernel.system.version import GITHUB_REPO, get_app_version
+
+        box = QMessageBox(self)
+        box.setWindowTitle(tr("About {app}", app=APP_NAME))
+        box.setTextFormat(Qt.TextFormat.RichText)
+        box.setText(
+            f"<b>{APP_NAME} {get_app_version()}</b><br>"
+            f'<a href="https://github.com/{GITHUB_REPO}">github.com/{GITHUB_REPO}</a><br><br>'
+            + tr(
+                "Based on {value}, free software under the GNU GPL version 3.",
+                value=f'<a href="https://github.com/{UPSTREAM_REPO}">{UPSTREAM_NAME}</a>',
+            )
+        )
+        box.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+        label = box.findChild(QLabel, "qt_msgbox_label")
+        if label is not None:
+            label.setOpenExternalLinks(True)
+        box.exec()
+
     def _show_menu(self) -> None:
         button = self.top.more_button
         menu = build_menu(self.commands(cards=False), self)
         menu.exec(button.mapToGlobal(button.rect().bottomRight()) - menu.sizeHint().width() * QPoint(1, 0))
 
+    def open_roll_settings(self) -> None:
+        """NegPy's Roll Settings: film stock and gear for the roll or the selection, a match from the folder name filled in."""
+        from negpy.desktop.view.widgets.roll_settings_dialog import RollSettingsDialog
+        from negpy.services.assets.gear import GearProfiles
+        from negpy.services.assets.gear_match import folder_name_for_active_context, match_gear_for_folder
+
+        session = self.controller.session
+        state = session.state
+        if state.selected_file_idx == -1:
+            return
+        library = GearProfiles.load_library()
+        visible = session.asset_model.visible_actual_indices()
+        selected = len([i for i in set(state.selected_indices) if i in visible])
+        dialog = RollSettingsDialog(self, state.config, library, sel_count=selected, roll_count=len(visible), repo=session.repo)
+        meta = state.config.metadata
+        if folder := folder_name_for_active_context(state, session.repo):
+            found = match_gear_for_folder(folder, library)
+            dialog.apply_detected_gear(
+                camera_id="" if meta.camera_id else found.camera_id, film_stock_id="" if meta.film_stock_id else found.film_stock_id
+            )
+        if dialog.exec() and (rows := dialog.selected_rows()):
+            if session.apply_preset_fields(dialog.selected_config(), rows, dialog.scope()):
+                self.controller.request_render()
+
     def open_export(self) -> None:
         self.export_sheet.open_for(self.contact_sheet.selected_indices())
 
     def open_preferences(self) -> None:
-        from negpy.desktop.view.widgets.preferences_dialog import open_preferences
+        from negpy.desktop.baryta.preferences import open_preferences
 
         open_preferences(self, self.controller)
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)
-        for sheet in (self.import_sheet, self.export_sheet, self.palette):
+        for sheet in (self.import_sheet, self.export_sheet, self.palette, self.guide_sheet):
             if sheet.isVisible():
                 sheet.setGeometry(self.ground.rect())
         if self.laboratory.isVisible():

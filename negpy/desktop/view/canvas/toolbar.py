@@ -111,9 +111,17 @@ DEFAULT_TOOLBAR_IDS: tuple[str, ...] = (
     "position",
     "next",
     "zoom",
+    "rot_l",
+    "rot_r",
+    "flip_h",
+    "flip_v",
     "tools",
+    "undo",
+    "redo",
     "source",
+    "average",
     "export",
+    "overlays",
 )
 
 # Buttons folded into one menu control, so a stored row keeps what it showed.
@@ -773,7 +781,7 @@ class ActionToolbar(QWidget):
         self._label(self._action_reset_to_roll, tr("Reset to Roll Settings"), "reset_to_roll")
         self._action_reset_to_roll.setToolTip(tr("Return every card that differs from the roll to the roll's settings"))
         overflow_menu.aboutToShow.connect(lambda: self._action_reset_to_roll.setEnabled(self.controller.can_revert_frame_to_roll()))
-        unload_action = overflow_menu.addAction(_icon("mdi6.close-circle-outline"), tr("Unload…"), self._on_overflow_unload)
+        unload_action = overflow_menu.addAction(_icon("fa5s.times-circle"), tr("Unload…"), self._on_overflow_unload)
         unload_action.setToolTip(tr("Remove this frame from the session and keep its saved edit"))
         overflow_menu.addSeparator()
 
@@ -1328,9 +1336,6 @@ class ActionToolbar(QWidget):
 
         if self._tool_slider is not None:
             self._tool_slider_source.valueChanged.disconnect(self._tool_slider.setValue)
-            panel = self._find_widget("controls_panel")
-            if panel is not None:
-                panel.modified_synced.disconnect(self._sync_tool_slider)
             self._tool_slider.setParent(None)
             self._tool_slider.deleteLater()
             self._tool_slider = self._tool_slider_source = None
@@ -1345,16 +1350,8 @@ class ActionToolbar(QWidget):
         mirror.valueCommitted.connect(lambda v, s=source: s.mirror_value(v, commit=True))
         # setValue does not emit, so the two never echo.
         source.valueChanged.connect(mirror.setValue)
-        # A panel resync sets the source with its signals blocked, as on another frame.
-        panel = self._find_widget("controls_panel")
-        if panel is not None:
-            panel.modified_synced.connect(self._sync_tool_slider)
         self._tool_layout.insertWidget(self._tool_slider_index, mirror)
         self._tool_slider, self._tool_slider_source = mirror, source
-
-    def _sync_tool_slider(self) -> None:
-        if self._tool_slider is not None:
-            self._tool_slider.setValue(self._tool_slider_source.value())
 
     @staticmethod
     def _menu_section(menu: QMenu, text: str) -> None:

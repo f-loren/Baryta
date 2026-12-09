@@ -15,8 +15,8 @@ from PyQt6.QtWidgets import (
     QStyle,
     QVBoxLayout,
 )
-from PyQt6.QtGui import QPainter, QColor, QPen, QValidator
-from PyQt6.QtCore import Qt, pyqtSignal, QTimer, QPointF, QRectF, QEvent, QLocale, QSize
+from PyQt6.QtGui import QPainter, QColor, QPen
+from PyQt6.QtCore import Qt, pyqtSignal, QTimer, QRectF, QEvent, QLocale, QSize
 from negpy.desktop.view.styles.theme import THEME
 from negpy.kernel.system.i18n import tr
 from negpy.desktop.view.styles.templates import (
@@ -25,6 +25,7 @@ from negpy.desktop.view.styles.templates import (
     slider_handle_qss,
     slider_label_qss,
     slider_value_qss,
+    STEP_ARROW_WIDTH,
     step_arrow,
     wrap_tooltip,
 )
@@ -37,10 +38,6 @@ _RESET_HINT = f'<div style="color:{THEME.text_secondary};">{tr("Double-click to 
 _EMIT_INTERVAL_MS = 33
 # Longest a moving drag waits for a render: without it a steady drag renders only when it pauses.
 _MAX_WAIT_MS = 66
-# Handle diameter; mirrors the QSlider::handle width plus its edge in baryta.qss.
-_HANDLE_W = 20
-_TRACK_H = 6
-_TICK_H = 14
 
 
 class _NoScrollSlider(QSlider):
@@ -50,10 +47,6 @@ class _NoScrollSlider(QSlider):
         self._default_slider_value: Optional[int] = None
         self._drag_anchor_px: Optional[float] = None
         self._drag_anchor_value: int = 0
-        # The QSS clears the groove and sub-page of a painted slider: paintEvent draws the track.
-        self.setProperty("painted", True)
-        # The knob overhangs the groove, so the slider is at least the knob tall or its edge clips.
-        self.setMinimumHeight(_HANDLE_W)
 
     def wheelEvent(self, event) -> None:
         if self.hasFocus():
@@ -62,9 +55,9 @@ class _NoScrollSlider(QSlider):
             event.ignore()
 
     def _value_from_x(self, x: float) -> int:
-        # Mirrors paintEvent's handle mapping, so click-to-position and the
+        # Mirrors paintEvent's handle mapping (handle_w=12), so click-to-position and the
         # default-marker tick agree. Any y within the widget maps here.
-        handle_w = _HANDLE_W
+        handle_w = 12
         usable = max(1, self.width() - handle_w)
         pos = max(0.0, min(1.0, (x - handle_w / 2) / usable))
         if self.invertedAppearance():
@@ -89,7 +82,7 @@ class _NoScrollSlider(QSlider):
 
     def mouseMoveEvent(self, event) -> None:
         if self.isSliderDown() and self._drag_anchor_px is not None and event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
-            usable = max(1, self.width() - _HANDLE_W)
+            usable = max(1, self.width() - 12)
             rng = self.maximum() - self.minimum()
             delta_px = event.position().x() - self._drag_anchor_px
             if self.invertedAppearance():
@@ -106,28 +99,23 @@ class _NoScrollSlider(QSlider):
         super().mouseReleaseEvent(event)
 
     def paintEvent(self, event) -> None:
-        # Track, fill and tick go under the handle, which the style draws last.
-        groove_y = self.height() / 2
-        usable = self.width() - _HANDLE_W
-        handle_x = _HANDLE_W / 2 + QStyle.sliderPositionFromValue(
+        super().paintEvent(event)
+        if self._default_pos is None:
+            return
+        groove_y = self.height() // 2
+        handle_w = 12
+        usable = self.width() - handle_w
+        x = handle_w // 2 + int(self._default_pos * usable)
+        handle_x = handle_w // 2 + QStyle.sliderPositionFromValue(
             self.minimum(), self.maximum(), self.value(), usable, self.invertedAppearance()
         )
-        anchor_x = _HANDLE_W / 2 + (self._default_pos if self._default_pos is not None else 0.0) * usable
-        radius = _TRACK_H / 2
+        # Over the handle the tick would read as a notch in it.
+        if abs(handle_x - x) <= handle_w // 2 + 1:
+            return
         p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(THEME.slider_track if self.isEnabled() else THEME.border_input))
-        p.drawRoundedRect(QRectF(0, groove_y - radius, self.width(), _TRACK_H), radius, radius)
-        if self.isEnabled():
-            lo, hi = sorted((anchor_x, handle_x))
-            p.setBrush(QColor(THEME.slider_fill))
-            p.drawRoundedRect(QRectF(lo, groove_y - radius, hi - lo, _TRACK_H), radius, radius)
-        if self._default_pos is not None:
-            p.setPen(QPen(QColor(THEME.text_primary if self.isEnabled() else THEME.text_muted), 2))
-            p.drawLine(QPointF(anchor_x, groove_y - _TICK_H / 2), QPointF(anchor_x, groove_y + _TICK_H / 2))
-        p.end()
-        super().paintEvent(event)
+        pen = QPen(QColor(THEME.text_unit), 1)
+        p.setPen(pen)
+        p.drawLine(x, groove_y - 1, x, groove_y + 2)
 
 
 class _NoScrollSpinBox(QDoubleSpinBox):
@@ -140,25 +128,10 @@ class _NoScrollSpinBox(QDoubleSpinBox):
         self.setLocale(locale)
 
     def validate(self, text: str, pos: int):
-        state, text, pos = super().validate(text.replace(",", "."), pos)
-        if state == QValidator.State.Invalid:
-            # A number past an end may be typed; fixup then takes that end.
-            try:
-                float(text.removesuffix(self.suffix()).strip())
-                state = QValidator.State.Intermediate
-            except ValueError:
-                pass
-        return state, text, pos
+        return super().validate(text.replace(",", "."), pos)
 
     def valueFromText(self, text: str) -> float:
         return super().valueFromText(text.replace(",", "."))
-
-    def fixup(self, text: str) -> str:
-        try:
-            value = float(text.replace(",", ".").removesuffix(self.suffix()).strip())
-        except ValueError:
-            return super().fixup(text)
-        return self.textFromValue(min(max(value, self.minimum()), self.maximum()))
 
     # The inner line edit's text margins, both sides.
     _TEXT_PAD = 4
@@ -414,8 +387,8 @@ class BaseSlider(QWidget):
 
 
 class CompactSlider(BaseSlider):
-    """Name and value on one line, the track under them; click the value to type one. A drag on
-    the label scrubs the value."""
+    """One row: label, track, value; click the value to type one. A drag on the label scrubs the
+    value."""
 
     def __init__(
         self,
@@ -443,7 +416,7 @@ class CompactSlider(BaseSlider):
 
         self.label = QLabel(tr(label))
         self.label.setStyleSheet(slider_label_qss(self._label_color))
-        self.label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        self.label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.setToolTip(label)
 
         # Keeps its slot while hidden, so the track does not shift.
@@ -465,7 +438,7 @@ class CompactSlider(BaseSlider):
             self.spin.setSuffix(unit)
 
         self.spin.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
-        self.spin.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.spin.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         self.spin.setStyleSheet(slider_value_qss())
         self._advisory = ""
 
@@ -478,19 +451,17 @@ class CompactSlider(BaseSlider):
         self._scrub_start_val = 0.0
         self._band_drag = False
 
-        # The row stays a QHBoxLayout: a fold's chevron opens it, ahead of the body.
-        top = QHBoxLayout()
-        top.setSpacing(THEME.space_xs)
-        top.addWidget(self.label)
-        top.addWidget(self._edited_dot)
-        top.addStretch(1)
-        top.addWidget(self.spin)
-        top.addWidget(self._make_step_arrows())
-        body = QVBoxLayout()
-        body.setSpacing(0)
-        body.addLayout(top)
-        body.addWidget(self.slider)
-        layout.addLayout(body, 1)
+        label_cell = QHBoxLayout()
+        label_cell.setSpacing(THEME.space_xs)
+        label_cell.addWidget(self.label)
+        label_cell.addWidget(self._edited_dot)
+        layout.addLayout(label_cell)
+        layout.addWidget(self.slider, 1)
+        value_cell = QHBoxLayout()
+        value_cell.setSpacing(THEME.space_xs)
+        value_cell.addWidget(self.spin)
+        value_cell.addWidget(self._make_step_arrows())
+        layout.addLayout(value_cell)
         if value is not None:
             self.setValue(value)
 
@@ -557,6 +528,16 @@ class CompactSlider(BaseSlider):
         self.spin.setStyleSheet(slider_value_qss(THEME.warn_amber if text else THEME.text_primary))
         # Empty, the value shows the row's tooltip.
         self.spin.setToolTip(wrap_tooltip(text) if text else "")
+
+    def natural_column_widths(self) -> tuple[int, int]:
+        self.label.ensurePolished()
+        self.spin.ensurePolished()
+        return self.label.sizeHint().width(), self.spin.sizeHint().width()
+
+    def set_column_widths(self, label_width: int, value_width: int) -> None:
+        """Minimums, so a label that grows at runtime (a channel suffix) widens its row, not clips."""
+        self.label.setMinimumWidth(label_width)
+        self.spin.setMinimumWidth(value_width)
 
     # Extra clickable px above and below the thin slider, so a near-miss on the handle still
     # grabs it. The slider widget's own rect is only as tall as the handle, so these clicks
@@ -903,31 +884,42 @@ def _row_layout(widget: QWidget) -> QHBoxLayout | None:
 
 
 def align_slider_columns(root: QWidget) -> None:
-    """Give every field label beside a CompactSlider under root one left-aligned column that starts
-    where the slider names start, and end the field at the track's right edge. A grouped row's label
-    is shorter by the group's indent."""
+    """Give every CompactSlider under root the widest label and value among them, and every field
+    label the label column. A grouped row's label is shorter by the group's indent."""
     sliders = root.findChildren(CompactSlider)
-    fields = [(f, row) for f in root.findChildren(FieldLabel) if (row := _row_layout(f)) is not None]
-    if not sliders or not fields:
+    if not sliders:
         return
-    margins = QWidget.layout(sliders[0]).contentsMargins()
+    fields = [(f, row) for f in root.findChildren(FieldLabel) if (row := _row_layout(f)) is not None]
     for field, _ in fields:
         field.ensurePolished()
-    label_width = max(f.sizeHint().width() - f.contentsMargins().left() + _group_indent(f) for f, _ in fields)
+    widths = [slider.natural_column_widths() for slider in sliders]
+    label_width = max(
+        [w[0] + _group_indent(s) for w, s in zip(widths, sliders)]
+        + [f.sizeHint().width() - f.contentsMargins().right() + _group_indent(f) for f, _ in fields]
+    )
+    value_width = max(w[1] for w in widths)
+    for slider in sliders:
+        slider.set_column_widths(label_width - _group_indent(slider), value_width)
+    # A field row spans the slider's label cell (edited dot and track gap included) and track; the value column stays clear.
+    slider_row = QWidget.layout(sliders[0])
+    margins = slider_row.contentsMargins()
+    trail = THEME.space_xs + sliders[0]._edited_dot.width() + slider_row.spacing()
     for field, row in fields:
-        field.setContentsMargins(margins.left(), 0, 0, 0)
-        field.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        field.setFixedWidth(margins.left() + label_width - _group_indent(field))
+        pad = max(trail - max(row.spacing(), 0), 0)
+        field.setContentsMargins(0, 0, pad, 0)
+        field.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        field.setFixedWidth(margins.left() + label_width - _group_indent(field) + pad)
         # A spacer, not a margin: it gives way in a narrow panel, so the row compacts instead of clipping.
         spacer = getattr(field, "value_spacer", None)
         if spacer is None:
             spacer = field.value_spacer = QSpacerItem(0, 0)
             row.addSpacerItem(spacer)
-        reserve = margins.right()
-        # A trailing widget marked value_column takes the slider's right margin before it narrows the field.
+        reserve = slider_row.spacing() + value_width + THEME.space_xs + STEP_ARROW_WIDTH + margins.right()
+        # A trailing widget marked value_column sits in the value column instead of narrowing the field.
         for k in range(row.count()):
             item = row.itemAt(k)
             if item.widget() is not None and item.widget().property("value_column"):
+                # The item's hint, not the widget's: it honors a fixed size.
                 reserve -= item.sizeHint().width() + row.spacing()
         spacer.changeSize(max(reserve, 0), 0, QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         row.invalidate()

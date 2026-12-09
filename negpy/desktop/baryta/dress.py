@@ -18,6 +18,8 @@ from negpy.desktop.view.widgets.step_combo import StepCombo
 from negpy.desktop.view.styles.templates import FieldLabel
 from negpy.kernel.system.i18n import language
 
+# The handle width NegPy's sliders map a click with.
+NEGPY_HANDLE = 12
 # Words a sentence-case title keeps in capitals.
 KEEP_CAPS = {"LED", "IR", "ISO", "RGB", "USB", "DPI", "ICE"}
 
@@ -90,6 +92,8 @@ def dress(root: QWidget) -> None:
     paint = root.findChild(KitPaint) or KitPaint(root)
     for widget in [*root.findChildren(QSlider), *root.findChildren(SegmentedChoice)]:
         widget.installEventFilter(paint)
+    for slider in root.findChildren(QSlider):
+        slider.setMinimumHeight(tk.SLIDER_KNOB + 2)
     for combo in root.findChildren(QComboBox):
         if combo.isEditable():
             combo.installEventFilter(paint)
@@ -173,8 +177,6 @@ def kit_theme():
         "text_secondary": _hex(t.ink2),
         "text_hint": _hex(t.ink3),
         "text_muted": _hex(t.ink3),
-        "slider_track": _hex(t.track),
-        "slider_fill": _hex(t.ink2),
         "border_input": _hex(t.track),
         "bg_input": _hex(t.rail),
         "bg_selected": _hex(t.sel),
@@ -203,11 +205,49 @@ class KitPaint(QObject):
         if isinstance(widget, QPushButton):
             self._switch_row(widget)
             return True
+        if isinstance(widget, QSlider) and widget.orientation() == Qt.Orientation.Horizontal:
+            self._slider(widget)
+            return True
         with kit_theme():
             widget.paintEvent(event)
         if isinstance(widget, QComboBox):
             self._chevron(widget)
         return True
+
+    @staticmethod
+    def _slider(slider) -> None:
+        """The kit's slider: a thick track, the fill from the default notch to a round knob."""
+        t = tk.T
+        p = QPainter(slider)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if not slider.isEnabled():
+            p.setOpacity(0.4)
+        # NegPy maps clicks over a 12 px handle (sliders._value_from_x); the knob centers on the same x.
+        usable = max(1, slider.width() - NEGPY_HANDLE)
+        span = max(1, slider.maximum() - slider.minimum())
+
+        def x(fraction: float) -> float:
+            return NEGPY_HANDLE / 2 + (1 - fraction if slider.invertedAppearance() else fraction) * usable
+
+        knob = x((slider.value() - slider.minimum()) / span)
+        # NegPy stores _default_pos already mirrored for an inverted slider, as a screen fraction.
+        default = getattr(slider, "_default_pos", None)
+        start = NEGPY_HANDLE / 2 + default * usable if default is not None else x(0.0)
+        y, h = slider.height() / 2, tk.SLIDER_TRACK
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(t.track)
+        p.drawRoundedRect(QRectF(0, y - h / 2, slider.width(), h), h / 2, h / 2)
+        p.setBrush(t.ink2)
+        p.drawRoundedRect(QRectF(min(start, knob), y - h / 2, abs(knob - start), h), h / 2, h / 2)
+        if default is not None:
+            notch_w, notch_h = tk.SLIDER_NOTCH
+            p.setBrush(t.ink)
+            p.drawRect(QRectF(start - notch_w / 2, y - notch_h / 2, notch_w, notch_h))
+        r = tk.SLIDER_KNOB / 2
+        p.setPen(QPen(t.well, 1.5))
+        p.setBrush(t.ring)
+        p.drawEllipse(QRectF(knob - r, y - r, 2 * r, 2 * r))
+        p.end()
 
     @staticmethod
     def _chevron(combo) -> None:

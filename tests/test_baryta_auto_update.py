@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from negpy.desktop.view import baryta_auto_update as auto
+from negpy.desktop.baryta import auto_update as auto
 from negpy.kernel.system import updater
 from negpy.kernel.system.updater import UpdateError, UpdateInfo
 

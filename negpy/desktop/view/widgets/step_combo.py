@@ -10,8 +10,8 @@ from negpy.desktop.view.styles.templates import HEADER_BUTTON_SIZE, default_butt
 from negpy.desktop.view.styles.theme import THEME
 
 _HEADER_ROLE = Qt.ItemDataRole.UserRole + 1
-_ICON = THEME.icon_size
-_CHEVRON = 14
+_ICON = 14
+_CHEVRON = 11
 _CHECK = 14
 
 

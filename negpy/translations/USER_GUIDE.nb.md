@@ -51,7 +51,7 @@ Et vanlig ord samsvarer med filnavnet. `field:value`-uttrykk samsvarer med bilde
 
 Uttrykk kan kombineres: `film:portra iso:>=400 -rejected:`. Metadatauttrykk samsvarer bare med bilder der du har fylt ut metadataene. **Søk etter betydning** (slå det på i Innstillinger → Ytelse) finner bilder etter en beskrivelse, for eksempel "en hund på en strand".
 
-<!-- panel:analysis src:71bcb0cd -->
+<!-- panel:analysis src:7afa1351 -->
 ## 3. Analyseavlesning
 
 Denne avlesningen beskriver det gjeldende bildet mens du redigerer.
@@ -73,9 +73,9 @@ Trekanter i de øvre hjørnene advarer når skygger blir helt svarte (venstre) e
 
 #### Soner og soneplassering
 
-**Gråkilen** kopierer 21 grå trinn; trinn som smelter sammen i svart eller hvitt, er tapte toner. **Sonestripen** viser hvor mye av bildet som havner i hver sone, fra 0 (svart) gjennom V (mellomgrå) til X (hvit). Dobbeltklikk den (eller trykk `Shift+Z`) for **soneoverlegget**, som farger bildet etter sone. Når kortet er lukket, blir sonestripen liggende under overskriften.
+**Gråkilen** kopierer 21 grå trinn; trinn som smelter sammen i svart eller hvitt, er tapte toner. **Sonestripen** viser hvor mye av bildet som havner i hver sone, fra 0 (svart) gjennom V (mellomgrå) til X (hvit). Dobbeltklikk den (eller trykk `Shift+Z`) for **soneoverlegget**, som farger bildet etter sone.
 
-Klikk en sone på stripen, og så et punkt på bildet: punktet kopieres i den sonen. Én nål angir Kopitetthet; en andre angir også ISO-R-gradering. **Plasser soner** (eller Enter) bruker resultatet; `Esc` avbryter.
+Klikk en sone på stripen, og så et punkt på bildet, så angir NegPy kopien slik at punktet kopieres i den sonen. Én nål angir Kopitetthet; en andre angir også ISO-R-gradering. **Plasser soner** (eller Enter) bruker resultatet; `Esc` avbryter.
 
 #### Avlesninger
 
@@ -90,13 +90,13 @@ Folden **Avlesninger** inneholder tall om skanningen. En gul verdi er en advarse
 *   **Reparer**: andel av bildet som støvfjerningen skrev om.
 *   **Fargeomfang**: andel som prøveskriveren ikke kan gjengi, under prøvetrykk på skjerm.
 
-<!-- panel:autocrop src:7a721929 -->
+<!-- panel:autocrop src:3047f00d -->
 ### 4.1 Beskjæring
 
 Velg den delen av bildet du vil beholde, selv eller med autobeskjæring.
 
 *   **Tegn**: dra en beskjæring på bildet. Dra et hjørne for å endre størrelsen, innsiden for å flytte den, eller utenfor boksen for å rotere. `Enter` eller **Ferdig** beholder beskjæringen, og `Esc` setter tilbake beskjæringen du hadde før. **×** fjerner en beskjæring du har tegnet. Tegning slår av autobeskjæring.
-*   **Autobeskjær** (også på linjen over kortene): finner kantene i bildet og beskjærer etter dem.
+*   **Autobeskjær** (også på linjen i fanen Geometri): finner kantene i bildet og beskjærer etter dem.
 *   **Forhold**: formen på beskjæringen, for eksempel `3:2` eller `1:1`, dreid for å passe bildet. **Fri** bruker formen NegPy finner, og du kan dra én side om gangen. **Oppdag** velger den nærmeste standardformen.
 *   **Veiledning**: komposisjonslinjer, for eksempel tredjedeler, mens du tegner. Roterknappen dreier dem.
 *   **Modus** (folden Innstillinger for autobeskjæring): **Bare bildet** beskjærer til bildet. **Filmkant** beholder hele filmen med kanten og hullene.
@@ -106,14 +106,14 @@ Velg den delen av bildet du vil beholde, selv eller med autobeskjæring.
 
 Autobeskjæring krever at skannerlyset eller holderen er den lyseste delen av skanningen. Den lar et bilde være i fred når bildet er like lyst som lyset, eller når neste bilde fyller en stor del av én side. Beskjær et slikt bilde selv, eller bruk **Filmkant** og juster innover.
 
-<!-- panel:geometry src:a8b59a1e -->
+<!-- panel:geometry src:ad12a4c6 -->
 ### 4.2 Rett opp
 
 Drei bildet og sett det i vater.
 
-*   **Roter** og **Speilvend**: drei bildet en kvart omdreining, eller speilvend det. **Rediger verktøylinje…** legger de samme knappene på verktøylinjen.
+*   **Roter** og **Speilvend**: drei bildet en kvart omdreining, eller speilvend det. Verktøylinjen har de samme knappene.
 *   **Vater**: tegn en linje langs horisonten eller en loddrett kant, så roteres bildet til det er i vater.
-*   **Rett mot film** (også på linjen over kortene): retter bildet inn etter kantene på filmen. Den ser bort fra innholdet i bildet, så et bilde tatt på skrå blir stående på skrå.
+*   **Rett mot film** (også på linjen i fanen Geometri): retter bildet inn etter kantene på filmen. Den ser bort fra innholdet i bildet, så et bilde tatt på skrå blir stående på skrå.
 *   **Finrotasjon**: dreier bildet litt. Positiv er med klokken.
 *   **Tilt** og **Sving** (fold): rett opp en bygning fotografert nedenfra (Tilt) eller en vegg fotografert fra siden (Sving). **Tegn linjer** angir begge ut fra linjer langs de fire filmkantene.
 *   **Beskjær tomme hjørner**: beskjærer bort de tomme hjørnene som rotasjon, Tilt og Sving etterlater.
@@ -132,43 +132,63 @@ Korrigerer fargen i kopien, slik fargefiltrene i et forstørrelsesapparat i mør
 *   **Fjerning av fargestikk**: fjerner et fargestikk som er ulikt i de mørke og lyse delene av bildet. Den starter på 0,5 (halvparten) for fargenegativer og på 0 for dias. Blader, himmel og vann regnes ikke som grått, så de beholder fargen.
 *   **Filter**: et farget filter, som på kameraobjektivet for svart-hvitt-film. Det vises bare for et fargenegativ eller fargedias i S/H, og erstatter kontrollene ovenfor. Hvert filter gjør fargene motsatt av sin egen mørkere. Gul #8, Dyp gul #15, Oransje #21 og Rød #25 gjør en blå himmel mørkere, trinn for trinn. Rød gjør også blader mørke og hud blek. Gulgrønn #11 og Grønn #58 gjør blader lysere og hud mørkere. Ingen gir utseendet til en vanlig svart-hvitt-film.
 
-<!-- panel:tone src:0db718dd -->
+<!-- panel:tone src:c29af454 -->
 ### 5.2 Tone: lyshet og kontrast
 
 Hvor lys eller mørk kopien er, og hvor mye kontrast den har.
 
-*   **Prøvestripe** (`Shift+T`): bildet som et rutenett av lysere, mørkere, hardere og mykere versjoner. Klikk den du liker.
-*   **Kopitetthet**: flytt den til høyre for en lysere kopi.
-*   **ISO-R-gradering**: flytt den til høyre for mer kontrast.
-*   **Skyggetetthet** / **Høylystetthet**: flytt en til høyre for å gjøre bare skyggene eller bare høylysene lysere.
-*   **Auto** (tryllestaven): **Autotetthet** og **Autogradering** angir lyshet og kontrast for hvert bilde, så en rull kopieres jevnt. Dobbeltklikk en glidebryter for å gå tilbake til den automatiske verdien. Menyen til tryllestaven har også **Angi mål…**, **Bak inn autotetthet/-gradering** og **Hold svart**.
-*   **Kopieringshjelpemidler** (fold): mørkeromskontroller for fint arbeid.
-    *   **Global / R / G / B**: bruker kontrastkontrollene under på bare én farge.
-    *   **Skyggegradering** / **Høylysgradering**: kontrast bare i skyggene eller bare i høylysene.
+*   **Kopitetthet**: hvor lys eller mørk kopien er (eksponeringstiden i mørkerommet). Lavere er lysere.
+*   **ISO-R-gradering**: kontrast (papirgraderingen i mørkerommet). Et lavere tall gir mer kontrast; omtrent 110 er normalt.
+*   **Auto** (tryllestaven, også på linjen i fanen Eksponering): **Autotetthet** og **Autogradering** angir lyshet og kontrast for hvert bilde, så en rull kopieres jevnt. En glidebryter viser da den automatiske verdien: flytt den for å justere, og dobbeltklikk den for å gå tilbake. Høyreklikk tryllestaven for å slå begge på eller av. Auto-menyen har også:
+    *   **Angi mål…**: lysheten og kontrasten Auto sikter mot.
+    *   **Bak inn autotetthet/-gradering**: beholder de automatiske verdiene for dette bildet og slår av Auto for det.
+    *   **Hold svart**: når du gjør skyggene lysere, forblir de dypeste svarttonene svarte.
+*   **Prøvestripe** (`Shift+T`): et rutenett av versjoner med ulik lyshet og kontrast. Klikk den du liker. `Esc` lukker den.
+*   **Skyggetetthet** / **Høylystetthet** (folden under Kopitetthet): gjør bare skyggene eller høylysene mørkere eller lysere.
+*   **Skyggegradering** / **Høylysgradering** (folden under ISO-R-gradering): kontrast bare i skyggene eller høylysene.
+*   **Kopieringshjelpemidler** (fold):
     *   **Forbelysning**: henter tilbake detaljer i de lyseste områdene.
-    *   **Diffusjon**: en myk glød fra de lyse områdene.
-    *   **Kontrastmaske**: åpner store mørke områder og holder tilbake store lyse.
+    *   **Diffusjon**: en myk glød; mørke områder sprer seg inn i lyse.
+    *   **Kontrastmaske**: åpner store mørke områder og holder tilbake store lyse, og beholder fine detaljer. I mørkerommet får en kopist dette med en myk, uskarp maske lagt på negativet. I digital kopiering får Fujifilm Frontier-skannere en lignende virkning med HyperTone. Områder langt fra mellomgrå endres mest, så et bilde med lav kontrast endres lite.
+*   **Global / R / G / B**: R, G eller B bruker graderingene på bare én farge, for et fargestikk som er ulikt i skygger og høylys.
 
-**Hvitpunkt** og **Svartpunkt** er på kortet **Lysmåling**, i **Laboratorium** på arket **Rull**.
+**Hvitpunkt** og **Svartpunkt** er på kortet **Lysmåling** i fanen Rull ([§10.3](#103-metering-negative--positive)).
 
-<!-- panel:paper src:d8ee1b12 -->
-### 6.1 Papirrespons: papiret
+<!-- panel:paper src:1e3bc30a -->
+### 5.3 Papirrespons: papiret
 
 Papiret bildet kopieres på, og hvordan det gjør lys om til toner fra svart til hvitt.
 
 *   **Kopipapir**: papiret. Et ekte papir angir kontrastkurven og fargene ut fra produsentens data. **Digital (Adobe RGB)**, standarden, er et ideelt papir. **Digital (Pakon)** har fargene til en Pakon-laboratorieskanner. **Digital (Frontier)** har fargene og kontrastkurven til en laboratorieskanning fra Fujifilm Frontier. **Digital (Nikon Scan)** har dem fra Nikon Scan, programvaren til Nikon Coolscan-filmskannerne.
-*   **Prøvestripe for papir**: kopierer bildet på hvert papir. Klikk et papir for å se det stort, bla med piltastene, og trykk **Behold** for å bruke det.
-*   **Fargestoffseparasjon**: fargestyrke i kopien. 1 er uendret. **Separasjonsdemping** legger mer av endringen på matte farger og mindre på sterke. **Kroma** i fanen Etterarbeid endrer i stedet alle farger likt.
+*   **Prøvestripe for papir** (den stripete knappen): kopierer bildet på hvert papir. Klikk et papir for å se det stort, bla med piltastene, og trykk **Behold** for å bruke det.
+*   **Fargestoffseparasjon**: fargestyrke i kopien. 1 er uendret. **Separasjonsdemping** legger mer av endringen på matte farger og mindre på sterke. **Kroma** i fanen Utseende endrer i stedet alle farger likt.
+*   **Papirhvitt**: viser hvitfargen til ekte papir, litt mørkere enn rent hvitt.
+*   **Papirsvart**: viser svarttonen til ekte papir, litt lysere enn rent svart.
 *   **Kurveform** (fold):
-    *   **Global / R / G / B**: R, G eller B bruker kurvekontrollene på ett fargelag. Når du lukker folden, går valget tilbake til Global.
-    *   **Papirhvitt**: viser hvitfargen til ekte papir, litt mørkere enn rent hvitt.
-    *   **Papirsvart**: viser svarttonen til ekte papir, litt lysere enn rent svart.
     *   **Snap**: mellomtonekontrast. Svart og hvitt flytter seg ikke.
     *   **Tå**: former hvordan skyggene går over i svart. Positiv gjør overgangen mykere og åpner skyggene, negativ gjør den hardere. Svart flytter seg ikke.
     *   **Skulder**: former hvordan høylysene går over i hvitt. Positiv gjør overgangen mykere, negativ gjør den hardere og kan miste detaljer. Hvitt flytter seg ikke.
+*   **Global / R / G / B**: R, G eller B bruker kurvekontrollene på ett fargelag.
+
+<!-- panel:local src:7d85677b -->
+### 5.4 Skygging og etterbelysning: gjør områder lysere eller mørkere
+
+Tegn en form, og gjør så bare det området lysere (skygging) eller mørkere (etterbelysning). Et dias bruker ikke dette kortet, men maskene blir stående.
+
+*   **Tegn**: klikk for å plassere punkter. Dobbeltklikk, trykk Enter eller klikk nær starten for å lukke formen. Dra et punkt for å flytte det, klikk en "+" på en kant for å legge til et, og høyreklikk et punkt for å slette det.
+*   **Oval**: dra ut en oval. Håndtakene flytter, strekker og dreier den.
+*   **Kort**: en etterbelysning som toner ut, som et kort som flyttes over papiret. Dra fra kanten med full styrke (heltrukket linje) til der den slutter (stiplet linje).
+*   **Maskeliste**: klikk en maske for å velge den. Ikonene slår den på eller av, inverterer den (virker overalt unntatt innenfor den), viser omrisset eller sletter den. Glidebryterne nedenfor endrer den valgte masken.
+*   **Etterbelysning**: positiv gjør området mørkere, negativ gjør det lysere. Enheten er blendertrinn: +1 dobler lyset.
+*   **Mykning**: hvor myk kanten er.
+*   **Gradering**: kontrast innenfor masken. Negativ gir mer kontrast.
+*   **Forbelysning**: henter tilbake detaljer i lyse områder innenfor masken, som Forbelysning på kortet Tone.
+*   **Tonegrense**: **Høylys** eller **Skygger** får masken til å virke bare på toner lysere eller mørkere enn **Tonesone** (0 er svart, V mellomgrå, X hvit). En etterbelysning av himmelen stopper da ved horisonten. **Tonemykhet** angir hvor gradvis den starter.
+
+**Kopieringsnotater** (`Shift+N`) markerer maskene på bildet med numre og verdier, slik notatene til en kopist gjør.
 
 <!-- panel:lab src:e8e4a89c -->
-### 6.2 Lab: farge og detaljer
+### 6.1 Lab: farge og detaljer
 
 Justeringene en laboratorieskanner gjør etter kopien.
 
@@ -181,35 +201,8 @@ Justeringene en laboratorieskanner gjør etter kopien.
 *   **Glød** (folden Effekter): en myk glød rundt lyse områder, som den myke fokusen i en minilab-skanner.
 *   **Halasjon** (folden Effekter): en rød glød rundt lyse områder, slik noen filmer gir.
 
-<!-- panel:toning src:8aa1a282 -->
-### 6.3 Toning
-
-Tonere er kjemiske bad som endrer fargen på en S/H-kopi. Delt toning legger farge til enhver kopi.
-
-**Kjemisk toning** (S/H-negativer og S/H-dias) virker i rekkefølgen som vises:
-
-*   **Selen**: dypere, kaldere svarttoner.
-*   **Sepia**: varm brun, fra høylysene og nedover.
-*   **Gull**: blåsvart. Over sepia gir den oransjerøde høylys.
-*   **Jernblå**: blå skygger og marineblå svarttoner.
-*   **Kobber**: rosa til teglrødt. Svarttonene blir svakere.
-*   **Vanadium**: grønne mellomtoner og høylys. Svarttonene forblir svarte.
-
-På en lith-kopi virker bare Selen og Gull. På en cyanotypi virker ingen toner.
-
-**Delt toning** (alle kopier): **Skyggestyrke** og **Høylysstyrke** legger farge til skyggene og høylysene. **Skyggetone** og **Høylystone** velger fargen, og vises når styrken er over 0.
-
-<!-- panel:finish src:0e98fdde -->
-### 6.4 Etterbehandling: vignett, negativholder, kant
-
-Hvordan kopien presenteres. De andre glidebryterne for hver effekt vises når den første glidebryteren ikke er 0.
-
-*   **Vignett**: **Etterbelysning** gjør kantene mørkere (positiv) eller lysere (negativ). **Størrelse** angir hvor langt den når. **Rundhet** går fra rund (0) til formen på kopien (1).
-*   **Filet negativholder**: **Bredde** tegner en grov svart ramme rundt bildet, slik en negativholder i mørkerommet som er filt bredere, gjør. **Ruhet**, **Lysspredning** (en grå glød utenfor rammen) og **Hjørner** former den.
-*   **Kant**: **Bredde** legger et passepartout rundt kopien. **Vekt nederst** gjør den nedre kanten bredere, som på et passepartout til innramming. **Farge**: **Papirhvitt** tilpasser seg papiret, **Egendefinert** bruker en farge du velger.
-
 <!-- panel:altproc src:1b810792 -->
-### 6.5 Alternative prosesser
+### 6.2 Alternative prosesser
 
 Historiske kopieringsprosesser for S/H-negativer. Velg **Ingen**, **Lith**, **Cyanotypi** eller **Sabattier**, så vises bare kontrollene for den prosessen.
 
@@ -239,14 +232,32 @@ Et lysglimt under fremkallingen. De lyse tonene snus mot grått, og tynne lyse l
 *   **Ny eksponering**: hvor reverseringen starter. Mørkere toner blir som de er.
 *   **Agitasjon**: mindre agitasjon gir bredere Mackie-linjer.
 
-<!-- panel:retouch src:cb50cfc5 -->
+<!-- panel:toning src:8aa1a282 -->
+### 6.3 Toning
+
+Tonere er kjemiske bad som endrer fargen på en S/H-kopi. Delt toning legger farge til enhver kopi.
+
+**Kjemisk toning** (S/H-negativer og S/H-dias) virker i rekkefølgen som vises:
+
+*   **Selen**: dypere, kaldere svarttoner.
+*   **Sepia**: varm brun, fra høylysene og nedover.
+*   **Gull**: blåsvart. Over sepia gir den oransjerøde høylys.
+*   **Jernblå**: blå skygger og marineblå svarttoner.
+*   **Kobber**: rosa til teglrødt. Svarttonene blir svakere.
+*   **Vanadium**: grønne mellomtoner og høylys. Svarttonene forblir svarte.
+
+På en lith-kopi virker bare Selen og Gull. På en cyanotypi virker ingen toner.
+
+**Delt toning** (alle kopier): **Skyggestyrke** og **Høylysstyrke** legger farge til skyggene og høylysene. **Skyggetone** og **Høylystone** velger fargen, og vises når styrken er over 0.
+
+<!-- panel:retouch src:85e58a6a -->
 ### 7.1 Retusj: støv, hår, riper
 
 Fjerner støv, hår og riper. Hver reparasjon bygges opp fra den rene filmen rundt den.
 
 *   **Overlegg**: **Merket** viser hva støvfjerningen fant, **IR** skanningens infrarøde kanal.
-*   **Optisk fjerning**: finner støv og hår selv. **Flekkterskel** og **Hårterskel**: lavere finner flere, men kan fjerne ekte detaljer; 1 er av. **Størrelse**: det største støvet som fjernes. For å beskytte et område høyredrar du over det eller høyreklikker et merke; pekerknappen hopper over høyreklikkmenyen.
-*   **IR-fjerning** (skanninger med en infrarød kanal): finner støv i infrarødt, der bildet ikke vises. **IR-terskel**: lavere finner flere. S/H og Kodachrome hoppes over: bildet vises også i infrarødt. Kanalen kommer fra TIFF- og DNG-skanninger med fire kanaler eller en `_IR.tif`-fil ved siden av skanningen.
+*   **Optisk fjerning** (også på linjen i fanen Etterarbeid): finner støv og hår selv. **Flekkterskel** og **Hårterskel**: lavere finner flere, men kan fjerne ekte detaljer; 1 er av. **Størrelse**: det største støvet som fjernes. For å beskytte et område høyredrar du over det eller høyreklikker et merke; pekerknappen hopper over høyreklikkmenyen.
+*   **IR-fjerning** (skanninger med en infrarød kanal, også på linjen i fanen Etterarbeid): finner støv i infrarødt, der bildet ikke vises. **IR-terskel**: lavere finner flere. S/H og Kodachrome hoppes over: bildet vises også i infrarødt. Kanalen kommer fra TIFF- og DNG-skanninger med fire kanaler eller en `_IR.tif`-fil ved siden av skanningen.
 *   **Lege**: klikk på et merke for å reparere det. Et klikk reparerer alltid. Mal over et område for å reparere bare merker som skiller seg ut, så mal romslig.
 *   **Ripe**: klikk punkter langs en ripe eller et hår, og trykk så Enter.
 *   **Linje**: klikk én gang på en lang, rett ripe, så finner og reparerer NegPy hele linjen. **Linjefølsomhet**: lavere finner svakere linjer.
@@ -254,22 +265,14 @@ Fjerner støv, hår og riper. Hver reparasjon bygges opp fra den rene filmen run
 *   **Klon**: kopierer film fra et annet område over en feil som Lege ikke kan rette. Det første klikket (eller `Alt`-klikk) velger kilden; mal så. **Angi kilde** velger en ny. **Tilpass tone** henter lysheten og fargen rundt feilen. **Styrke** angir hvor mye den dekker, **Mykning** hvor myk kanten er.
 *   **Angre siste** og **Fjern alle** fjerner manuelle reparasjoner; høyreklikk en på bildet for å slette den.
 
-<!-- panel:local src:7d85677b -->
-### 7.2 Skygging og etterbelysning: gjør områder lysere eller mørkere
+<!-- panel:finish src:0e98fdde -->
+### 7.2 Etterbehandling: vignett, negativholder, kant
 
-Tegn en form, og gjør så bare det området lysere (skygging) eller mørkere (etterbelysning). Et dias bruker ikke dette kortet, men maskene blir stående.
+Hvordan kopien presenteres. De andre glidebryterne for hver effekt vises når den første glidebryteren ikke er 0.
 
-*   **Tegn**: klikk for å plassere punkter. Dobbeltklikk, trykk Enter eller klikk nær starten for å lukke formen. Dra et punkt for å flytte det, klikk en "+" på en kant for å legge til et, og høyreklikk et punkt for å slette det.
-*   **Oval**: dra ut en oval. Håndtakene flytter, strekker og dreier den.
-*   **Kort**: en etterbelysning som toner ut, som et kort som flyttes over papiret. Dra fra kanten med full styrke (heltrukket linje) til der den slutter (stiplet linje).
-*   **Maskeliste**: klikk en maske for å velge den. Ikonene slår den på eller av, inverterer den (virker overalt unntatt innenfor den), viser omrisset eller sletter den. Glidebryterne nedenfor endrer den valgte masken.
-*   **Etterbelysning**: positiv gjør området mørkere, negativ gjør det lysere. Enheten er blendertrinn: +1 dobler lyset.
-*   **Mykning**: hvor myk kanten er.
-*   **Gradering**: kontrast innenfor masken. Negativ gir mer kontrast.
-*   **Forbelysning**: henter tilbake detaljer i lyse områder innenfor masken, som Forbelysning på kortet Tone.
-*   **Tonegrense**: **Høylys** eller **Skygger** får masken til å virke bare på toner lysere eller mørkere enn **Tonesone** (0 er svart, V mellomgrå, X hvit). En etterbelysning av himmelen stopper da ved horisonten. **Tonemykhet** angir hvor gradvis den starter.
-
-**Kopieringsnotater** (`Shift+N`) markerer maskene på bildet med numre og verdier, slik notatene til en kopist gjør.
+*   **Vignett**: **Etterbelysning** gjør kantene mørkere (positiv) eller lysere (negativ). **Størrelse** angir hvor langt den når. **Rundhet** går fra rund (0) til formen på kopien (1).
+*   **Filet negativholder**: **Bredde** tegner en grov svart ramme rundt bildet, slik en negativholder i mørkerommet som er filt bredere, gjør. **Ruhet**, **Lysspredning** (en grå glød utenfor rammen) og **Hjørner** former den.
+*   **Kant**: **Bredde** legger et passepartout rundt kopien. **Vekt nederst** gjør den nedre kanten bredere, som på et passepartout til innramming. **Farge**: **Papirhvitt** tilpasser seg papiret, **Egendefinert** bruker en farge du velger.
 
 <!-- panel:presets src:32c2813a -->
 ### Forhåndsinnstillinger
@@ -597,7 +600,7 @@ Skanner med et kamera på et reprostativ, koblet til med USB i **PC Remote**-mod
 *   **Film** (med en Lento Dock): hva holderen gjør når du klikker Skann. **Neste bilde** flytter filmen ett bilde etter hver skanning. **Hele stripen** skanner hvert bilde og mater så ut stripen; Stopp avslutter det. Ta på nytt flytter aldri filmen. **Mat ut** flytter stripen ut. S-knappen på holderen virker som Skann.
 *   **Ta flatfelt**: når en hel stripe er matet ut, fotograferes den tomme holderen og lagres som rullens flatfeltprofil.
 
-<!-- panel:scan_light src:c68038b6 -->
+<!-- panel:scan_light src:6e486298 -->
 ### Forhåndsinnstilling
 
 Vises mens en Scanlight er tilkoblet. En forhåndsinnstilling inneholder lysnivåene og kameraeksponeringen for én type film.

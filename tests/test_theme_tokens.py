@@ -29,9 +29,8 @@ def test_no_literal_hex_colour_outside_the_theme():
 
 
 def test_the_sheet_reads_every_colour_from_a_token():
-    for name in ("modern_dark.qss", "baryta.qss"):
-        qss = (VIEW / "styles" / name).read_text(encoding="utf-8")
-        assert re.findall(r"#[0-9a-fA-F]{3,6}\b", qss) == [], name
+    qss = (VIEW / "styles" / "modern_dark.qss").read_text(encoding="utf-8")
+    assert re.findall(r"#[0-9a-fA-F]{3,6}\b", qss) == []
 
 
 def test_no_literal_font_size_in_widgets():

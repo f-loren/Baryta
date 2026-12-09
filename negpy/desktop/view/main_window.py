@@ -39,16 +39,6 @@ from negpy.desktop.view.sidebar.files import FileBrowser, table_color
 from negpy.desktop.view.update_notice import UpdateNotice
 from negpy.desktop.view.styles.templates import choice_label, hint_label, labeled_action
 from negpy.desktop.view.styles.theme import THEME
-from negpy.desktop.view.baryta_glass import glass_behind_panels
-from negpy.desktop.view.baryta_title_bar import blend_title_bar
-from negpy.desktop.view.baryta_auto_update import AutoUpdate
-from negpy.desktop.view.canvas.baryta_tool_pill import tool_row_on_the_photo
-from negpy.desktop.view.canvas.baryta_tool_rail import rail_beside_the_photo
-from negpy.desktop.view.sidebar.baryta_develop import apply_develop, develop_on
-from negpy.desktop.view.widgets.baryta_top_bar import BarytaTopBar, find_from_the_menu, hide_scan_until_shown, summary_only_above_photo
-from negpy.desktop.view.sidebar.baryta_column import add_tabs_to_menu, apply_column_layout, gate_frame_tools, tour_on_the_column
-from negpy.desktop.view.baryta_contact_sheet import contact_sheet_look
-from negpy.desktop.view.baryta_import import one_prompt_on_first_launch, show_new_rolls_converted
 from negpy.desktop.view.widgets.collapsible import fit_pane
 from negpy.desktop.view.widgets.command_palette import CommandPalette, FindField
 from negpy.desktop.view.widgets.loading_overlay import LoadingOverlay
@@ -156,7 +146,7 @@ class _EmptyStateOverlay(QWidget):
 
 
 # (canvas, Film Strip) heights until the splitter is first dragged; Qt scales them to the window.
-_STRIP_DEFAULT_SPLIT = (840, 160)
+_STRIP_DEFAULT_SPLIT = (700, 300)
 _CANVAS_MIN_HEIGHT = 120
 _LOADING_MESSAGE = tr("Processing…")
 # The Film Strip section's key, so a strip folded before keeps its fold.
@@ -194,9 +184,6 @@ class MainWindow(QMainWindow):
 
         self.tutorial_overlay = TutorialOverlay(self)
         self.tutorial_overlay.finished.connect(self._on_tutorial_finished)
-        # After the shortcut manager and the tour, which both change.
-        tour_on_the_column(self)
-        hide_scan_until_shown(self)
 
     def _restore_window_geometry(self) -> None:
         """Restore the window state and geometry, with a legacy size/position fallback."""
@@ -281,12 +268,17 @@ class MainWindow(QMainWindow):
             self._schedule_onboarding()
             return
         paths = self.controller.saved_session_paths()
-        # Baryta reopens the last session without a question, as the first launch asks none.
         if paths:
-            self.controller.restore_session()
-            self.file_browser.restore_hot_folder(True)
-            self._schedule_onboarding()
-            return
+            reply = QMessageBox.question(
+                self,
+                tr("Restore Session"),
+                tr("Reopen your last session ({value})?", value=count_of(len(paths), "file")),
+            )
+            if reply == QMessageBox.StandardButton.Yes:
+                self.controller.restore_session()
+                self.file_browser.restore_hot_folder(True)
+                self._schedule_onboarding()
+                return
         self.file_browser.restore_hot_folder(False)
         self.show_library(ask_if_unset=False)
         self._schedule_onboarding()
@@ -417,7 +409,6 @@ class MainWindow(QMainWindow):
 
         self.central_stack.addWidget(self.file_browser.light_table_view)
         self.update_notice = UpdateNotice(self, self.controller.session.repo)
-        self.auto_update = AutoUpdate(self.update_notice, self.controller.session.repo)
 
         # Snapshot the pristine layout, with both docked at their home edges at default widths,
         # so the pin and Reset Panel Layout restore the true original position and size rather
@@ -441,23 +432,6 @@ class MainWindow(QMainWindow):
         self.file_browser.setVisible(expanded)
         self.toolbar.set_strip_expanded(expanded)
         self._apply_strip_constraints(expanded)
-        develop = develop_on(repo)
-        apply_column_layout(self.right_panel, tools_on_rail=develop)
-        add_tabs_to_menu(self)
-        gate_frame_tools(self)
-        one_prompt_on_first_launch(self)
-        contact_sheet_look(self)
-        show_new_rolls_converted(self)
-        # Above the canvas and the docked panel alike, so it spans the window.
-        self.setMenuWidget(BarytaTopBar(self))
-        summary_only_above_photo(self)
-        find_from_the_menu(self)
-        tool_row_on_the_photo(self)
-        if develop:
-            apply_develop(self)
-            rail_beside_the_photo(self)
-        glass_behind_panels(self)
-        blend_title_bar(self)
 
     TOOL_LABELS: dict[ToolMode, str] = {
         ToolMode.WB_PICK: tr("WB Picker"),
@@ -502,7 +476,6 @@ class MainWindow(QMainWindow):
         repo.save_global_setting("tutorial_resume", 0 if completed else self.tutorial_overlay.index)
 
     def show_about(self) -> None:
-        from negpy.kernel.system.brand import UPSTREAM_NAME, UPSTREAM_REPO
         from negpy.kernel.system.version import GITHUB_REPO, get_app_version
 
         box = QMessageBox(self)
@@ -515,11 +488,6 @@ class MainWindow(QMainWindow):
                 value=get_app_version(),
                 GITHUB_REPO=GITHUB_REPO,
                 value1=GITHUB_REPO,
-            )
-            + "<br><br>"
-            + tr(
-                "Based on {value}, free software under the GNU GPL version 3.",
-                value=f'<a href="https://github.com/{UPSTREAM_REPO}">{UPSTREAM_NAME}</a>',
             )
         )
         box.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
@@ -1009,7 +977,7 @@ class MainWindow(QMainWindow):
             self.canvas.hud.update_info("", "")
             return
         self.canvas.hud.set_advisory(self._canvas_advisory())
-        h, w = st.original_res
+        w, h = st.original_res
         proof = ""
         if st.soft_proof_enabled:
             proof = os.path.splitext(os.path.basename(st.proof_icc_path))[0] if st.proof_icc_path else tr("Export profile")
@@ -1018,7 +986,7 @@ class MainWindow(QMainWindow):
                 st.canvas_info_level,
                 st.config,
                 os.path.basename(st.current_file_path),
-                f"{w} × {h} px",
+                f"{w} x {h} px",
                 self.canvas.overlay.recipe(brief=st.canvas_info_level == INFO_BASIC, with_frame=False),
                 frame_position(self.controller.session.asset_model, st.selected_file_idx),
                 proof,
@@ -1103,20 +1071,12 @@ class MainWindow(QMainWindow):
                 return
         event.ignore()
 
-    def _import_dropped_folder(self, folder: str) -> None:
-        """A dropped folder becomes a roll, as on the Library; one that holds only subfolders
-        imports them, and the Library shows where they went."""
-        from negpy.services.assets.library import folder_counts
-
-        images, _ = folder_counts(folder)
-        if self.right_panel.library_tree.import_folder(folder) and not images:
-            self.show_library(False)
-
     def dropEvent(self, event) -> None:
         paths = [u.toLocalFile() for u in event.mimeData().urls()]
         if len(paths) == 1 and os.path.isdir(paths[0]):
-            # After the OS drag session ends, since the import can open a modal.
-            QTimer.singleShot(0, lambda: self._import_dropped_folder(paths[0]))
+            # The same courtesy as Add folder: a dropped folder that only holds subfolders shows
+            # them rather than reporting that it found nothing.
+            self.file_browser.open_or_browse(paths[0])
         elif paths:
             self.controller.request_asset_discovery(paths, auto_open=True, user_add=True)
         event.acceptProposedAction()

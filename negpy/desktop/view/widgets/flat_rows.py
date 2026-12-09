@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import QListWidget
 
 from negpy.desktop.view.styles.theme import THEME
 
-ICON = THEME.icon_size
+ICON = 16
 
 
 def more_rect(row: QRect) -> QRect:
@@ -43,10 +43,9 @@ def paint_pill(p: QPainter, right: int, center_y: float, text: str, font: QFont,
     width = metrics.horizontalAdvance(text) + 2 * THEME.space_md
     height = metrics.height() + 2
     pill = QRectF(right - width, center_y - height / 2, width, height)
-    # A chip with no edge, as a selection is drawn everywhere else.
-    p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(QColor(THEME.bg_selected if accent else THEME.bg_header))
-    p.drawRoundedRect(pill, THEME.radius_lg, THEME.radius_lg)
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    p.setPen(QColor(THEME.border_checked_hover if accent else THEME.border_color))
+    p.drawRoundedRect(pill, height / 2, height / 2)
     p.setFont(font)
     p.setPen(QColor(THEME.text_primary if accent else THEME.text_hint))
     p.drawText(pill, Qt.AlignmentFlag.AlignCenter, text)

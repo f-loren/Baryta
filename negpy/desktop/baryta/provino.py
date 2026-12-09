@@ -20,7 +20,7 @@ from PyQt6.QtCore import (
 from PyQt6.QtGui import QIcon, QImage, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QAbstractItemView, QHBoxLayout, QListView, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget
 
-from negpy.desktop.baryta import tokens as tk
+from negpy.desktop.baryta import keys, tokens as tk
 from negpy.desktop.baryta.kit import Glass, Pill, Segmented, label
 from negpy.desktop.converters import ImageConverter
 from negpy.kernel.system.i18n import tr
@@ -258,20 +258,23 @@ class SelectionBar(Glass):
         counts.addWidget(self.detail)
         row.addLayout(counts)
         row.addSpacing(tk.SPACE_M)
-        self.keep = Pill(tr("Keep"), key="P")
+        self.keep = Pill(tr("Keep"), key=keys.shown("toggle_keep"))
         self.keep.setToolTip(tr("Keep the selected photos"))
-        self.reject = Pill(tr("Reject"), key="X")
+        self.reject = Pill(tr("Reject"), key=keys.shown("toggle_reject"))
         self.reject.setToolTip(tr("Reject the selected photos: they stay out of Develop and Export"))
         self.all = Pill(tr("Select All"), key=_cmd("A"))
         self.all.setToolTip(tr("Select every photo on the sheet"))
+        self.paste = Pill(tr("Paste"), key=keys.shown("paste"))
+        self.paste.setToolTip(tr("Print the selected photos like the copied photo, each on its own neutral"))
         self.develop = Pill(kind="primary")
         self.develop.setToolTip(tr("Develop the selected photos one at a time"))
-        for button in (self.keep, self.reject, self.all, self.develop):
+        for button in (self.keep, self.reject, self.all, self.paste, self.develop):
             row.addWidget(button)
 
-    def show_selection(self, chosen: int, rejected: int) -> None:
+    def show_selection(self, chosen: int, rejected: int, can_paste: bool = False) -> None:
         self.keep.setVisible(chosen > 0)
         self.reject.setVisible(chosen > 0)
+        self.paste.setVisible(chosen > 0 and can_paste)
         if not chosen:
             self.count.setText(tr("No photo selected"))
             self.detail.setText(tr("Click a photo or press {key}", key=_cmd("A")))
@@ -327,7 +330,7 @@ class ContactSheetPage(QWidget):
         body.setSpacing(tk.SPACE_S)
         filters = QHBoxLayout()
         self.marks = Segmented([(ALL, tr("All Photos"), ""), (KEPT, tr("Kept"), ""), (REJECTED, tr("Rejected"), "")], small=True)
-        self.view = Segmented([(False, tr("Positive"), ""), (True, tr("Negative"), "N")], small=True)
+        self.view = Segmented([(False, tr("Positive"), ""), (True, tr("Negative"), keys.shown("toggle_negative_peek"))], small=True)
         filters.addWidget(self.marks)
         filters.addStretch(1)
         filters.addWidget(self.view)
@@ -351,6 +354,7 @@ class ContactSheetPage(QWidget):
         self.bar.keep.clicked.connect(lambda: self.mark("keeper"))
         self.bar.reject.clicked.connect(lambda: self.mark("excluded"))
         self.bar.all.clicked.connect(self.sheet.selectAll)
+        self.bar.paste.clicked.connect(self.paste)
         self.bar.develop.clicked.connect(self.develop_requested)
         for signal in (self.filter.modelReset, self.filter.rowsInserted, self.filter.rowsRemoved, self.filter.layoutChanged):
             signal.connect(self._rows_changed)
@@ -371,7 +375,8 @@ class ContactSheetPage(QWidget):
 
     def _refresh_bar(self) -> None:
         assets = self.selected_assets()
-        self.bar.show_selection(len(assets), sum(1 for a in assets if a.get("excluded")))
+        can_paste = self.controller.state.clipboard is not None
+        self.bar.show_selection(len(assets), sum(1 for a in assets if a.get("excluded")), can_paste)
         self._place_bar()
 
     def _rows_changed(self, *_args) -> None:
@@ -383,7 +388,7 @@ class ContactSheetPage(QWidget):
             # A sheet over the page says the same thing, and its glass would show this text through.
             ""
             if self.covered
-            else tr("No kept photos. Press P on a photo to keep it.")
+            else tr("No kept photos. Press {key} on a photo to keep it.", key=keys.shown("toggle_keep"))
             if mode == KEPT
             else tr("No rejected photos.")
             if mode == REJECTED
@@ -391,6 +396,12 @@ class ContactSheetPage(QWidget):
         )
         self.bar.setVisible(self.filter.sourceModel().rowCount() > 0 and not self.covered)
         self._refresh_bar()
+
+    def set_drawer(self, width: int) -> None:
+        """Leave *width* free at the right for the Laboratory, so nothing of the sheet shows through it."""
+        self.layout().setContentsMargins(0, 0, width + tk.WINDOW_MARGIN if width else 0, 0)
+        self.layout().activate()
+        self._place_bar()
 
     def set_covered(self, covered: bool) -> None:
         self.covered = covered
@@ -403,6 +414,26 @@ class ContactSheetPage(QWidget):
     def _set_negative(self, on: bool) -> None:
         self.sheet.negative = on
         self.sheet.viewport().update()
+
+    def paste(self) -> None:
+        """The copied look on every selected photo: density, contrast and color on each one's neutral."""
+        from negpy.desktop.baryta.develop import paste_rows
+
+        clip = self.controller.state.clipboard
+        indices = self.selected_indices()
+        if clip is None or not indices:
+            return
+        # Develop narrows the session's selection to the photos it opened; Paste takes the sheet's.
+        self.controller.session.update_selection(indices)
+        n = self.controller.session.apply_preset_fields(clip, paste_rows(), "selection", label=tr("Pasted"))
+        if n:
+            self.controller.request_render()
+            self._toast(tr("Pasted on {photos}, each on its own neutral.", photos=count_of(n, "photo")))
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        # A copy made in Develop shows Paste here.
+        self._refresh_bar()
 
     def mark(self, mark: str) -> None:
         indices = self.selected_indices()
@@ -421,26 +452,28 @@ class ContactSheetPage(QWidget):
         self.sheet.viewport().update()
         self._refresh_bar()
 
-    # shortcut: P, X, N and Enter are bound here and named as literals in the copy, not through REGISTRY
-    # and key_for; they move there with the ⌘K step.
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
         kind = event.type()
         if kind == QEvent.Type.KeyPress and not event.isAutoRepeat():
-            key = event.key()
-            if key == Qt.Key.Key_P and not event.modifiers():
+            if keys.pressed(event, "toggle_keep"):
                 self.mark("keeper")
                 return True
-            if key == Qt.Key.Key_X and not event.modifiers():
+            if keys.pressed(event, "toggle_reject"):
                 self.mark("excluded")
                 return True
-            if key == Qt.Key.Key_N and not event.modifiers():
-                # N held shows the negative; the segment keeps the view it chose.
+            if keys.pressed(event, "paste"):
+                self.paste()
+                return True
+            if keys.pressed(event, "toggle_negative_peek"):
+                # The key held shows the negative; the segment keeps the view it chose.
                 self._set_negative(True)
                 return True
-            if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
                 self.develop_requested.emit()
                 return True
-        if (kind == QEvent.Type.KeyRelease and not event.isAutoRepeat() and event.key() == Qt.Key.Key_N) or kind == QEvent.Type.FocusOut:
+        if (
+            kind == QEvent.Type.KeyRelease and not event.isAutoRepeat() and keys.pressed(event, "toggle_negative_peek")
+        ) or kind == QEvent.Type.FocusOut:
             self._set_negative(bool(self.view.value()))
             return True
         return super().eventFilter(obj, event)
@@ -451,5 +484,6 @@ class ContactSheetPage(QWidget):
 
     def _place_bar(self) -> None:
         self.bar.adjustSize()
-        self.bar.move((self.width() - self.bar.width()) // 2, self.height() - self.bar.height() - tk.SPACE_XL)
+        table = self.table.geometry()
+        self.bar.move(table.x() + (table.width() - self.bar.width()) // 2, self.height() - self.bar.height() - tk.SPACE_XL)
         self.bar.raise_()

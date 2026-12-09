@@ -20,14 +20,14 @@ The Mac build has no Apple signature. If macOS blocks Baryta at the first start 
 
 Baryta changes only the interface. The image pipeline, the file formats and the scanner support are NegPy's.
 
-* **Four steps**: Library, Pick, Develop and Export sit in one bar at the top. Pick shows the roll on the Light Table, Develop shows one frame.
-* **Develop in three steps**: Tone, Color and Finish. Each step opens with its title, a line of help and its test strip, then the main controls. Less common settings are behind one More Adjustments fold.
+* **Four places**: Import, the contact sheet, Develop and Export. A roll opens on the contact sheet already converted to positives.
+* **Pick by eye**: on the contact sheet, keep (P) or reject (X) the photos, then develop the selection one photo at a time.
+* **Develop by questions**: Framing, Density, Contrast, Color, Paper, Cleanup and Dodging, one at a time. Density and Contrast are one-row test strips on the photo: click the band you like. Color is a square you move toward the color the print needs.
+* **Copy and paste on each frame's own neutral**: a pasted look adds density, contrast and color to each photo's own starting point, so every frame keeps its exposure.
 * **Plain names**: the controls have everyday names, for example Brightness for Print Density.
-* **A new roll opens converted**: an imported roll opens on the Light Table with every frame converted. The first frame you open shows the Test Strip, so you start by picking a version by eye.
-* **Tools beside the photo**: Crop, Dust, Clone and Dodge sit in a column on the left of the photo. A tool takes the panel for its own settings until you click Done.
-* **Night and Day**: a slate Night appearance and a lighter gray Day appearance, both dark, chosen in Preferences. A gray glass of the photo shows behind the panels, and on macOS the title bar takes the panel color.
-* **Larger type and buttons**: four text sizes, 36 px buttons, and icons with their names under them.
-* **Laboratory**: NegPy's full cards stay available. Turn on Preferences > Show Laboratory.
+* **Night and Day**: two dark appearances with panels that float over a gray glass of the photo. On macOS the title bar takes the panel color.
+* **Larger type and buttons**: four text sizes, nothing under 13 px, and 36 px controls.
+* **Laboratory**: every NegPy card stays available in a drawer at the right, from the ⋯ menu or Command-K.
 * **Updates install themselves**: a new version downloads in the background and installs when you close Baryta. Turn it off in Preferences.
 
 Each new NegPy release merges into Baryta automatically when the tests pass ([NegPy Sync](.github/workflows/upstream-sync.yml)). A merge that needs a person opens an issue. NegPy's files keep their text, so the merges stay clean: the name Baryta and the plain control names replace NegPy's at display time.
@@ -42,7 +42,7 @@ Baryta has every feature of NegPy:
 * **Editing**: tone and color, dodge and burn, dust and scratch removal, darkroom test strips, lith, cyanotype and toners.
 * **Output**: export to JPEG, TIFF, PNG, WebP and JPEG XL with ICC color management, borders and contact sheets.
 
-The [User Guide](docs/USER_GUIDE.md) tells what each panel and control does. The ⓘ on each panel opens its part of the guide in the app. [PIPELINE.md](docs/PIPELINE.md) gives the math of each step.
+The [Guide](negpy/translations/GUIDE.en.md) tells how Baryta works; the ⋯ menu opens it in the app. NegPy's [User Guide](docs/USER_GUIDE.md) tells what each Laboratory card does, and the ⓘ on each card opens its part. [PIPELINE.md](docs/PIPELINE.md) gives the math of each step.
 
 The interface is in English, Simplified Chinese, Japanese, Korean, German, Vietnamese, Norwegian Bokmål and Italian. Select the language in **Preferences → Interface → Language**, then start Baryta again.
 

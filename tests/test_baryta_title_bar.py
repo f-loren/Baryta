@@ -1,4 +1,4 @@
-from negpy.desktop.view.baryta_title_bar import colorref
+from negpy.desktop.baryta.title_bar import colorref
 
 
 def test_a_caption_color_is_a_windows_colorref() -> None:

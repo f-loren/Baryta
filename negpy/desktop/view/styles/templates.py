@@ -68,20 +68,15 @@ ICON_BUTTON_WIDTH = 36
 FIELD_LABEL_WIDTH = 90
 # The Scan buttons: the one control that moves a transport and writes files, so taller than a row button.
 SCAN_BUTTON_HEIGHT = 40
-# Section-header buttons (the ⓘ/reset/scope row) are a bar button tall, with HEADER_ICON_SIZE
-# icons. HEADER_BUTTON_SIZE is the small box inside a control: a combo's arrow, a toggle's ×.
+# Section-header buttons: the ⓘ/reset/scope row, and the header height that fits them
+# with the row's own vertical padding.
 HEADER_BUTTON_SIZE = 24
-INLINE_ICON_SIZE = 16
-HEADER_ICON_SIZE = 20
+HEADER_ICON_SIZE = 13
 HEADER_HEIGHT = 40
-# Develop's card header: each button shows a larger icon over its name, so the row is taller.
-LABELED_ICON_SIZE = 22
-LABELED_BUTTON_HEIGHT = 52
-LABELED_HEADER_HEIGHT = 58
 # The section toolbars (Film Strip, Library): one height and one icon size, so the two
 # rows read as one control set.
-TOOLBAR_BUTTON_HEIGHT = 36
-TOOLBAR_ICON_SIZE = THEME.icon_size
+TOOLBAR_BUTTON_HEIGHT = 28
+TOOLBAR_ICON_SIZE = 16
 # The canvas bar under the picture, the app's main toolbar: larger than a section toolbar.
 # Every box on the bar is this tall: a track, a field, a segmented control, a primary button.
 BAR_BUTTON_HEIGHT = 36
@@ -90,7 +85,7 @@ BAR_TRACK_PAD = THEME.space_xs + 0.5
 BAR_TRACK_BUTTON_HEIGHT = BAR_BUTTON_HEIGHT - int(2 * BAR_TRACK_PAD)
 # The canvas strip and the controls panel's Find row share one height, so their edges line up.
 TOP_ROW_HEIGHT = BAR_BUTTON_HEIGHT + 2 * THEME.space_sm
-BAR_ICON_SIZE = THEME.icon_size
+BAR_ICON_SIZE = 18
 
 _default_btn_height: int | None = None
 
@@ -109,10 +104,9 @@ def load_stylesheet() -> str:
     """modern_dark.qss with @theme tokens and icon placeholders resolved."""
     from negpy.kernel.system.paths import get_resource_path
 
-    qss = ""
-    for name in ("modern_dark.qss", "baryta.qss"):
-        with open(get_resource_path(f"negpy/desktop/view/styles/{name}"), "r", encoding="utf-8") as f:
-            qss += f.read()
+    qss_path = get_resource_path("negpy/desktop/view/styles/modern_dark.qss")
+    with open(qss_path, "r", encoding="utf-8") as f:
+        qss = f.read()
     # Longest token name first so a shorter one can't clobber its prefix. Ints substitute
     # bare, so a size token is written with its unit attached: `font-size: @font_size_basepx`.
     for f_ in sorted(dataclasses.fields(THEME), key=lambda f_: -len(f_.name)):
@@ -251,8 +245,6 @@ def clearable_tool_toggle(icon_name: str, label: str, tooltip: str, clear_toolti
     # Both sides, so the label stays centered and never runs under the ×.
     btn.setStyleSheet(f"QPushButton {{padding-left: {HEADER_BUTTON_SIZE + inset}px; padding-right: {HEADER_BUTTON_SIZE + inset}px;}}")
     btn.clear_btn = header_button(qta.icon("fa5s.times", color=THEME.text_primary), clear_tooltip)
-    btn.clear_btn.setFixedSize(HEADER_BUTTON_SIZE, HEADER_BUTTON_SIZE)
-    btn.clear_btn.setIconSize(QSize(INLINE_ICON_SIZE, INLINE_ICON_SIZE))
     btn.clear_btn.setParent(btn)
     btn.clear_btn.hide()
     _PinRight(btn.clear_btn, inset)
@@ -325,7 +317,7 @@ def icon_button(icon_name: str, tooltip: str, width: int | None = ICON_BUTTON_WI
     """
     btn = QPushButton()
     btn.setIcon(qta.icon(icon_name, color=THEME.text_primary, color_disabled=THEME.text_muted))
-    btn.setStyleSheet(f"QPushButton {{padding: {THEME.button_pad_y}px;}}")
+    btn.setStyleSheet("QPushButton {padding: 6px;}")
     if width is not None:
         btn.setFixedWidth(width)
     btn.setFixedHeight(default_button_height())
@@ -422,11 +414,11 @@ def gradient_icon(icon_name: str, sweep: Sweep = RGB_SWEEP) -> QIcon:
 
 
 def header_button(icon: QIcon, tooltip: str) -> QPushButton:
-    """A section header's flat icon button (reset, scope pair, header toggles), also for a
+    """A section header's small flat icon button (reset, scope pair, header toggles), also for a
     help or row icon that sits in a line of text."""
     btn = QPushButton()
     btn.setIcon(icon)
-    btn.setFixedSize(BAR_BUTTON_HEIGHT, BAR_BUTTON_HEIGHT)
+    btn.setFixedSize(HEADER_BUTTON_SIZE, HEADER_BUTTON_SIZE)
     btn.setIconSize(QSize(HEADER_ICON_SIZE, HEADER_ICON_SIZE))
     btn.setCursor(Qt.CursorShape.PointingHandCursor)
     btn.setObjectName("collapsible_reset_btn")
@@ -529,7 +521,9 @@ def set_hint_kind(lbl: QLabel, kind: str) -> None:
 def caption_label(text: str) -> QLabel:
     """A white, bold caption that sits directly above an image (the A/Skip/B frames in Pick Better)."""
     lbl = QLabel(text)
-    lbl.setStyleSheet(f"color: {THEME.mark_photo}; font-size: {THEME.font_size_small}px; font-weight: {THEME.weight_bold}; border: none;")
+    lbl.setStyleSheet(
+        f"color: {THEME.text_on_accent}; font-size: {THEME.font_size_small}px; font-weight: {THEME.weight_bold}; border: none;"
+    )
     return lbl
 
 
@@ -546,16 +540,15 @@ def dialog_pane_qss() -> str:
 
 def labeled_toggle_qss() -> str:
     """Segmented/selector toggle. Vertical padding matches default_button_height()'s reference, or descenders clip."""
-    return f"font-size: {THEME.font_size_base}px; padding: {THEME.button_pad_y}px 8px;"
+    return f"font-size: {THEME.font_size_base}px; padding: 6px 8px;"
 
 
 class EditedDot(QLabel):
     """Dot marking an edited (non-default) control. Standalone for layouts;
     pass overlay_on to pin it to a widget's top-right corner instead."""
 
-    def __init__(self, overlay_on: QWidget | None = None, margin: int = 4, color: str | None = None) -> None:
+    def __init__(self, overlay_on: QWidget | None = None, margin: int = 4, color: str = THEME.mark_edited) -> None:
         super().__init__(overlay_on)
-        color = color or THEME.mark_edited
         self._margin = margin
         self.setFixedSize(8, 8)
         self.setStyleSheet(f"background-color: {color}; border-radius: 4px;")
@@ -743,7 +736,7 @@ def field_row(label: str, field: QWidget, *trailing: QWidget) -> QHBoxLayout:
 def tool_toggle_qss(icon_only: bool = False, align_left: bool = False) -> str:
     """Icon-only padding; the checked look is the app-wide rule in modern_dark.qss."""
     if icon_only:
-        return f"QPushButton {{padding: {THEME.button_pad_y}px;}}"
+        return "QPushButton {padding: 6px;}"
     return f"QPushButton {{text-align: left; padding-left: {THEME.space_xl}px;}}" if align_left else ""
 
 
@@ -751,9 +744,7 @@ def slider_label_qss(color: str) -> str:
     return f"font-size: {THEME.font_size_base}px; color: {color};"
 
 
-def slider_value_qss(color: str | None = None) -> str:
-    # A THEME default would be read at import, before apply_appearance sets Day.
-    color = color or THEME.text_primary
+def slider_value_qss(color: str = THEME.text_primary) -> str:
     return (
         f"QDoubleSpinBox {{font-size: {THEME.font_size_base}px; color: {color}; background: transparent;"
         " border: none; border-bottom: 1px solid transparent; padding: 0px;}"
@@ -763,5 +754,5 @@ def slider_value_qss(color: str | None = None) -> str:
 
 
 def slider_handle_qss(color: str) -> str:
-    """Recolors the handle's knob only; geometry cascades from the app-wide QSlider style."""
+    """Recolors the handle only; geometry cascades from the app-wide QSlider style."""
     return f"QSlider::handle:horizontal {{background: {color};}}"

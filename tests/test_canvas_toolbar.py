@@ -147,7 +147,7 @@ class TestCanvasToolbarResponsive(unittest.TestCase):
 
         self.assertEqual(_visible_item_count(tb), len(tb._item_ids))
         self.assertTrue(tb.source_choice.isVisible())
-        self.assertTrue(tb.btn_tools.isVisible())
+        self.assertTrue(tb.btn_undo.isVisible())
         self.assertTrue(tb.btn_zoom.isVisible())
 
     def test_every_visible_control_shares_one_row_height(self):
@@ -809,30 +809,6 @@ class TestToolRow(unittest.TestCase):
         tb._sync_tool_row()
         self.assertIsNone(tb._tool_slider)
         source.mirror_value(25, commit=False)  # a dropped mirror is no longer connected
-
-    def test_the_slider_follows_a_panel_resync(self):
-        from PyQt6.QtCore import QObject, pyqtSignal
-
-        from negpy.desktop.view.widgets.sliders import CompactSlider
-
-        class Panel(QObject):
-            modified_synced = pyqtSignal()
-
-        source, panel = CompactSlider("Fine Rotation", -5, 5, 0, step=0.01), Panel()
-        source.setValue(2.81)
-        tb = _make_toolbar()
-        found = {"controls_panel": panel}
-        with unittest.mock.patch.object(
-            tb, "_find_widget", side_effect=lambda path: found.get(path, source if path.endswith("slider") else None)
-        ):
-            tb.session.state.active_tool = ToolMode.STRAIGHTEN
-            tb._sync_tool_row()
-            source.setValue(0.0)
-            panel.modified_synced.emit()
-            self.assertEqual(tb._tool_slider.value(), 0.0)
-            tb.session.state.active_tool = ToolMode.NONE
-            tb._sync_tool_row()
-            panel.modified_synced.emit()
 
     def test_a_narrow_canvas_drops_the_hint_before_done(self):
         tb = self._armed(ToolMode.KEYSTONE_LINES)

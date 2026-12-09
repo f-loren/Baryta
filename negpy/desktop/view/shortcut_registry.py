@@ -296,10 +296,9 @@ REGISTRY: dict[str, ShortcutEntry] = {
     "edit_toolbar": ShortcutEntry("", tr("Edit the toolbar (which controls it shows, in what order)"), tr("View")),
     "tab_roll": ShortcutEntry("Ctrl+1", tr("Roll tab"), tr("Tabs")),
     "tab_geometry": ShortcutEntry("Ctrl+2", tr("Geometry tab"), tr("Tabs")),
-    "tab_color": ShortcutEntry("Ctrl+3", tr("Color tab"), tr("Tabs")),
-    "tab_tone": ShortcutEntry("Ctrl+4", tr("Tone tab"), tr("Tabs")),
+    "tab_tone": ShortcutEntry("Ctrl+3", tr("Exposure tab"), tr("Tabs")),
+    "tab_color": ShortcutEntry("Ctrl+4", tr("Look tab"), tr("Tabs")),
     "tab_finish": ShortcutEntry("Ctrl+5", tr("Finish tab"), tr("Tabs")),
-    "tab_retouch": ShortcutEntry("", tr("Retouch tab"), tr("Tabs")),
     "tab_history": ShortcutEntry("Ctrl+6", tr("History tab"), tr("Tabs")),
     "tab_export": ShortcutEntry("Ctrl+7", tr("Export tab"), tr("Tabs")),
     "tab_metadata": ShortcutEntry("Ctrl+8", tr("Metadata tab"), tr("Tabs")),
@@ -528,7 +527,7 @@ def display_key(key: str) -> str:
 def label_with_shortcut(text: str, action_id: str, bindings: dict[str, str] | None = None) -> str:
     """A menu label with its binding appended, or the plain text when the action has none."""
     key = display_key(key_for(action_id, bindings))
-    return f"{text}\t{key}" if key else text
+    return f"{text}  {key}" if key else text
 
 
 def tooltip_with_shortcut(text: str, action_ids: str | Iterable[str] | None = None, bindings: dict[str, str] | None = None) -> str:

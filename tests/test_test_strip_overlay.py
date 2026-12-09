@@ -9,7 +9,6 @@ from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt
 from PyQt6.QtGui import QMouseEvent, QPainter, QPixmap
 
 from negpy.desktop.session import AppState, ToolMode
-from negpy.desktop.view.baryta_import import plain_strip_labels
 from negpy.desktop.view.canvas.overlay import CanvasOverlay
 from negpy.features.exposure.analysis import RING_GRID, STRIP_DENSITIES, STRIP_GRADES, paper_grid, paper_grid_cells
 from negpy.features.exposure.papers import profiles_for_mode
@@ -165,9 +164,8 @@ def _labelled_overlay() -> CanvasOverlay:
 def test_the_unrotated_ladder_labels_density_along_the_top() -> None:
     top, left, current = _strip_labels(_labelled_overlay())
 
-    assert top == [labels[0] for labels in plain_strip_labels()[: len(STRIP_DENSITIES)]]
-    assert left == [labels[1] for labels in plain_strip_labels()[:: len(STRIP_DENSITIES)]]
-    assert top[0] == "Lighter" and left[-1] == "Softer"
+    assert top == [f"D {d:.1f}" for d in STRIP_DENSITIES]
+    assert left == [f"R {g:.0f}" for g in STRIP_GRADES]
     assert current == (2, 0)  # default grade, thinnest density
 
 
@@ -178,9 +176,9 @@ def test_a_quarter_turn_moves_the_labels_with_the_patches() -> None:
     overlay.state.test_strip_rotation = 1
     top, left, current = _strip_labels(overlay)
 
-    assert top == [labels[1] for labels in plain_strip_labels()[:: len(STRIP_DENSITIES)]]
+    assert top == [f"R {g:.0f}" for g in STRIP_GRADES]
     # Density now runs down the rows, densest at the top.
-    assert left == [labels[0] for labels in reversed(plain_strip_labels()[: len(STRIP_DENSITIES)])]
+    assert left == [f"D {d:.1f}" for d in reversed(STRIP_DENSITIES)]
     assert current == (len(STRIP_DENSITIES) - 1, 2)
 
 

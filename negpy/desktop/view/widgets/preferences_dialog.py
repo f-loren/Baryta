@@ -19,13 +19,7 @@ from PyQt6.QtWidgets import (
 from negpy.desktop.controller import AppController
 from negpy.desktop.view.styles.color_vision import PALETTES
 from negpy.desktop.view.styles.templates import field_label, hint_label, labeled_action, labeled_toggle, pin_dialog_default, set_hint_kind
-from negpy.desktop.view.styles.theme import APPEARANCES, THEME
-from negpy.desktop.view.sidebar.baryta_combined import CARD_LAYOUT_SETTING, CARD_LAYOUTS
-from negpy.desktop.view.baryta_glass import GLASS_SETTING
-from negpy.desktop.view.baryta_auto_update import AUTO_UPDATE_SETTING
-from negpy.desktop.view.widgets.baryta_top_bar import SHOW_SCAN_SETTING
-from negpy.desktop.view.sidebar.baryta_develop import SHOW_LAB_SETTING
-from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
+from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection
 from negpy.desktop.view.widgets.dialog_geometry import remember_dialog_geometry
 from negpy.desktop.view.widgets.semantic_download_dialog import ClipDownloadDialog
@@ -257,78 +251,6 @@ class PreferencesDialog(QDialog):
         self.language_combo.currentIndexChanged.connect(self._on_language_changed)
         grid.addWidget(field_label(tr("Language")), row, 0)
         grid.addWidget(self.language_combo, row, 1)
-        row += 1
-
-        self.appearance_choice = SegmentedChoice(
-            (("fa5s.moon", tr("Night")), ("fa5s.sun", tr("Day"))),
-            tr("The colors of the interface, applied when NegPy starts again."),
-            data=APPEARANCES,
-        )
-        self.appearance_choice.setCurrentIndex(
-            max(0, self.appearance_choice.findData(self.repo.get_global_setting("ui_appearance", "night")))
-        )
-        self.appearance_choice.currentChanged.connect(self._on_appearance_changed)
-        grid.addWidget(field_label(tr("Appearance")), row, 0)
-        grid.addWidget(self.appearance_choice, row, 1)
-        row += 1
-
-        self.glass_btn = labeled_toggle(
-            "fa5s.layer-group",
-            tr("Glass"),
-            bool(self.repo.get_global_setting(GLASS_SETTING, True)),
-            tr("Show a blurred copy of the photo behind the panels, applied when NegPy starts again."),
-        )
-        self.glass_btn.toggled.connect(self._on_glass_changed)
-        grid.addWidget(field_label(tr("Panels")), row, 0)
-        grid.addWidget(self.glass_btn, row, 1)
-        row += 1
-
-        self.show_scan_btn = labeled_toggle(
-            "fa5s.camera",
-            tr("Show Scan"),
-            bool(self.repo.get_global_setting(SHOW_SCAN_SETTING, False)),
-            tr("Show Scan in the ⋯ menu, to scan film with a camera or a scanner from this app, applied when NegPy starts again."),
-        )
-        self.show_scan_btn.toggled.connect(self._on_show_scan_changed)
-        grid.addWidget(field_label(tr("Scan")), row, 0)
-        grid.addWidget(self.show_scan_btn, row, 1)
-        row += 1
-
-        self.show_lab_btn = labeled_toggle(
-            "fa5s.flask",
-            tr("Show Laboratory"),
-            bool(self.repo.get_global_setting(SHOW_LAB_SETTING, False)),
-            tr("Show the original cards in Develop in place of the step pages and the tool rail, applied when NegPy starts again."),
-        )
-        self.show_lab_btn.toggled.connect(self._on_show_lab_changed)
-        grid.addWidget(field_label(tr("Laboratory")), row, 0)
-        grid.addWidget(self.show_lab_btn, row, 1)
-        row += 1
-
-        self.card_layout_choice = SegmentedChoice(
-            (("fa5s.th-list", tr("Classic")), ("fa5s.object-group", tr("Combined"))),
-            tr("How the edit cards group their controls with Show Laboratory on, applied when NegPy starts again."),
-            data=CARD_LAYOUTS,
-        )
-        self.card_layout_choice.setCurrentIndex(
-            max(0, self.card_layout_choice.findData(self.repo.get_global_setting(CARD_LAYOUT_SETTING, "classic")))
-        )
-        self.card_layout_choice.currentChanged.connect(self._on_card_layout_changed)
-        grid.addWidget(field_label(tr("Card layout")), row, 0)
-        grid.addWidget(self.card_layout_choice, row, 1)
-        # The cards show only in the Laboratory layout.
-        self.card_layout_choice.setEnabled(self.show_lab_btn.isChecked())
-        row += 1
-
-        self.auto_update_btn = labeled_toggle(
-            "fa5s.download",
-            tr("Install Updates Automatically"),
-            bool(self.repo.get_global_setting(AUTO_UPDATE_SETTING, True)),
-            tr("Download a new version in the background and install it when NegPy closes."),
-        )
-        self.auto_update_btn.toggled.connect(lambda on: self.repo.save_global_setting(AUTO_UPDATE_SETTING, on))
-        grid.addWidget(field_label(tr("Updates")), row, 0)
-        grid.addWidget(self.auto_update_btn, row, 1)
         row += 1
 
         grid.addWidget(field_label(tr("UI scale")), row, 0)
@@ -610,27 +532,6 @@ class PreferencesDialog(QDialog):
 
     def _on_ui_scale_changed(self, index: int) -> None:
         self.repo.save_global_setting("ui_scale", float(self.scale_combo.itemData(index)))
-        self._mark_restart()
-
-    def _on_appearance_changed(self, index: int) -> None:
-        self.repo.save_global_setting("ui_appearance", self.appearance_choice.currentData())
-        self._mark_restart()
-
-    def _on_glass_changed(self, on: bool) -> None:
-        self.repo.save_global_setting(GLASS_SETTING, on)
-        self._mark_restart()
-
-    def _on_show_scan_changed(self, on: bool) -> None:
-        self.repo.save_global_setting(SHOW_SCAN_SETTING, on)
-        self._mark_restart()
-
-    def _on_show_lab_changed(self, on: bool) -> None:
-        self.repo.save_global_setting(SHOW_LAB_SETTING, on)
-        self.card_layout_choice.setEnabled(on)
-        self._mark_restart()
-
-    def _on_card_layout_changed(self, index: int) -> None:
-        self.repo.save_global_setting(CARD_LAYOUT_SETTING, self.card_layout_choice.currentData())
         self._mark_restart()
 
     def _on_language_changed(self, index: int) -> None:
