@@ -312,7 +312,7 @@ class Slider(QWidget):
     """One value: icon, name, the edited dot and the value on top; a track filled from the default to the knob under them.
 
     ``inverted`` puts the low end on the right. ``moved`` fires while the knob travels, ``committed`` on release,
-    a key or a reset (double click).
+    a key or a reset (the reset icon or a double click).
     """
 
     moved = pyqtSignal(float)
@@ -325,6 +325,7 @@ class Slider(QWidget):
         self._text = text
         self._inverted = inverted
         self._value = self._default = low
+        self._dragging = False
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setAttribute(Qt.WidgetAttribute.WA_Hover)
         self.setAccessibleName(name)
@@ -362,21 +363,35 @@ class Slider(QWidget):
         f = min(1.0, max(0.0, (x - track.left()) / max(1.0, track.width())))
         return self._clamped(self._low + (self._high - self._low) * (1 - f if self._inverted else f))
 
+    def _reset_rect(self) -> QRectF:
+        line = QFontMetrics(tk.font()).height()
+        return QRectF(self.width() - tk.SLIDER_ICON_SIZE, (line - tk.SLIDER_ICON_SIZE) / 2, tk.SLIDER_ICON_SIZE, tk.SLIDER_ICON_SIZE)
+
+    def reset(self) -> None:
+        self.set_value(self._default)
+        self.committed.emit(self._value)
+
     def mousePressEvent(self, event: QMouseEvent) -> None:  # noqa: N802
-        if event.button() == Qt.MouseButton.LeftButton:
-            self._drag(event.position().x())
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        if event.position().y() < self._track().top() - tk.SLIDER_KNOB / 2:
+            if self.edited() and self._reset_rect().adjusted(-4, -4, 4, 4).contains(event.position()):
+                self.reset()
+            return
+        self._dragging = True
+        self._drag(event.position().x())
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:  # noqa: N802
-        if event.buttons() & Qt.MouseButton.LeftButton:
+        if self._dragging:
             self._drag(event.position().x())
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:  # noqa: N802
-        if event.button() == Qt.MouseButton.LeftButton:
+        if event.button() == Qt.MouseButton.LeftButton and self._dragging:
+            self._dragging = False
             self.committed.emit(self._value)
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:  # noqa: N802
-        self.set_value(self._default)
-        self.committed.emit(self._value)
+        self.reset()
 
     def _drag(self, x: float) -> None:
         value = self._value_at(x)
@@ -413,8 +428,15 @@ class Slider(QWidget):
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(t.accent)
             p.drawEllipse(QRectF(x + name_w + ICON_GAP / 2, (line - tk.EDITED_DOT) / 2, tk.EDITED_DOT, tk.EDITED_DOT))
+        reset = self._reset_rect()
+        p.save()
+        if not self.edited():
+            p.setOpacity(0.4)
+        p.drawPixmap(reset.topLeft().toPoint(), icon_pixmap("ph.arrow-counter-clockwise", t.ink2, tk.SLIDER_ICON_SIZE))
+        p.restore()
         p.setPen(t.ink2)
-        p.drawText(QRectF(0, 0, self.width(), line), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, self._text(self._value))
+        value_rect = QRectF(0, 0, reset.left() - ICON_GAP, line)
+        p.drawText(value_rect, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, self._text(self._value))
 
         track = self._track()
         p.setPen(Qt.PenStyle.NoPen)

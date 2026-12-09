@@ -8,13 +8,13 @@ from dataclasses import replace
 from typing import Optional
 
 from PyQt6.QtCore import QObject, QPointF, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QImage, QMouseEvent, QPainter, QPen
+from PyQt6.QtGui import QColor, QImage, QMouseEvent, QPainter, QPen
 from PyQt6.QtWidgets import QWidget
 
 from negpy.desktop.baryta import tokens as tk
 from negpy.desktop.converters import ImageConverter
 from negpy.features.exposure.analysis import STRIP_DENSITIES, STRIP_GRADES
-from negpy.features.exposure.papers import resolve_paper
+from negpy.features.exposure.papers import DEFAULT_PROFILE_KEY, PaperProfile, resolve_paper
 from negpy.kernel.system.config import APP_CONFIG
 from negpy.kernel.system.i18n import tr
 
@@ -49,9 +49,14 @@ def grade_text(iso_r: float) -> str:
     return f"Gr {_number(grade_number(iso_r), 1)}"
 
 
+def paper_name(paper: PaperProfile) -> str:
+    """A paper's short name; the default paper's full name, which Baryta renames (Neutral)."""
+    return tr(paper.label if paper is resolve_paper(DEFAULT_PROFILE_KEY) else paper.short)
+
+
 def band_text(field: str, shown) -> str:
     if field == PAPER:
-        return tr(resolve_paper(shown).short)
+        return paper_name(resolve_paper(shown))
     if field == DENSITY:
         return f"D {shown:.1f}" if abs(shown * 10 - round(shown * 10)) < 1e-6 else density_text(shown)
     return f"{grade_text(shown)} · R{round(shown)}"
@@ -217,14 +222,19 @@ class StripView(QWidget):
         p.drawImage(rect, self.image)
         n = len(self.labels)
         bands = [QRectF(rect.left() + rect.width() * i / n, rect.top(), rect.width() / n, rect.height()) for i in range(n)]
+        p.setPen(QPen(tk.BAND_EDGE, 1))
+        for band in bands[1:]:
+            p.drawLine(QPointF(band.left(), band.top()), QPointF(band.left(), band.bottom()))
+        hover = QColor(tk.T.ring)
+        hover.setAlphaF(0.5)
         for i, band in enumerate(bands):
             p.setBrush(Qt.BrushStyle.NoBrush)
             if i == self.chosen:
                 p.setPen(QPen(tk.T.ring, 3))
                 p.drawRect(band.adjusted(1.5, 1.5, -1.5, -1.5))
             elif i == self._hover:
-                p.setPen(QPen(tk.T.ink2, 1))
-                p.drawRect(band.adjusted(0.5, 0.5, -0.5, -0.5))
+                p.setPen(QPen(hover, 2))
+                p.drawRect(band.adjusted(1, 1, -1, -1))
             # A strip of many papers has bands narrower than a name: only the chosen and the hovered band say theirs.
             if i in (self.chosen, self._hover) or self._tags_fit(p, bands[0].width()):
                 self._tag(p, band, self.labels[i], i == self.chosen)

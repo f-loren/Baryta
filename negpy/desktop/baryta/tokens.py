@@ -157,6 +157,8 @@ CHANNEL_COLORS = (_hex("#FF6868"), _hex("#5ADC78"), _hex("#6398FF"))
 SQUARE_BLUE, SQUARE_YELLOW = _rgba(60, 110, 255, 0.75), _rgba(255, 205, 40, 0.75)
 SQUARE_GREEN, SQUARE_MAGENTA = _rgba(40, 200, 100, 0.75), _rgba(225, 60, 200, 0.75)
 SQUARE_GROUND = _hex("#5A5A5A")
+# The line between two bands of a test strip, on the photo in either appearance.
+BAND_EDGE = _rgba(0, 0, 0, 0.6)
 
 
 def use(appearance: str) -> None:
