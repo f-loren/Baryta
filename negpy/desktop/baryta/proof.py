@@ -69,6 +69,8 @@ class ProofPrinter(QObject):
         self.field: Optional[str] = None
         self._key = ""
         self._pending: Optional[str] = None
+        # Strips sent and not yet back: an error of any render on the worker cannot say which job failed.
+        self._in_flight = 0
         self._image: Optional[QImage] = None
         self._image_key = ""
         worker = controller.render_worker
@@ -100,6 +102,7 @@ class ProofPrinter(QObject):
         from negpy.desktop.workers.render import TestStripTask
 
         self._pending = self._key
+        self._in_flight += 1
         cam_xyz, camera_wb = self.controller._effective_cam_xyz()
         self.controller.strip_requested.emit(
             TestStripTask(
@@ -120,7 +123,11 @@ class ProofPrinter(QObject):
         self.ready.emit()
 
     def _finished(self, mosaics, _content_rect=None, _tiles=None) -> None:
-        if self._pending is None:
+        if self._in_flight == 0:
+            return
+        self._in_flight -= 1
+        if self._pending is None or self._in_flight:
+            # A strip sent before an error cleared it: its key is no longer known.
             return
         key, self._pending = self._pending, None
         cs, icc, proof = self.controller.display_transform_params()
@@ -131,6 +138,7 @@ class ProofPrinter(QObject):
         self.refresh()
 
     def _failed(self, _message: str) -> None:
+        # The next refresh prints again; a strip still on the worker is counted and dropped.
         self._pending = None
 
 

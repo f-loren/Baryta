@@ -5,7 +5,7 @@ from typing import Callable, Optional
 
 import numpy as np
 from PyQt6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, pyqtSignal
-from PyQt6.QtGui import QIcon, QMouseEvent, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QColor, QIcon, QMouseEvent, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QApplication, QHBoxLayout, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget
 
 from negpy.desktop.auto_sliders import shown_values, stored_value
@@ -14,13 +14,14 @@ from negpy.desktop.baryta.kit import Glass, Pill, Slider, icon_pixmap, label
 from negpy.desktop.baryta.proof import DENSITY, GRADE, LADDERS, ProofPrinter, StripView, band_text, density_text, grade_text, nearest_band
 from negpy.features.exposure.analysis import RING_CC_PER_UNIT, output_histogram
 from negpy.features.exposure.auto_sliders import NEUTRAL
+from negpy.features.exposure.models import EXPOSURE_CONSTANTS
 from negpy.features.exposure.papers import DEFAULT_PROFILE_KEY, effective_paper_profile
 from negpy.kernel.system.i18n import tr
 from negpy.services.assets.thumbnails import asset_thumbnail_key
 
 MINUS = "−"
 DENSITY_RANGE = (0.0, 2.0)
-GRADE_RANGE = (50.0, 180.0)
+GRADE_RANGE = (float(EXPOSURE_CONSTANTS["iso_r_min"]), float(EXPOSURE_CONSTANTS["iso_r_max"]))
 
 
 def _cc(value: float) -> str:
@@ -87,6 +88,9 @@ QUESTIONS = (
     Question("cleanup", "ph.eraser", tr("Cleanup"), _no_answer, _never),
     Question("dodging", "ph.magnifying-glass", tr("Dodging"), _no_answer, _never),
 )
+
+
+FIRST_QUESTION = next(q for q in QUESTIONS if q.field)
 
 
 def next_step(questions, open_key: str, photo: int, photos: int) -> Optional[tuple[str, int]]:
@@ -247,7 +251,7 @@ class Histogram(Glass):
             # The extreme bins hold the clipped pixels; scaling to them would flatten the rest.
             peak = float(self.bins[:, 1:-1].max()) or 1.0
             for channel, color in enumerate(tk.CHANNEL_COLORS):
-                fill = type(color)(color)
+                fill = QColor(color)
                 fill.setAlphaF(0.45)
                 p.setBrush(fill)
                 p.drawPath(self._curve(plot, self.bins[channel] / peak, closed=True))
@@ -375,7 +379,8 @@ class DevelopPage(QWidget):
         self.controller = controller
         self._toast = toast
         self.frames: list[int] = []
-        self.question = next(q for q in QUESTIONS if q.field)
+        self._dragging = False
+        self.question = FIRST_QUESTION
         self.top_bar = DevelopBar(controller)
 
         self.canvas = ImageCanvas(controller.state)
@@ -416,12 +421,12 @@ class DevelopPage(QWidget):
         bar.strip.picked.connect(self.go)
         bar.undo.clicked.connect(controller.session.undo)
         bar.redo.clicked.connect(controller.session.redo)
-        bar.compare.clicked.connect(lambda _on: controller.toggle_compare())
+        bar.compare.clicked.connect(self._toggle_compare)
         self.bar.opened.connect(self.open_question)
         self.bar.next.clicked.connect(self.advance)
         self.strip_view.picked.connect(self._pick_band)
         for field, slider in self.panel.sliders.items():
-            slider.moved.connect(lambda value, f=field: self._set_shown(f, value, persist=False))
+            slider.moved.connect(lambda value, f=field: self._set_shown(f, value, persist=False, dragging=True))
             slider.committed.connect(lambda value, f=field: self._set_shown(f, value, persist=True))
         self.printer.ready.connect(self._show_strip)
 
@@ -429,6 +434,8 @@ class DevelopPage(QWidget):
         controller.image_updated.connect(self._image_updated)
         controller.config_updated.connect(self._sync)
         controller.metrics_available.connect(self._metrics)
+        # Only a real render of the open photo: a remembered frame lands before its preview buffers do.
+        controller.metrics_available.connect(lambda _metrics: self._print_strip())
         controller.compare_frame_ready.connect(self.canvas.refresh_compare)
         controller.compare_changed.connect(self._compare_changed)
         controller.negative_peek_changed.connect(self._peek_changed)
@@ -442,7 +449,7 @@ class DevelopPage(QWidget):
     def open(self, frames: list[int]) -> None:
         """Develop *frames* one at a time, from the first."""
         self.frames = frames
-        self.open_question(next(q for q in QUESTIONS if q.field).key)
+        self.open_question(FIRST_QUESTION.key)
         self.go(0)
         self.setFocus()
 
@@ -459,7 +466,7 @@ class DevelopPage(QWidget):
         self.question = next(q for q in QUESTIONS if q.key == key)
         self.bar.open(key)
         self.panel.show_question(self.question)
-        self.printer.want(self.question.field)
+        self._print_strip()
         self._sync()
         if self.isVisible():
             self.setFocus()
@@ -478,7 +485,28 @@ class DevelopPage(QWidget):
         state = self.controller.state
         return state.auto_meters.get(state.current_file_hash or "", {})
 
-    def _set_shown(self, field: str, shown: float, persist: bool) -> None:
+    def _print_strip(self) -> None:
+        # A hidden page prints nothing: the photo may have opened from the contact sheet only.
+        self.printer.want(self.question.field if self.isVisible() else None)
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        self._print_strip()
+
+    def hideEvent(self, event) -> None:  # noqa: N802
+        super().hideEvent(event)
+        self.controller.toggle_negative_peek(False)
+
+    def _toggle_compare(self) -> None:
+        self.controller.toggle_compare()
+        # A photo still loading refuses the split and says nothing.
+        self.top_bar.compare.setChecked(self.controller.state.compare_mode)
+
+    def _set_shown(self, field: str, shown: float, persist: bool, dragging: bool = False) -> None:
+        # While the knob travels the photo shows instead of the strip, which ignores its own field.
+        if dragging != self._dragging:
+            self._dragging = dragging
+            self._sync_photo()
         config = self.controller.state.config
         stored = stored_value(config, self._meters(), field, shown)
         self.controller.apply_config(replace(config, exposure=replace(config.exposure, **{field: stored})), persist=persist)
@@ -524,7 +552,7 @@ class DevelopPage(QWidget):
     def _sync_photo(self) -> None:
         """The strip stands in for the photo, except while N shows the negative or Before / After is on."""
         state = self.controller.state
-        strip = self.question.field is not None and not (state.negative_peek or state.compare_mode)
+        strip = self.question.field is not None and not (state.negative_peek or state.compare_mode or self._dragging)
         self.photo.setCurrentWidget(self.strip_view if strip else self.canvas)
 
     def _peek_changed(self, on: bool) -> None:
@@ -544,7 +572,6 @@ class DevelopPage(QWidget):
             # shortcut: the print border is laid out on CPU renders by NegPy's MainWindow only; draw it here when Finish asks.
             cs, icc, proof = self.controller.display_transform_params(splash=bool(shown("splash")), proofed=bool(shown("proof", True)))
             self.canvas.update_buffer(buffer, cs, content_rect=shown("content_rect"), monitor_icc_bytes=icc, proof=proof)
-        self.printer.refresh()
         self._sync()
 
     def _metrics(self, metrics: dict) -> None:
@@ -561,13 +588,20 @@ class DevelopPage(QWidget):
     # key_for; they move there with the ⌘K step.
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
         kind = event.type()
-        if kind not in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease) or not self.isVisible():
+        if kind == QEvent.Type.ApplicationDeactivate:
+            self.controller.toggle_negative_peek(False)
             return False
-        if QApplication.activeWindow() is not self.window() or event.isAutoRepeat() or event.modifiers():
+        if kind not in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease) or not self.isVisible() or event.isAutoRepeat():
             return False
         key = event.key()
+        if key == Qt.Key.Key_N and kind == QEvent.Type.KeyRelease:
+            self.controller.toggle_negative_peek(False)
+            return False
+        # The arrows carry the keypad flag on macOS, and so does the keypad's Enter everywhere.
+        if QApplication.activeWindow() is not self.window() or event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier:
+            return False
         if key == Qt.Key.Key_N:
-            self.controller.toggle_negative_peek(kind == QEvent.Type.KeyPress)
+            self.controller.toggle_negative_peek(True)
             return True
         if kind != QEvent.Type.KeyPress or isinstance(QApplication.focusWidget(), Slider):
             return False

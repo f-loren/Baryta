@@ -383,7 +383,8 @@ class Slider(QWidget):
             return
         # The arrows follow the track as drawn, so Right moves the knob right on an inverted slider too.
         direction = -steps if self._inverted else steps
-        self.set_value(self._clamped(self._value + direction * self._step * (10 if event.modifiers() else 1)))
+        coarse = event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier
+        self.set_value(self._clamped(self._value + direction * self._step * (10 if coarse else 1)))
         self.committed.emit(self._value)
 
     def paintEvent(self, event) -> None:  # noqa: N802
