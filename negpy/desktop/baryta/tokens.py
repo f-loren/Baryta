@@ -147,6 +147,8 @@ TOAST_MS = 2600
 
 # The histogram keeps NegPy's channel colors (theme.channel_*_text), the tier that reads on a dark well.
 CHANNEL_COLORS = (_hex("#FF6868"), _hex("#5ADC78"), _hex("#6398FF"))
+# The line between two bands of a test strip, on the photo in either appearance.
+BAND_EDGE = _rgba(0, 0, 0, 0.6)
 
 
 def use(appearance: str) -> None:

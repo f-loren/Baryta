@@ -284,6 +284,12 @@ def test_an_inverted_slider_runs_low_to_the_right_and_resets_on_a_double_click()
         )
     )
     assert committed[-1] == 110.0 and not slider.edited()
+    slider.keyPressEvent(QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Right, Qt.KeyboardModifier.NoModifier))
+    reset = slider._reset_rect().center()
+    for kind in (QMouseEvent.Type.MouseButtonPress, QMouseEvent.Type.MouseButtonRelease):
+        event = QMouseEvent(kind, reset, reset, Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+        (slider.mousePressEvent if kind == QMouseEvent.Type.MouseButtonPress else slider.mouseReleaseEvent)(event)
+    assert committed[-2:] == [109.0, 110.0] and not slider.edited()
 
 
 def test_the_question_bar_writes_answers_and_waits_on_questions_without_a_panel():
@@ -297,6 +303,18 @@ def test_the_question_bar_writes_answers_and_waits_on_questions_without_a_panel(
     assert bar.cells["contrast"].isEnabled() and not bar.cells["framing"].isEnabled()
     bar.open("contrast")
     assert bar.cells["contrast"].isChecked() and not bar.cells["density"].isChecked()
+    bar.show_next(("contrast", 0), 0)
+    assert bar.next.text() == "Next: Contrast"
+    bar.show_next(("density", 1), 0)
+    assert bar.next.text() == "Next: photo 2"
+
+
+def test_develop_names_negpy_canvas_views_with_its_own_tag():
+    from negpy.desktop.view.canvas.overlay import CanvasOverlay
+
+    # DevelopPage replaces these on its canvas, so a NegPy rename must fail here.
+    for name in ("_draw_peek_badge", "_draw_compare_hold", "_compare_before_qimage", "_compare_before_src", "_content_view_rect"):
+        assert callable(getattr(CanvasOverlay, name, None)), name
 
 
 def test_a_click_on_the_strip_names_its_band():

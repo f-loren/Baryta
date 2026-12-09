@@ -8,7 +8,7 @@ from dataclasses import replace
 from typing import Optional
 
 from PyQt6.QtCore import QObject, QPointF, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QImage, QMouseEvent, QPainter, QPen
+from PyQt6.QtGui import QColor, QImage, QMouseEvent, QPainter, QPen
 from PyQt6.QtWidgets import QWidget
 
 from negpy.desktop.baryta import tokens as tk
@@ -207,14 +207,19 @@ class StripView(QWidget):
         p.drawImage(rect, self.image)
         n = len(self.labels)
         bands = [QRectF(rect.left() + rect.width() * i / n, rect.top(), rect.width() / n, rect.height()) for i in range(n)]
+        p.setPen(QPen(tk.BAND_EDGE, 1))
+        for band in bands[1:]:
+            p.drawLine(QPointF(band.left(), band.top()), QPointF(band.left(), band.bottom()))
+        hover = QColor(tk.T.ring)
+        hover.setAlphaF(0.5)
         for i, band in enumerate(bands):
             p.setBrush(Qt.BrushStyle.NoBrush)
             if i == self.chosen:
                 p.setPen(QPen(tk.T.ring, 3))
                 p.drawRect(band.adjusted(1.5, 1.5, -1.5, -1.5))
             elif i == self._hover:
-                p.setPen(QPen(tk.T.ink2, 1))
-                p.drawRect(band.adjusted(0.5, 0.5, -0.5, -0.5))
+                p.setPen(QPen(hover, 2))
+                p.drawRect(band.adjusted(1, 1, -1, -1))
             self._tag(p, band, self.labels[i], i == self.chosen)
         p.end()
 
