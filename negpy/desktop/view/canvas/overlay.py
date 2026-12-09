@@ -30,7 +30,6 @@ from PyQt6.QtWidgets import QApplication, QWidget
 from negpy.desktop.auto_sliders import shown_values
 from negpy.desktop.converters import ImageConverter
 from negpy.desktop.session import UNCROPPED_PREVIEW_TOOLS, AppState, ToolMode
-from negpy.desktop.view.baryta_import import plain_strip_labels
 from negpy.desktop.view.canvas.crop_guides import CropGuide, guide_shapes
 from negpy.desktop.view.canvas.printing_notes import notes_outline, notes_sheet, paint_card, paint_map
 from negpy.desktop.view.styles.color_vision import palette_for
@@ -40,6 +39,8 @@ from negpy.desktop.view.widgets.stats import PIN_COLORS
 from negpy.domain.types import LUMA_B, LUMA_G, LUMA_R
 from negpy.features.exposure.analysis import (
     RING_GRID,
+    STRIP_DENSITIES,
+    STRIP_GRADES,
     STRIP_GRID,
     clip_masks,
     encoded_of_zone,
@@ -82,8 +83,6 @@ from negpy.services.view.printing_notes import mask_notes, recipe_lines
 logger = logging.getLogger(__name__)
 
 _LASSO_SNAP_PX = 12.0
-# Where the cursor parks off the canvas: a zoomed view rect reaches past (-1, -1), never this far.
-_OFF_VIEW = QPointF(-1e9, -1e9)
 _CROP_HANDLE_PX = 10.0
 _EDGE_HANDLE_LENGTH_PX = 14.0
 _EDGE_HANDLE_THICKNESS_PX = 4.0
@@ -328,17 +327,6 @@ def _overlay_label_font(painter: QPainter):
     return font
 
 
-def _draw_on_plate(painter: QPainter, box: QRectF, flags, text: str, color: QColor) -> None:
-    """Text on a translucent mark_shadow plate: a drop shadow reads as a doubled letter at 2x."""
-    pad_x, pad_y = THEME.space_sm, THEME.space_xs
-    plate = painter.boundingRect(box, flags, text).adjusted(-pad_x, -pad_y, pad_x, pad_y)
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(with_alpha(THEME.mark_shadow, 150))
-    painter.drawRoundedRect(plate, THEME.radius_lg, THEME.radius_lg)
-    painter.setPen(color)
-    painter.drawText(box, flags, text)
-
-
 def grid_interior_fractions(divisions: int) -> List[float]:
     """Interior division fractions, e.g. 3 -> [1/3, 2/3], 10 -> [.1 .. .9]."""
     return [i / divisions for i in range(1, divisions)]
@@ -487,7 +475,7 @@ class CanvasOverlay(QWidget):
         self._analysis_draw_p2: Optional[QPointF] = None
 
         self._tool_mode: ToolMode = ToolMode.NONE
-        self._mouse_pos: QPointF = QPointF(_OFF_VIEW)
+        self._mouse_pos: QPointF = QPointF()
 
         # Lasso (polygon mask) interaction state
         self._lasso_pts: List[QPointF] = []
@@ -1163,9 +1151,6 @@ class CanvasOverlay(QWidget):
         return False
 
     def paintEvent(self, event) -> None:
-        # A Leave the platform drops must not leave the brush drawn.
-        if not self.rect().contains(self.mapFromGlobal(QCursor.pos())):
-            self._mouse_pos = QPointF(_OFF_VIEW)
         painter = QPainter(self)
 
         parent_bg = getattr(self.parent(), "_bg_color", QColor(THEME.canvas_bg_black))
@@ -2124,14 +2109,17 @@ class CanvasOverlay(QWidget):
     def _draw_cell_labels(self, painter: QPainter, patches: List[Tuple[int, int, QRectF]], texts: List[str], current: int) -> None:
         """Each paper grid cell named at its top; the print stock in force is in bold."""
         painter.save()
-        bold = _overlay_label_font(painter)
-        plain = QFont(bold)
-        plain.setBold(False)
+        plain = _overlay_label_font(painter)
+        bold = QFont(plain)
+        bold.setBold(True)
         flags = Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter | Qt.TextFlag.TextWordWrap
         for i, (text, (_row, _col, cell)) in enumerate(zip(texts, patches)):
             box = cell.adjusted(_STRIP_LABEL_INSET_PX, _STRIP_LABEL_INSET_PX, -_STRIP_LABEL_INSET_PX, -_STRIP_LABEL_INSET_PX)
             painter.setFont(bold if i == current else plain)
-            _draw_on_plate(painter, box, flags, text, QColor(THEME.mark_photo) if i == current else _LABEL_DIM)
+            painter.setPen(with_alpha(THEME.mark_shadow, 190))
+            painter.drawText(box.translated(1.0, 1.0), flags, text)
+            painter.setPen(QColor(THEME.mark_photo) if i == current else _LABEL_DIM)
+            painter.drawText(box, flags, text)
         painter.restore()
 
     def _strip_patch_rects(self, rect: QRectF) -> List[Tuple[int, int, QRectF]]:
@@ -2164,9 +2152,9 @@ class CanvasOverlay(QWidget):
         """`top_texts` along the top edge, `left_texts` down the left, each axis labelled once.
         The rung matching the settings in force is bold and full white."""
         painter.save()
-        bold = _overlay_label_font(painter)
-        plain = QFont(bold)
-        plain.setBold(False)
+        plain = _overlay_label_font(painter)
+        bold = QFont(plain)
+        bold.setBold(True)
         inset = _STRIP_LABEL_INSET_PX
         for row, col, cell in patches:
             for text, flags, on_axis in (
@@ -2185,10 +2173,10 @@ class CanvasOverlay(QWidget):
                     continue
                 box = cell.adjusted(inset, inset, -inset, -inset)
                 painter.setFont(bold if on_axis else plain)
-                # A word wider than the patch is elided, not cut at both edges by the wrap.
-                metrics = painter.fontMetrics()
-                text = " ".join(metrics.elidedText(word, Qt.TextElideMode.ElideRight, int(box.width())) for word in text.split())
-                _draw_on_plate(painter, box, flags, text, QColor(THEME.mark_photo) if on_axis else _LABEL_DIM)
+                painter.setPen(with_alpha(THEME.mark_shadow, 190))
+                painter.drawText(box.translated(1.0, 1.0), flags, text)
+                painter.setPen(QColor(THEME.mark_photo) if on_axis else _LABEL_DIM)
+                painter.drawText(box, flags, text)
         painter.restore()
 
     def _draw_test_strip(self, painter: QPainter) -> None:
@@ -2251,7 +2239,7 @@ class CanvasOverlay(QWidget):
             pairs = [(f"Y {ring_cc(c):+g}", f"M {ring_cc(r):+g}") for r in range(base_grid[0]) for c in range(base_grid[1])]
             current = ring_nearest_cell(exposure.wb_magenta, exposure.wb_yellow)
         else:
-            pairs = plain_strip_labels()
+            pairs = [(f"D {d:.1f}", f"R {g:.0f}") for g in STRIP_GRADES for d in STRIP_DENSITIES]
             current = strip_nearest_cell(exposure.density, exposure.grade)
         # An odd quarter-turn transposes which ladder runs along which axis, so each patch
         # carries both labels and the axis picks one.
@@ -4056,7 +4044,7 @@ class CanvasOverlay(QWidget):
         # Park the cursor outside the view. Every cursor-following overlay (crosshair, brush
         # ring, loupe) reads _mouse_pos in paint, so a stale value leaves them drawn at the last
         # position.
-        self._mouse_pos = QPointF(_OFF_VIEW)
+        self._mouse_pos = QPointF(-1.0, -1.0)
         self._set_zone_hover(None)
         self.update()
         super().leaveEvent(event)

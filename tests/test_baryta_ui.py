@@ -551,10 +551,10 @@ def test_negpy_controls_paint_with_kit_colors_and_get_the_theme_back():
     from negpy.desktop.baryta.dress import kit_theme
     from negpy.desktop.view.styles.theme import THEME
 
-    before = THEME.slider_track
+    before = THEME.border_input
     with kit_theme():
-        assert QColor(THEME.slider_track) == tk.T.track and QColor(THEME.bg_selected) == tk.T.sel
-    assert THEME.slider_track == before
+        assert QColor(THEME.border_input) == tk.T.track and QColor(THEME.bg_selected) == tk.T.sel
+    assert THEME.border_input == before
 
 
 def test_the_laboratory_dresses_negpy_cards_in_the_kit_look():

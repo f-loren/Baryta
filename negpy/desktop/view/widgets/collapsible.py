@@ -25,11 +25,10 @@ import qtawesome as qta
 NO_ROLL_SCOPE_HINT = tr("These frames are not one roll, so save them as a roll to give them a shared value.")
 
 
-def roll_revert_icon(color: str, cutout: str | None = None) -> QIcon:
+def roll_revert_icon(color: str, cutout: str = THEME.bg_header) -> QIcon:
     """Reset to Roll's icon, shared by the section headers and the frame-wide menu items:
     the reset arrow at full height, a film frame cut into its lower right. The cut-out is
     painted in `cutout`, the color of the surface under the icon."""
-    cutout = cutout or THEME.bg_header
     film_offset = (0.188, 0.2)
     return qta.icon(
         "fa5s.undo",
@@ -93,8 +92,7 @@ class CollapsibleSection(QWidget):
         self.toggle_button.setProperty("overlay", "true" if background_widget else "false")
 
         btn_layout = QHBoxLayout(self.toggle_button)
-        # No vertical margin: the row centers each widget in the full header height.
-        btn_layout.setContentsMargins(THEME.space_xl, 0, THEME.space_xl, 0)
+        btn_layout.setContentsMargins(THEME.space_xl, THEME.space_lg, THEME.space_xl, THEME.space_lg)
         btn_layout.setSpacing(10)
         # Kept typed: toggle_button.layout() widens to QLayout | None.
         self._header_row = btn_layout
@@ -112,7 +110,7 @@ class CollapsibleSection(QWidget):
         self.icon_label: Optional[QLabel] = None
         if icon:
             self.icon_label = QLabel()
-            self.icon_label.setPixmap(icon.pixmap(THEME.icon_size, THEME.icon_size))
+            self.icon_label.setPixmap(icon.pixmap(14, 14))
             btn_layout.addWidget(self.icon_label)
 
         self.title_label = QLabel(self._title_text)
@@ -203,9 +201,9 @@ class CollapsibleSection(QWidget):
         if self.chevron_label is None:
             return
         if expanded:
-            self.chevron_label.setPixmap(qta.icon("fa5s.chevron-down", color=THEME.text_secondary).pixmap(14, 14))
+            self.chevron_label.setPixmap(qta.icon("fa5s.chevron-down", color=THEME.text_secondary).pixmap(12, 12))
         else:
-            self.chevron_label.setPixmap(qta.icon("fa5s.chevron-right", color=THEME.text_secondary).pixmap(14, 14))
+            self.chevron_label.setPixmap(qta.icon("fa5s.chevron-right", color=THEME.text_secondary).pixmap(12, 12))
 
     def set_modified(self, count: int) -> None:
         """Append count to the title when non-zero and show the reset button. The count is the

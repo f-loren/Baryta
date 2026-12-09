@@ -10,7 +10,7 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 ### Words in this guide
 
-*   **Roll**: a group of frames, usually one film. What a roll shares is at the top of **Develop**.
+*   **Roll**: a group of frames, usually one film. What a roll shares is on the Roll tab.
 *   **Folder roll**: a roll of the image files in one folder. New files in the folder join it.
 *   **Virtual roll**: a roll of a fixed list of frames, from any folders. New files never join it.
 *   **Density**: how dark a part of the negative or the print is. A dense negative is dark; on a print, more density is darker.
@@ -26,53 +26,40 @@ For the math behind each step, read [PIPELINE.md](PIPELINE.md).
 
 ### Screen layout
 
-*   **Top bar**: **Library**, **Pick**, **Develop** and **Export**, the open frame, **Undo**, **Redo**, **Before / After** and the **⋯** menu. The **⋯** menu holds every action: **Find**, **Favorites**, **History**, **Reset This Photo…**, **Preferences…** and **Help**.
 *   **Canvas** (center): the picture. Scroll or pinch to zoom, drag to pan, and double-click to switch between fit and 100%. Right-click for view options, copy and paste of settings, resets and **Unload**.
 *   **Film Strip** (under the canvas): the open frames in one row. Drag its top edge to resize it; `Ctrl+[` folds it away.
-*   **Toolbar** (bottom): **Photo** holds zoom. **Tools** (crop, pickers, masks, retouching) and **View** (Before / After and the peeks) are in the **⋯** menu. **Edit Toolbar…** puts navigation, rotate, **Tools**, the **Print** menu, **Roll Average**, **Overlays** and **Export** on the bar.
-*   **Tool rail** (left of the picture): **Crop**, **Dust**, **Clone** and **Dodge**. A tool shows its page in the column, with its settings and **Done**, and a hint over the picture. **Done** or `Esc` keeps the changes and goes back to the step. **Roll** on the toolbar holds the Film Strip's import, filter, sort and roll actions.
-*   **Glass**: a blurred copy of the open photo shows behind the bars and the column. Turn it off in Preferences.
-*   **Controls** (right): one column. The steps on the top bar pick what it shows. Only Develop changes the picture. In Develop, the Roll line, **Analysis** and the steps stay at the top, and **Back**, **Copy from Previous** and **Next** stay at the bottom. A step's page starts with its title, a line of help and its test strip, then the controls under **Refine**. **More Adjustments** holds the rest and shows how many of them you changed. Drag the panel by its top edge to float it.
-*   **Frame Info** (`I`): the strip above the canvas, off until you turn it on. It shows the file name, film and size on the left, the print recipe on the right, and messages in the middle. A running job fills the bar along its bottom edge, one segment per frame for a short batch; **Abort** stops it.
+*   **Toolbar** (bottom): **Photo** holds navigation, zoom, rotate, **Tools** (crop, pickers, masks, retouching), undo, the **Print** menu (Before / After and the peeks), **Roll Average**, **Export** and **Overlays**. **Export** does what the Export panel's button does, and its chevron picks the frames. **Roll** holds the Film Strip's import, filter, sort and roll actions. The **⋯** menu holds every action, **Preferences…** included.
+*   **Controls** (right): the tabs **Library**, **Roll**, **Frame**, **Metadata**, **Export** and **Scan**. Only Roll and Frame change the picture. Drag the panel by its top edge to float it.
+*   **Frame Info** (`I`): the strip above the canvas. It shows the file name, film and size on the left, the print recipe on the right, and messages in the middle. A running job fills the bar along its bottom edge, one segment per frame for a short batch; **Abort** stops it.
 
-**Shift+H** hides the panels, and **Reset Panel Layout** (Preferences → Interface, or `Ctrl+Shift+L`) restores them. With nothing open, the canvas offers **Open a Folder of Scans…**.
+**Shift+H** hides the panels, and **Reset Panel Layout** (Preferences → Interface, or `Ctrl+Shift+L`) restores them. With nothing open, the canvas offers **Load Scans…** and **Take the Tour**.
 
 ### The workflow
 
-1.  Click **Library**, then import a folder as a roll. A new roll opens on the **Light Table**, and each frame converts itself.
-2.  In **Pick**, mark the frames to keep with **Keep** and the others with **Reject**. Then click **Develop**.
-3.  Develop opens on the **Roll** sheet: set what all the kept frames share. Check **Setup** (film type and scanner) there.
-4.  Click **Next** under the column. It walks each frame through **Tone**, **Color** and **Finish**, then opens the next frame. **Back** goes one step back. Crop, dust, clone and dodge are on the tool rail. The first frame shows the **Test Strip**: click the version you like.
-5.  On **Tone**, **Copy from Previous** gives a frame the Tone, Color and Finish of the frame before it. Its crop and dust stay its own.
-6.  Click **Export** on the top bar, then **Export Frame**.
+1.  On the **Library** tab, import a folder as a roll and open it.
+2.  On the **Roll** tab, check **Setup** (film type and scanner).
+3.  On **Frame › Geometry**, crop and straighten. Then run **Roll Analysis** on the Roll tab, so the frames match.
+4.  On the other **Frame** tabs, set brightness, contrast and color (**Exposure**), the look (**Look**), and remove dust (**Finish**).
+5.  Export on the **Export** tab.
 
-| Place | Cards |
+| Tab | Cards |
 |---|---|
-| **Develop** | the Roll line, Analysis, then the steps |
-| **Develop › Roll** | Setup · Apply to Roll · Roll Matching · Presets · Laboratory (Metering · Fade Restoration · Frame Assembly · Scanner Setup: Raw Decode · Optics · Calibration) |
-| **Crop** (rail) | Crop · Straighten |
-| **Develop › Tone** | Tone |
-| **Develop › Color** | Filtration |
-| **Develop › Finish** | Paper Response · Lab · More Adjustments: Finishing · Toning · Alternative Processes |
-| **Dust**, **Clone** (rail) | Retouch |
-| **Dodge** (rail) | Dodge & Burn |
-| **⋯ › Favorites** | Your chosen sliders |
-| **⋯ › History** | Work prints · Edit history |
+| **Roll** | Setup · Raw Decode · Optics · Calibration · Metering · Roll Analysis · Frame Assembly |
+| **Frame › Geometry** | Crop · Straighten |
+| **Frame › Exposure** | Filtration · Tone · Paper Response · Dodge & Burn |
+| **Frame › Look** | Lab · Alternative Processes · Toning |
+| **Frame › Finish** | Retouch · Finishing |
+| **Frame › Favorites** (star) | Your chosen sliders · Presets |
+| **Frame › History** (clock) | Work prints · Edit history |
 | **Metadata** | Metadata Preview · Shot · Process · Presets · My Gear |
 | **Export** | File · Proof · Presets · Alongside Exports |
-| **Scan** (after **Show Scan**) | Scanner · the scanner's cards · Output |
-
-### Top bar and roll actions
-
-**Library** opens your rolls. Then come the three steps of the work. **Pick** shows the roll on the Light Table, where you keep or reject frames. Its **Develop** button counts the frames you keep. **Develop** shows the open frame and its controls, and the strip shows only the kept frames, or every frame you did not reject. **Export** opens the export settings, with **Metadata** beside them; **‹** goes back to Develop. The bar also shows the open file. **Before / After** splits the picture against the default conversion. In the **⋯** menu, **Reset This Photo…** discards this frame's edits after it asks, and **Scan** shows after you turn on **Show Scan** in Preferences.
-
-At the top of the column, one line names the film type and the scanner. **Roll** opens the Roll sheet in place of the step pages: **Setup**, **Apply to Roll…**, **Roll Matching**, **Presets** and the **Laboratory** fold. **Apply to Roll…** copies this frame's settings to the selected frames or the whole roll. **Laboratory** holds the roll cards that you set once, or never. **‹** or a step goes back to the pages. **Reanalyze** in Roll Analysis measures every frame again, so that the whole roll prints alike. A closed **Analysis** card shows the histogram in its header: click it to open the chart.
+| **Scan** | Scanner · the scanner's cards · Output |
 
 ### Using the controls
 
-On a slider, click the value to type a number, drag the name to adjust (**Shift** for fine steps), and double-click to reset. Its arrows move one step (**Shift** for ten). A chevron hides fine-tune controls; a dot on a closed fold, a card or a tab marks a changed value. On a dropdown, **‹** and **›** step through the choices. A card header names each of its buttons under the icon, such as **Guide**, which opens its part of this guide. An edited card also shows a reset arrow. Hold a card's eye to see the frame without it.
+On a slider, click the value to type a number, drag the name to adjust (**Shift** for fine steps), and double-click to reset. Its arrows move one step (**Shift** for ten). A chevron hides fine-tune controls; a dot on a closed fold, a card or a tab marks a changed value. On a dropdown, **‹** and **›** step through the choices. Each card has a reset arrow and an **ⓘ** that opens its part of this guide. Hold a card's eye to see the frame without it.
 
-A tab with several cards has a bar such as **3 of 5 cards edited**, with reset, **Reset to Roll**, **Apply** and collapse for the whole tab. On the Roll card and the Metadata tabs, **Apply** gives the roll every card this frame changed. On a Develop tab, it copies the tab to other frames.
+A tab with several cards has a bar such as **3 of 5 cards edited**, with reset, **Reset to Roll**, **Apply** and collapse for the whole tab. On the Roll and Metadata tabs, **Apply** gives the roll every card this frame changed. On a Frame tab, it copies the tab to other frames.
 
 ### Frame or roll
 
@@ -93,21 +80,21 @@ A new frame gets the roll's film type, and the crop, print stock and Lab setting
 
 ### Viewing
 
-*   **Before / After** (`\`, or **View** in the **⋯** menu): splits the canvas between the default conversion and your edit. Hold `\` to see the default alone. To compare with an earlier version, right-click it in **History**.
-*   **Peeks**: hold `N` for the scan as loaded (the negative), `M` for the flat master, and `P` for the camera's own JPEG. **View** in the **⋯** menu has them too.
-*   **Roll Average** (`U`): prints this frame on the average and changes nothing. The bar has **Luma**, **Color** and **Cast**; right-click one to turn them all on or off. The averages the frame has now show after **Applied**. On a frame in a scene, **Scene** and **Roll** choose which average. **Apply** saves them to the frame. The view stays open when you go to the next frame.
-*   **Roll Average** button (filmstrip icon, added to the toolbar with **Edit Toolbar…**): opens the **Roll Average** bar. It is lit while the frame uses an average. Right-click turns every average on or off at once, as one edit. An amber icon marks a frame far from the roll color.
-*   **Export Size** (**Preview Export Size** on the **Export** panel): shows the frame as it exports, at the size the **Export** panel sets, at 100%. Use it to judge sharpening and grain. It updates a moment after each edit.
+*   **Before / After** (`\`, or the **Print** menu): splits the canvas between the default conversion and your edit. Hold `\` to see the default alone. To compare with an earlier version, right-click it in **History**.
+*   **Peeks**: hold `N` for the scan as loaded (the negative), `M` for the flat master, and `P` for the camera's own JPEG. The **Print** menu has them too.
+*   **Roll Average** (`U`, or the **Print** menu): prints this frame on the average and changes nothing. The bar has **Luma**, **Color** and **Cast**; right-click one to turn them all on or off. The averages the frame has now show after **Applied**. On a frame in a scene, **Scene** and **Roll** choose which average. **Apply** saves them to the frame. The view stays open when you go to the next frame.
+*   **Roll Average** button (filmstrip icon on the toolbar): opens the **Roll Average** bar. It is lit while the frame uses an average. Right-click turns every average on or off at once, as one edit. An amber icon marks a frame far from the roll color.
+*   **Export Size** (**Print** menu): shows the frame as it exports, at the size the **Export** panel sets, at 100%. Use it to judge sharpening and grain. It updates a moment after each edit.
 *   **Grain Focuser** (`Shift+L`, **Overlays** menu): a magnifier at the pointer that shows the exported pixels at their true size, with a sharpness number.
 *   **Reference View** (`Shift+R`): pins this frame beside the canvas, to match other frames to it.
 *   **Probe at Cursor** (`Shift+I`, **Overlays** menu): shows the density and zone under the pointer.
-*   **Find** (`Ctrl+K`, **⋯** menu): finds any slider, card or action by name, or by another app's word (*contrast* finds **ISO-R Grade**).
+*   **Find** (`Ctrl+K`): finds any slider, card or action by name, or by another app's word (*contrast* finds **ISO-R Grade**).
 
 `Esc` closes any peek, split or test strip.
 
 ### Pick Better
 
-**Pick Better** (the balance scale on the Tone tab's bar) helps when you are not sure which slider to move. It shows your edit in the middle with two versions beside it. Click the better one, or the middle to skip. Each round tunes one control, and later rounds repeat in finer steps. **Difference** sets how far apart the two versions are, and **Custom Routing** sets the order of the controls. **OK** or `Esc` ends it and keeps your picks.
+**Pick Better** (the balance scale on the Exposure tab's bar) helps when you are not sure which slider to move. It shows your edit in the middle with two versions beside it. Click the better one, or the middle to skip. Each round tunes one control, and later rounds repeat in finer steps. **Difference** sets how far apart the two versions are, and **Custom Routing** sets the order of the controls. **OK** or `Esc` ends it and keeps your picks.
 
 ### The tour
 
@@ -209,7 +196,7 @@ Terms combine: `film:portra iso:>=400 -rejected:`. Metadata terms match only fra
 
 Right-click a frame, or use the shortcuts, to **Keep** it (a check) or **Reject** it (a cross; the frame dims and batch exports skip it). Your files never change.
 
-A film mark in the top-right corner means the frame prints on the roll average; it is amber when the frame's color is far from that average. A picture mark beside it means the frame keeps its own value on a roll card, so a change to the roll does not reach it; hover it to see which cards. A mark in the bottom-left corner means the frame is built from several files (a stitch, HDR merge, Trichrome or half frame), or a Blend or Single Exposure capture shot it; hover it for the name. An exclamation mark means the file did not open (click to retry); a small amber dot means the thumbnail is out of date.
+A film mark in the top-right corner means the frame prints on the roll average; it is amber when the frame's color is far from that average. A picture mark beside it means the frame keeps its own value on a Roll tab card, so a change to the roll does not reach it; hover it to see which cards. A mark in the bottom-left corner means the frame is built from several files (a stitch, HDR merge, Trichrome or half frame), or a Blend or Single Exposure capture shot it; hover it for the name. An exclamation mark means the file did not open (click to retry); a small amber dot means the thumbnail is out of date.
 
 The right-click menu also copies, pastes and resets settings, applies them to other frames, reanalyzes frames ([§10.3](#103-metering-negative--positive)), puts the selection on the roll average or back on its own measurement, shows the file in its folder, and moves files to the Trash (the edit stays).
 
@@ -247,9 +234,9 @@ Triangles in the top corners warn when shadows go pure black (left) or highlight
 
 #### Zones and zone placement
 
-The **step wedge** prints 21 gray steps; steps that merge into black or white are lost tones. The **zone strip** shows the frame's share in each zone, from 0 (black) through V (middle gray) to X (white). Double-click it (or press `Shift+Z`) for the **Zone Overlay**, which colors the picture by zone. A closed card keeps the strip under its header.
+The **step wedge** prints 21 gray steps; steps that merge into black or white are lost tones. The **zone strip** shows how much of the frame falls in each zone, from 0 (black) through V (middle gray) to X (white). Double-click it (or press `Shift+Z`) for the **Zone Overlay**, which colors the picture by zone.
 
-Click a zone on the strip, then a spot on the picture: that spot prints in that zone. One pin sets Print Density; a second also sets ISO-R Grade. **Place Zones** (or Enter) applies the result; `Esc` cancels.
+Click a zone on the strip, then a spot on the picture, and NegPy sets the print so that spot prints in that zone. One pin sets Print Density; a second also sets ISO-R Grade. **Place Zones** (or Enter) applies the result; `Esc` cancels.
 
 #### Readouts
 
@@ -266,9 +253,9 @@ The **Readouts** fold holds numbers about the scan. An amber value is a warning;
 
 ---
 
-## 4. Crop and Straighten
+## 4. Geometry tab
 
-Two cards: **Crop** sets the part of the picture you keep, and **Straighten** turns and levels it. **Crop** on the top bar shows them in place of the column, with **Draw** on. **Done**, the back arrow or another tab goes back. Both cards hold this frame's own values. Their **Apply to Frames** button copies them to the selection or the whole roll ([§1](#frame-or-roll)).
+Two cards: **Crop** sets the part of the picture you keep, and **Straighten** turns and levels it. Both hold this frame's own values. Their **Apply to Frames** button copies them to the selection or the whole roll ([§1](#frame-or-roll)).
 
 <!-- panel:autocrop -->
 ### 4.1 Crop
@@ -276,7 +263,7 @@ Two cards: **Crop** sets the part of the picture you keep, and **Straighten** tu
 Choose the part of the picture to keep, by hand or with Auto Crop.
 
 *   **Draw**: drag a crop on the picture. Drag a corner to resize it, the inside to move it, or outside the box to rotate. `Enter` or **Done** keeps the crop, and `Esc` puts back the crop you had before. The **×** removes a crop you drew. Drawing turns Auto Crop off.
-*   **Auto Crop** (also on the bar above the cards): finds the edges of the picture and crops to them.
+*   **Auto Crop** (also on the Geometry tab's bar): finds the edges of the picture and crops to them.
 *   **Ratio**: the crop shape, such as `3:2` or `1:1`, turned to fit the frame. **Free** uses the shape NegPy finds, and you can drag one side at a time. **Detect** picks the nearest standard shape.
 *   **Guide**: composition lines, such as thirds, while you draw. The rotate button turns them.
 *   **Mode** (Auto Crop Settings fold): **Image only** crops to the picture. **Film edge** keeps the whole film with its border and holes.
@@ -291,9 +278,9 @@ Auto Crop needs the scanner light or holder to be the brightest part of the scan
 
 Turn the picture and make it level.
 
-*   **Rotate** and **Flip**: turn the picture a quarter turn, or mirror it. **Edit Toolbar…** puts the same buttons on the toolbar.
+*   **Rotate** and **Flip**: turn the picture a quarter turn, or mirror it. The toolbar has the same buttons.
 *   **Level**: draw a line along the horizon or a vertical edge, and the picture turns to make it level.
-*   **Square to Film** (also on the bar above the cards): lines the picture up with the edges of the film. It ignores what is in the picture, so a photo taken at a tilt stays tilted.
+*   **Square to Film** (also on the Geometry tab's bar): lines the picture up with the edges of the film. It ignores what is in the picture, so a photo taken at a tilt stays tilted.
 *   **Fine Rotation**: turns the picture by small amounts. Positive is clockwise.
 *   **Tilt** and **Swing** (fold): straighten a building shot from below (Tilt) or a wall shot from one side (Swing). **Draw Lines** sets both from lines along the four film edges.
 *   **Crop Empty Corners**: crops away the empty corners that rotation, Tilt and Swing leave.
@@ -302,9 +289,9 @@ Crop before a large Tilt or Swing, or the film border can come into view and dar
 
 ---
 
-## 5. Color and Tone tabs
+## 5. Exposure tab
 
-The **Color** tab holds Filtration and the **Tone** tab holds Tone. Together they set the brightness, contrast and color of the print.
+These four cards set the brightness, contrast and color of the print.
 
 <!-- panel:color -->
 ### 5.1 Filtration: color balance
@@ -323,42 +310,62 @@ Corrects the color of the print, as the color filters of a darkroom enlarger do.
 
 How light or dark the print is, and how much contrast it has.
 
-*   **Test Strip** (`Shift+T`): the frame as a grid of lighter, darker, harder and softer versions. Click the one you like.
-*   **Print Density**: move it right for a lighter print.
-*   **ISO-R Grade**: move it right for more contrast.
-*   **Shadows Density** / **Highlights Density**: move one right to lighten only the shadows or only the highlights.
-*   **Auto** (the wand): **Auto Density** and **Auto Grade** set brightness and contrast for each frame, so a roll prints evenly. Double-click a slider to go back to the automatic value. The wand's menu also has **Set Targets…**, **Bake Auto Density/Grade** and **Hold Black**.
-*   **Printing Aids** (fold): darkroom controls for fine work.
-    *   **Global / R / G / B**: applies the contrast controls below to one color only.
-    *   **Shadows Grade** / **Highlights Grade**: contrast in the shadows or in the highlights only.
+*   **Print Density**: how light or dark the print is (the darkroom's exposure time). Lower is lighter.
+*   **ISO-R Grade**: contrast (the darkroom's paper grade). A lower number gives more contrast; about 110 is normal.
+*   **Auto** (the wand, also on the Exposure tab's bar): **Auto Density** and **Auto Grade** set brightness and contrast for each frame, so a roll prints evenly. A slider then shows the automatic value: move it to adjust, double-click it to go back. Right-click the wand to turn both on or off. The Auto menu also has:
+    *   **Set Targets…**: the brightness and contrast Auto aims for.
+    *   **Bake Auto Density/Grade**: keeps this frame's automatic values and turns Auto off for it.
+    *   **Hold Black**: when you lighten the shadows, the deepest blacks stay black.
+*   **Test Strip** (`Shift+T`): a grid of versions at different brightness and contrast. Click the one you like. `Esc` closes it.
+*   **Shadows Density** / **Highlights Density** (fold under Print Density): darken or lighten only the shadows or the highlights.
+*   **Shadows Grade** / **Highlights Grade** (fold under ISO-R Grade): contrast in the shadows or the highlights only.
+*   **Printing Aids** (fold):
     *   **Preflash**: brings back detail in the brightest areas.
-    *   **Diffusion**: a soft glow from the bright areas.
-    *   **Contrast Mask**: opens up large dark areas and holds back large bright ones.
+    *   **Diffusion**: a soft glow; dark areas spread into bright ones.
+    *   **Contrast Mask**: opens up large dark areas and holds back large bright ones, and keeps fine detail. In the darkroom, a printer gets this with a soft, blurred mask placed on the negative. In digital printing, Fujifilm Frontier scanners get a similar effect with HyperTone. Areas far from mid-gray change most, so a low-contrast frame changes little.
+*   **Global / R / G / B**: R, G or B applies the grades to one color only, for a cast that differs between shadows and highlights.
 
-**White Point** and **Black Point** are on the **Metering** card, in the **Laboratory** fold of the **Roll** sheet.
-
----
-
-## 6. Finish tab
+**White Point** and **Black Point** are on the Roll tab's **Metering** card ([§10.3](#103-metering-negative--positive)).
 
 <!-- panel:paper -->
-### 6.1 Paper Response: the paper
+### 5.3 Paper Response: the paper
 
 The paper the picture prints on, and how it turns light into tones from black to white.
 
 *   **Print stock**: the paper. A real paper sets the contrast curve and the colors from its maker's data. **Digital (Adobe RGB)**, the default, is an ideal paper. **Digital (Pakon)** has the colors of a Pakon lab scanner. **Digital (Frontier)** has the colors and the contrast curve of a Fujifilm Frontier lab scan. **Digital (Nikon Scan)** has those of Nikon Scan, the software of the Nikon Coolscan film scanners.
-*   **Paper Test Strip**: prints the frame on every paper. Click a paper to see it large, step with the arrow keys, and press **Keep** to use it.
-*   **Dye Separation**: color strength in the print. 1 is unchanged. **Separation Damping** puts more of the change on dull colors and less on strong ones. **Chroma** on the Lab card changes all colors evenly instead.
+*   **Paper Test Strip** (the striped button): prints the frame on every paper. Click a paper to see it large, step with the arrow keys, and press **Keep** to use it.
+*   **Dye Separation**: color strength in the print. 1 is unchanged. **Separation Damping** puts more of the change on dull colors and less on strong ones. **Chroma** on the Look tab changes all colors evenly instead.
+*   **Paper White**: shows the white of real paper, a little darker than pure white.
+*   **Paper Black**: shows the black of real paper, a little lighter than pure black.
 *   **Curve Shape** (fold):
-    *   **Global / R / G / B**: R, G or B applies the curve controls to one color layer. Closing the fold goes back to Global.
-    *   **Paper White**: shows the white of real paper, a little darker than pure white.
-    *   **Paper Black**: shows the black of real paper, a little lighter than pure black.
     *   **Snap**: midtone contrast. Black and white do not move.
     *   **Toe**: shapes how the shadows reach black. Positive makes the change softer and opens the shadows, negative makes it harder. Black does not move.
     *   **Shoulder**: shapes how the highlights reach white. Positive makes the change softer, negative makes it harder and can lose detail. White does not move.
+*   **Global / R / G / B**: R, G or B applies the curve controls to one color layer.
+
+<!-- panel:local -->
+### 5.4 Dodge & Burn: lighten or darken areas
+
+Draw a shape, then make only that area lighter (dodge) or darker (burn). A slide does not use this card, but its masks stay.
+
+*   **Draw**: click to place points. Double-click, press Enter or click near the start to close the shape. Drag a point to move it, click a "+" on an edge to add one, and right-click a point to delete it.
+*   **Oval**: drag out an oval. Its handles move, stretch and turn it.
+*   **Card**: a burn that fades out, like a card moved over the paper. Drag from the full-strength edge (solid line) to where it ends (dashed line).
+*   **Mask list**: click a mask to select it. Its icons turn it on or off, invert it (act everywhere except inside it), show its outline or delete it. The sliders below change the selected mask.
+*   **Burn**: positive darkens the area, negative lightens it. The unit is stops: +1 doubles the light.
+*   **Feather**: how soft the edge is.
+*   **Grade**: contrast inside the mask. Negative gives more contrast.
+*   **Flash**: brings back detail in bright areas inside the mask, like Preflash.
+*   **Tone Limit**: **Highlights** or **Shadows** makes the mask act only on tones lighter or darker than **Tone Zone** (0 is black, V middle gray, X white). A sky burn then stops at the skyline. **Tone Softness** sets how gradually it starts.
+
+**Printing Notes** (`Shift+N`) marks the masks on the picture with their numbers and values, as a printer's notes do.
+
+---
+
+## 6. Look tab
 
 <!-- panel:lab -->
-### 6.2 Lab: color and detail
+### 6.1 Lab: color and detail
 
 The adjustments a lab scanner makes after the print.
 
@@ -371,35 +378,8 @@ The adjustments a lab scanner makes after the print.
 *   **Glow** (Effects fold): a soft glow around bright areas, like the soft focus of a minilab scanner.
 *   **Halation** (Effects fold): a red glow around bright areas, as some films give.
 
-<!-- panel:toning -->
-### 6.3 Toning
-
-Toners are chemical baths that change the color of a B&W print. Split Toning adds color to any print.
-
-**Chemical Toning** (B&W negatives and B&W slides) acts in the order shown:
-
-*   **Selenium**: deeper, cooler blacks.
-*   **Sepia**: warm brown, from the highlights down.
-*   **Gold**: blue-black. Over sepia, it gives orange-red highlights.
-*   **Iron Blue**: blue shadows and navy blacks.
-*   **Copper**: pink to brick red. Blacks get weaker.
-*   **Vanadium**: green midtones and highlights. Blacks stay black.
-
-On a lith print only Selenium and Gold work. On a cyanotype no toner works.
-
-**Split Toning** (all prints): **Shadow Strength** and **Highlight Strength** add color to the shadows and the highlights. **Shadow Hue** and **Highlight Hue** pick the color, and show once the strength is above 0.
-
-<!-- panel:finish -->
-### 6.4 Finishing: vignette, carrier, border
-
-How the print is presented. The other sliders of each effect show once its first slider is not 0.
-
-*   **Vignette**: **Burn** darkens (positive) or lightens (negative) the edges. **Size** sets how far it reaches. **Roundness** goes from round (0) to the shape of the print (1).
-*   **Filed Carrier**: **Width** draws a rough black frame around the picture, as a darkroom negative carrier that was filed wider does. **Roughness**, **Flare** (a gray glow outside the frame) and **Corners** shape it.
-*   **Border**: **Width** puts a mat around the print. **Bottom Weight** makes the bottom wider, as on a framing mat. **Color**: **Paper White** matches the paper, **Custom** uses a color you pick.
-
 <!-- panel:altproc -->
-### 6.5 Alternative Processes
+### 6.2 Alternative Processes
 
 Historic print processes for B&W negatives. Pick **None**, **Lith**, **Cyanotype** or **Sabattier**, and only that process's controls show.
 
@@ -431,7 +411,27 @@ A flash of light during development. The light tones reverse toward gray, and th
 
 ---
 
-## 7. Dust, Clone and Dodge
+<!-- panel:toning -->
+### 6.3 Toning
+
+Toners are chemical baths that change the color of a B&W print. Split Toning adds color to any print.
+
+**Chemical Toning** (B&W negatives and B&W slides) acts in the order shown:
+
+*   **Selenium**: deeper, cooler blacks.
+*   **Sepia**: warm brown, from the highlights down.
+*   **Gold**: blue-black. Over sepia, it gives orange-red highlights.
+*   **Iron Blue**: blue shadows and navy blacks.
+*   **Copper**: pink to brick red. Blacks get weaker.
+*   **Vanadium**: green midtones and highlights. Blacks stay black.
+
+On a lith print only Selenium and Gold work. On a cyanotype no toner works.
+
+**Split Toning** (all prints): **Shadow Strength** and **Highlight Strength** add color to the shadows and the highlights. **Shadow Hue** and **Highlight Hue** pick the color, and show once the strength is above 0.
+
+---
+
+## 7. Finish tab
 
 <!-- panel:retouch -->
 ### 7.1 Retouch: dust, hairs, scratches
@@ -439,8 +439,8 @@ A flash of light during development. The light tones reverse toward gray, and th
 Removes dust, hairs and scratches. Each repair is rebuilt from the clean film around it.
 
 *   **Overlay**: **Marked** shows what dust removal found, **IR** the scan's infrared channel.
-*   **Optical Removal**: finds dust and hairs by itself. **Spot Threshold** and **Hair Threshold**: lower finds more but can remove real detail; 1 is off. **Size**: the largest dust to remove. To protect an area, right-drag over it or right-click a mark; the cursor button skips the right-click menu.
-*   **IR Removal** (scans with an infrared channel): finds dust in infrared, where the picture does not show. **IR Threshold**: lower finds more. B&W and Kodachrome are skipped: their picture shows in infrared too. The channel comes from 4-channel TIFF and DNG scans or an `_IR.tif` file beside the scan.
+*   **Optical Removal** (also on the Finish tab's bar): finds dust and hairs by itself. **Spot Threshold** and **Hair Threshold**: lower finds more but can remove real detail; 1 is off. **Size**: the largest dust to remove. To protect an area, right-drag over it or right-click a mark; the cursor button skips the right-click menu.
+*   **IR Removal** (scans with an infrared channel, also on the Finish tab's bar): finds dust in infrared, where the picture does not show. **IR Threshold**: lower finds more. B&W and Kodachrome are skipped: their picture shows in infrared too. The channel comes from 4-channel TIFF and DNG scans or an `_IR.tif` file beside the scan.
 *   **Heal**: click a mark to repair it; a click always repairs. Paint over an area to repair only the marks that stand out, so paint generously.
 *   **Scratch**: click points along a scratch or hair, then press Enter.
 *   **Line**: click once on a long straight scratch, and NegPy finds and repairs the whole line. **Line Sensitivity**: lower finds fainter lines.
@@ -448,22 +448,14 @@ Removes dust, hairs and scratches. Each repair is rebuilt from the clean film ar
 *   **Clone**: copies film from another area over a defect Heal cannot fix. The first click (or `Alt`-click) picks the source; then paint. **Set Source** picks a new one. **Match Tone** takes the brightness and color around the defect. **Strength** sets how much it covers, **Feather** how soft its edge is.
 *   **Undo Last** and **Clear All** remove manual repairs; right-click one on the picture to delete it.
 
-<!-- panel:local -->
-### 7.2 Dodge & Burn: lighten or darken areas
+<!-- panel:finish -->
+### 7.2 Finishing: vignette, carrier, border
 
-Draw a shape, then make only that area lighter (dodge) or darker (burn). A slide does not use this card, but its masks stay.
+How the print is presented. The other sliders of each effect show once its first slider is not 0.
 
-*   **Draw**: click to place points. Double-click, press Enter or click near the start to close the shape. Drag a point to move it, click a "+" on an edge to add one, and right-click a point to delete it.
-*   **Oval**: drag out an oval. Its handles move, stretch and turn it.
-*   **Card**: a burn that fades out, like a card moved over the paper. Drag from the full-strength edge (solid line) to where it ends (dashed line).
-*   **Mask list**: click a mask to select it. Its icons turn it on or off, invert it (act everywhere except inside it), show its outline or delete it. The sliders below change the selected mask.
-*   **Burn**: positive darkens the area, negative lightens it. The unit is stops: +1 doubles the light.
-*   **Feather**: how soft the edge is.
-*   **Grade**: contrast inside the mask. Negative gives more contrast.
-*   **Flash**: brings back detail in bright areas inside the mask, like Preflash.
-*   **Tone Limit**: **Highlights** or **Shadows** makes the mask act only on tones lighter or darker than **Tone Zone** (0 is black, V middle gray, X white). A sky burn then stops at the skyline. **Tone Softness** sets how gradually it starts.
-
-**Printing Notes** (`Shift+N`) marks the masks on the picture with their numbers and values, as a printer's notes do.
+*   **Vignette**: **Burn** darkens (positive) or lightens (negative) the edges. **Size** sets how far it reaches. **Roundness** goes from round (0) to the shape of the print (1).
+*   **Filed Carrier**: **Width** draws a rough black frame around the picture, as a darkroom negative carrier that was filed wider does. **Roughness**, **Flare** (a gray glow outside the frame) and **Corners** shape it.
+*   **Border**: **Width** puts a mat around the print. **Bottom Weight** makes the bottom wider, as on a framing mat. **Color**: **Paper White** matches the paper, **Custom** uses a color you pick.
 
 ---
 
@@ -501,11 +493,9 @@ Every change you made, newest on top (the last 100). **Now** marks the current s
 
 ---
 
-## 10. Setup and the Roll sheet
+## 10. Roll tab
 
-These cards hold what the frames of a roll share: the film, how it was scanned and the roll's measurements. **Roll**, above the tabs, opens them: **Setup** leads, then **Roll Matching**, **Presets** and the **Laboratory** fold with the other cards. Each card has the Frame / Roll pair ([§1](#frame-or-roll)). The line over Roll Matching lists the cards this frame changes for itself.
-
-The **Scanner Setup** cards at the bottom of Laboratory (Raw Decode, Optics, Calibration) hold settings you make once for a scanning setup.
+These cards hold what the frames of a roll share: the film, how it was scanned and the roll's measurements. Each card has the Frame / Roll pair ([§1](#frame-or-roll)). The line above the cards lists the cards this frame changes for itself.
 
 <!-- panel:film -->
 ### 10.1 Setup
@@ -724,17 +714,6 @@ A film stock sets the format, so set a format such as `6×7` after the stock.
 
 The **Export** button is at the bottom of the tab. Above it, **File** holds the output settings and **Proof** the soft proof. The two icon tabs are **Presets** and **Alongside Exports**.
 
-### What the export is for
-
-At the top of **File**, pick one choice. It sets the format, size and color space below.
-
-*   **Screen**: a JPEG, 2048 px on the long side, in sRGB.
-*   **Printer**: a 16-bit TIFF at full size, in Adobe RGB.
-*   **Archive**: the same TIFF, with the edit file beside it.
-*   **Custom**: shows while your own settings match none of them. **More Options** holds every setting below.
-
-From the top bar, **Export** exports the kept frames, or every frame you did not reject.
-
 ### Output intent
 
 *   **Print** (default): the picture as you see it.
@@ -906,11 +885,6 @@ Shows the whole strip, to place and pick the frames before the scan. **Apply Fra
 ### Interface
 
 *   **Language**: English, Simplified Chinese, Japanese, Korean, German, Vietnamese, Norwegian Bokmål or Italian, after a restart.
-*   **Appearance**: **Night**, a dark ground, or **Day**, a lighter dark-gray ground with an amber accent, after a restart.
-*   **Card layout** (with **Show Laboratory**): **Classic** keeps each control on its own card. **Combined** puts Chroma on the Color card and the Alternative Processes under Paper Response, after a restart.
-*   **Show Laboratory** (off at first): the original cards in Develop in place of the step pages and the tool rail, after a restart. **Card layout** applies to them.
-*   **Glass** (on at first): a blurred copy of the photo behind the top bar, the panels and the toolbar, after a restart. The canvas keeps its own background.
-*   **Install Updates Automatically** (on at first): downloads a new version in the background and installs it when NegPy closes (§15).
 *   **UI scale**: 80% to 120%, after a restart.
 *   **Canvas background**: from black to white. Mid gray is best for judging a print.
 *   **Sticky Zoom**: keeps the zoom when you change frames. **Reverse Scroll Zoom**: scroll up zooms out.
@@ -965,11 +939,7 @@ The memory rows of Preferences can be set here too (`max_texture_size`, `preview
 
 NegPy checks for a new version at startup. A new release puts a green dot on **⋯** and adds **Update to vX.Y.Z…** to its **Help** menu. **Check for Updates…** checks by hand.
 
-With **Install Updates Automatically** on (Preferences, §14), NegPy downloads the new version in the background and installs it when you close NegPy. The next start opens the new version. **Update to vX.Y.Z…** then offers **Restart Now**, to install at once. On Windows, approve the administrator prompt that opens when NegPy closes.
-
-With it off, **Install Update** downloads the new version, closes NegPy, installs it and opens it again. On Windows, approve the administrator prompt *before* NegPy closes. If the update fails, your install stays as it was. Your edits, presets and settings are not touched.
-
-The Mac builds have no Apple signature. If macOS blocks NegPy after an update, open **System Settings > Privacy & Security** and click **Open Anyway**.
+**Install Update** downloads the new version, closes NegPy, installs it and opens it again. On Windows, approve the administrator prompt *before* NegPy closes. If the update fails, your install stays as it was. Your edits, presets and settings are not touched.
 
 When NegPy cannot update itself, for example when it runs from source, the button reads **Open Releases Page**.
 

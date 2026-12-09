@@ -251,9 +251,9 @@ def test_first_run_analysis_height_shrinks_on_a_short_screen():
     def screen(height):
         return MagicMock(availableGeometry=lambda: MagicMock(height=lambda: height))
 
-    assert default_analysis_split(screen(1440))[0] == 280
-    assert default_analysis_split(screen(800))[0] == 240
-    assert default_analysis_split(None)[0] == 280
+    assert default_analysis_split(screen(1440))[0] == 320
+    assert default_analysis_split(screen(900))[0] == 270
+    assert default_analysis_split(None)[0] == 320
 
 
 def test_update_analysis_tells_the_strip_whether_placement_is_available() -> None:
@@ -331,24 +331,3 @@ def test_roll_tab_apply_gives_the_roll_every_card_of_the_visible_sections():
 )
 def test_a_saved_tab_opens_by_key_or_by_its_index_in_the_tab_order(saved, opens):
     assert saved_group_key(saved, GROUP_KEYS) == opens
-
-
-def test_a_line_or_mask_tool_waits_while_another_tab_shows(qapp) -> None:
-    from conftest import FakeController, FakeRepo
-
-    from negpy.desktop.session import ToolMode
-    from negpy.desktop.view.sidebar.right_panel import RightPanel
-
-    right = RightPanel(FakeController(FakeRepo()))
-    controller = right.controller
-    for tool, section in ((ToolMode.SCRATCH_LINE, "retouch_section"), (ToolMode.LOCAL_OVAL, "local_section")):
-        home = right._section_tab_index[section]
-        other = next(i for i in range(len(right._tab_keys)) if i != home)
-        right._switch_tab(home)
-        controller.state.active_tool = tool
-        controller.cancel_active_tool.reset_mock()
-        right._switch_tab(other)
-        controller.cancel_active_tool.assert_called_once()
-        controller.state.active_tool = ToolMode.NONE
-        right._switch_tab(home)
-        controller.set_active_tool.assert_called_with(tool)

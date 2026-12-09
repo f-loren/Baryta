@@ -34,7 +34,6 @@ from negpy.desktop.view.widgets.charts import (
     WaveformWidget,
     ZoneStripWidget,
 )
-from negpy.desktop.view.sidebar.baryta_layout import add_rig_cards, frame_actions
 from negpy.desktop.view.widgets.collapsible import CollapsibleSection, fit_pane, make_section
 from negpy.desktop.view.widgets.fold import Fold, group_fold
 from negpy.desktop.view.widgets.gear_library_panel import GearLibraryPanel
@@ -74,7 +73,6 @@ _TAB_ICONS = {
     "tone": "mdi6.brightness-6",
     "color": "mdi6.palette-outline",
     "finish": "mdi6.auto-fix",
-    "retouch": "mdi6.bandage",
     "favourites": "mdi6.star-outline",
     "history": "mdi6.history",
 }
@@ -97,7 +95,7 @@ def saved_group_key(saved: object, keys: list[str]) -> str:
 
 def default_analysis_split(screen) -> list[int]:
     height = screen.availableGeometry().height() if screen is not None else 1080
-    top = min(280, height * 3 // 10)
+    top = min(320, height * 3 // 10)
     return [top, max(600, height - top)]
 
 
@@ -393,7 +391,6 @@ class RightPanel(QWidget):
             for attr in section_attrs:
                 self._section_tab_index[attr] = i
 
-        page_layout.addWidget(frame_actions(self.controls_panel))
         page_layout.addWidget(self.switcher)
         page_layout.addWidget(self.stack, 1)
 
@@ -430,9 +427,17 @@ class RightPanel(QWidget):
         page_layout.addWidget(self.roll_tab_header)
 
         page_layout.addWidget(cp.roll_override_summary)
-        for section in (cp.film_section, cp.baseline_section, cp.process_section, cp.fade_section, cp.assembly_section):
+        for section in (
+            cp.film_section,
+            cp.baseline_section,
+            cp.process_section,
+            cp.fade_section,
+            cp.demosaic_section,
+            cp.optics_section,
+            cp.sensor_section,
+            cp.assembly_section,
+        ):
             page_layout.addWidget(section)
-        add_rig_cards(cp, page_layout)
         page_layout.addStretch(1)
         return page
 
@@ -812,24 +817,22 @@ class RightPanel(QWidget):
         self.switcher.set_pinned(index)
         self._sync_local_masks()
 
-        # The retouch and Dodge & Burn tools live on the tab hosting their section. Navigating to
-        # another tab suspends the active one, so clicks on the canvas do not keep placing marks
+        # The heal and scratch tools live on the tab hosting the Retouch section. Navigating to
+        # another tab suspends the active one, so clicks on the canvas do not keep placing heals
         # with their controls out of sight. Returning to the tab restores the suspended tool and
         # its overlay, unless nothing was active when the user left or another tool has been
         # picked up meanwhile.
         from negpy.desktop.session import ToolMode
 
-        hosts = dict.fromkeys((ToolMode.DUST_PICK, ToolMode.SCRATCH_PICK, ToolMode.SCRATCH_LINE, ToolMode.CLONE), "retouch_section")
-        hosts.update(dict.fromkeys((ToolMode.LOCAL_DRAW, ToolMode.LOCAL_OVAL, ToolMode.LOCAL_GRADIENT), "local_section"))
         state = self.controller.session.state
-        host = hosts.get(state.active_tool)
-        suspended = self._suspended_retouch_tool
-        if host is not None and index != self._section_tab_index.get(host):
-            self._suspended_retouch_tool = state.active_tool
-            self.controller.cancel_active_tool()
-        elif suspended is not None and index == self._section_tab_index.get(hosts[suspended]):
-            if state.active_tool == ToolMode.NONE:
-                self.controller.set_active_tool(suspended)
+        retouch_tab = self._section_tab_index.get("retouch_section")
+        if index != retouch_tab:
+            if state.active_tool in (ToolMode.DUST_PICK, ToolMode.SCRATCH_PICK, ToolMode.CLONE):
+                self._suspended_retouch_tool = state.active_tool
+                self.controller.cancel_active_tool()
+        else:
+            if self._suspended_retouch_tool is not None and state.active_tool == ToolMode.NONE:
+                self.controller.set_active_tool(self._suspended_retouch_tool)
             self._suspended_retouch_tool = None
 
     def _switch_group(self, index: int) -> None:

@@ -9,32 +9,16 @@ APP_NAME = "Baryta"
 UPSTREAM_NAME = "NegPy"
 UPSTREAM_REPO = "marcinz606/NegPy"
 NAMES_CATALOG = "negpy/translations/baryta_names.json"
-# Settings Baryta starts from where NegPy's differ: no tour over the first window, no question
-# before a roll loads, and the Analysis card closed to its histogram strip.
+# Settings Baryta starts from where NegPy's differ: no question before a roll loads, the Analysis
+# card closed to its histogram strip, and no line of frame info over the photo.
 BARYTA_DEFAULTS = {
-    "tutorial_seen": True,
     "library_autoload_folders": True,
     "section_expanded_analysis": False,
     "section_expanded_analysis_roll": False,
-    # The top bar names the open frame, so the line of frame info above the photo starts off.
     "canvas_info_level": 0,
-    # The bar under the photo keeps Zoom: the strip moves between frames, and Tools and Print or
-    # Peek are in the ⋯ menu. The added-items record keeps load_toolbar_items from putting them back.
-    "toolbar_items": ["zoom"],
-    "toolbar_added_items": ["average", "export", "tools"],
 }
-# A stored value equal to an earlier Baryta default was never the user's choice, so it takes the new one.
-FORMER_DEFAULTS = {"toolbar_items": (["prev", "position", "next", "zoom", "tools", "source"],)}
 # Languages that join a word to the next one (no spaces, or Korean particles), so a name has no word edge.
 _JOINED = ("ja", "ko", "zh_CN")
-
-
-def strip_lighter_to_the_right() -> None:
-    """Brightness grows lighter to the right, so the Test Strip's columns do too. The strip reads
-    the ladder at call time, so its renders, clicks and labels follow the reversed order."""
-    from negpy.features.exposure import analysis
-
-    setattr(analysis, "STRIP_DENSITIES", tuple(sorted(analysis.STRIP_DENSITIES, reverse=True)))
 
 
 class _Name(NamedTuple):
@@ -54,8 +38,7 @@ def _word(term: str, edges: bool = True) -> re.Pattern:
 def seed_defaults(repo) -> None:
     """Save BARYTA_DEFAULTS that the user has not set, so Preferences shows them and they can change."""
     for key, value in BARYTA_DEFAULTS.items():
-        stored = repo.get_global_setting(key)
-        if stored is None or stored in FORMER_DEFAULTS.get(key, ()):
+        if repo.get_global_setting(key) is None:
             repo.save_global_setting(key, value)
 
 

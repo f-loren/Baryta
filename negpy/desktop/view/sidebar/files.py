@@ -249,7 +249,7 @@ class _ThumbnailDelegate(QStyledItemDelegate):
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(THEME.error))
         painter.drawEllipse(QRect(cx - r, cy - r, 2 * r, 2 * r))
-        painter.setPen(QPen(QColor(THEME.mark_photo), 2))
+        painter.setPen(QPen(QColor(THEME.text_on_accent), 2))
         painter.drawLine(cx, cy - 4, cx, cy + 1)
         painter.drawPoint(cx, cy + 4)
 
@@ -917,7 +917,7 @@ class _FilmGridView(ThumbnailGridView):
         self._zoom_angle = 0
         # Margins, not QSS padding, which would inset the scroll bar too; the film runs off the top and bottom.
         self.setViewportMargins(THEME.space_2xl, 0, THEME.space_2xl, 0)
-        self.set_table_color(table_color(THEME.canvas_bg_default))
+        self.set_table_color(table_color(AppState.canvas_bg_index))
 
     def set_table_color(self, color: str) -> None:
         self._table_color = color
@@ -1267,7 +1267,7 @@ class _FilmGridView(ThumbnailGridView):
             painter.setPen(QPen(QColor(THEME.border_checked_hover), 1))
             painter.setBrush(QColor(THEME.bg_primary))
             painter.drawEllipse(corner)
-            painter.setPen(QColor(THEME.text_on_accent))
+            painter.setPen(QColor(THEME.text_primary))
             painter.drawText(corner, Qt.AlignmentFlag.AlignCenter, str(len(move["rows"])))
         chip = QRectF(
             pos.x() + THEME.space_xl,

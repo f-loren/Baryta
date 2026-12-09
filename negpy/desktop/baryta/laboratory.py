@@ -4,7 +4,7 @@ Every engine setting is here, a new NegPy one included, until Baryta draws it in
 The cards come from one ``ControlsPanel``, which keeps their sync, resets and roll values.
 """
 
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
 
 from negpy.desktop.baryta import tokens as tk
@@ -23,6 +23,8 @@ def panel_cards(panel) -> list:
 
 
 class Laboratory(Glass):
+    shown = pyqtSignal(bool)
+
     def __init__(self, controller, parent: QWidget):
         super().__init__(parent, sheet=True)
         self.controller = controller
@@ -96,6 +98,14 @@ class Laboratory(Glass):
                 body.minimumSizeHint().width() + self.scroll.verticalScrollBar().sizeHint().width() + tk.SPACE_L + tk.SPACE_S + tk.SPACE_S,
             )
         )
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        self.shown.emit(True)
+
+    def hideEvent(self, event) -> None:  # noqa: N802
+        super().hideEvent(event)
+        self.shown.emit(False)
 
     def card_titles(self) -> list[tuple[str, object]]:
         self.build()

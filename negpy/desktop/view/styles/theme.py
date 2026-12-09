@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Any, Dict
+from typing import Dict
 
 
 @dataclass(frozen=True)
@@ -148,141 +148,10 @@ class ThemeConfig:
         }
     )
 
-    # Baryta's tokens, which NegPy's own code never reads.
-    # The slider handle's knob and the track's fill up to it.
-    slider_handle: str = "#ECE6D6"
-    slider_fill: str = "#ECE6D6"
-    # The empty track, light enough to read on the panel at rest.
-    slider_track: str = "#5A5D61"
-    # Top and bottom padding of a text or icon button; default_button_height() measures the result.
-    button_pad_y: int = 7
-    # The current right-panel tab's chip. NegPy paints it in the accent.
-    tab_chip: str = "#724241"
-    tab_chip_text: str = "#FFFFFF"
-    # The empty window's title.
-    font_size_display: int = 22
-    # The swatch a new user starts on, an index into canvas/toolbar.CANVAS_COLORS: Dark Gray.
-    canvas_bg_default: int = 1
-    # The corner of a page's fold row and of a rail tool.
-    radius_xl: int = 8
-    # A control's icon beside font_size_base text: buttons, menus, lists, segments and tabs.
-    icon_size: int = 20
 
-
-# Baryta's Night: NegPy's defaults above stay as upstream ships them, so its theme edits merge clean.
-# The primary action and the progress bar take a light paper accent, so text on them is text_on_accent.
-# text_hint reads at 6.2:1 on bg_panel; text_muted (2.5:1) marks disabled widgets only.
-NIGHT_COLORS: Dict[str, Any] = {
-    "bg_dark": "#1C1E20",
-    "bg_panel": "#1C1E20",
-    "bg_input": "#16181A",
-    "bg_card": "#222427",
-    "bg_header": "#2A2C2F",
-    "bg_selected": "#343639",
-    "bg_hover": "#383A3D",
-    "bg_menu_selected": "#404245",
-    "bg_checked": "#3E4043",
-    "bg_checked_hover": "#47494C",
-    "tab_chip": "#343639",
-    "tab_chip_text": "#ECE6D6",
-    "border_checked": "#8C8678",
-    "border_checked_hover": "#ECE6D6",
-    "bg_primary": "#ECE6D6",
-    "bg_primary_hover": "#D9D2C0",
-    "progress_fill": "#ECE6D6",
-    "bg_accent_muted": "#2A2925",
-    "border_input": "#2C2E31",
-    "border_primary": "#36383B",
-    "border_color": "#46484C",
-    "border_hover": "#56585C",
-    "slider_disabled": "#6E6A62",
-    "text_on_accent": "#151515",
-    "text_primary": "#ECE6D6",
-    "text_secondary": "#BDB7A8",
-    "text_hint": "#A39D8F",
-    "text_muted": "#5F5B53",
-    "text_unit": "#948E81",
-    "surface_reveal_flash": "rgba(236, 230, 214, 0.35)",
-    "surface_overlay": "rgba(28,30,32,0.88)",
-    "header_veil": "rgba(42,44,47,0.55)",
-    "header_veil_hover": "rgba(52,54,57,0.62)",
-    "surface_overlay_hover": "rgba(52,54,57,0.88)",
-}
-# Baryta's roomier spacing scale, for both appearances.
-BARYTA_SPACING: Dict[str, Any] = {"space_sm": 6, "space_md": 9, "space_lg": 12, "space_xl": 14}
-# Baryta's four type sizes: 26 a step's title, 18 a group, 15 text and controls, 13 captions only.
-# Nothing is smaller than 13, and a 15 px label in a button of button_pad_y padding is 36 px tall.
-BARYTA_TYPE: Dict[str, Any] = {
-    "font_size_micro": 13,
-    "font_size_small": 13,
-    "font_size_base": 15,
-    "font_size_header": 18,
-    "font_size_title": 18,
-    "font_size_display": 26,
-    "button_pad_y": 8,
-}
-
-THEME = ThemeConfig(**NIGHT_COLORS, **BARYTA_SPACING, **BARYTA_TYPE)
-
-# Day: Night a step lighter, still darker than middle gray, with an amber accent between yellow and orange.
-# Night's text carries over; the hint and the colored text go lighter to keep 4.5:1 on the lighter ground.
-DAY_COLORS: Dict[str, str] = {
-    "bg_dark": "#2C2E30",
-    "bg_panel": "#2C2E30",
-    "bg_input": "#26282A",
-    "bg_card": "#323437",
-    "bg_header": "#3A3C3F",
-    "bg_selected": "#444649",
-    "bg_hover": "#484A4D",
-    "bg_menu_selected": "#505255",
-    "bg_checked": "#4E5053",
-    "bg_checked_hover": "#57595C",
-    "tab_chip": "#444649",
-    "bg_accent_muted": "#3A3935",
-    "border_input": "#3C3E41",
-    "border_primary": "#46484B",
-    "border_color": "#56585C",
-    "border_hover": "#66686C",
-    "slider_disabled": "#7E7A72",
-    "text_hint": "#B3AD9F",
-    "error_text": "#FF8484",
-    "warn_amber": "#CFA03C",
-    "status_success": "#38BE90",
-    "channel_red_text": "#FF8787",
-    "channel_blue_text": "#7CA9FF",
-    "text_muted": "#6F6B63",
-    "slider_track": "#6A6D71",
-    "bg_primary": "#E0A030",
-    "bg_primary_hover": "#E8B04C",
-    "progress_fill": "#E0A030",
-    "slider_handle": "#E0A030",
-    "slider_fill": "#E0A030",
-    "surface_reveal_flash": "rgba(224, 160, 48, 0.30)",
-    "surface_overlay": "rgba(44,47,50,0.88)",
-    "header_veil": "rgba(58,60,63,0.55)",
-    "header_veil_hover": "rgba(68,70,73,0.62)",
-    "surface_overlay_hover": "rgba(68,70,73,0.88)",
-}
-APPEARANCES = ("night", "day")
-
-
-def apply_appearance(name: str) -> None:
-    """Sets THEME to the saved appearance ("night" or "day"). Call it before any view module
-    imports: modules read THEME into stylesheets and constants at import."""
-    if name == "day":
-        for key, value in DAY_COLORS.items():
-            # THEME is frozen against stray edits; this is the one sanctioned change, at startup.
-            object.__setattr__(THEME, key, value)
-    global SCENE_COLORS
-    SCENE_COLORS = _scene_colors()
-
-
-def _scene_colors() -> tuple[str, ...]:
-    return (THEME.channel_blue, THEME.status_success, THEME.warn_amber, THEME.filter_magenta, THEME.filter_cyan, THEME.mode_c41)
-
-
+THEME = ThemeConfig()
 # Scene marks cycle through existing tokens; red is left out because it reads as an error or the selection mat.
-SCENE_COLORS = _scene_colors()
+SCENE_COLORS = (THEME.channel_blue, THEME.status_success, THEME.warn_amber, THEME.filter_magenta, THEME.filter_cyan, THEME.mode_c41)
 
 
 def scene_color(ordinal: int) -> str:

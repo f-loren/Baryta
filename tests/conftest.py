@@ -1,7 +1,6 @@
 import ast
 import os
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -114,14 +113,13 @@ class FakeController:
     def __init__(self, repo=None):
         from unittest.mock import MagicMock
 
-        from negpy.desktop.session import AppState, AssetListModel
+        from negpy.desktop.session import AppState
 
         self._mock = MagicMock()
         self.state = AppState()
         self.session = self._mock.session
         self.session.repo = repo if repo is not None else FakeRepo()
         self.session.state = self.state
-        self.session.asset_model = AssetListModel(self.state)
         self.config_updated = self._mock.config_updated
         self.image_updated = self._mock.image_updated
         self.tool_sync_requested = self._mock.tool_sync_requested
@@ -185,27 +183,3 @@ def pytest_runtestloop(session):
         GPUDevice.destroy_singleton()
     except Exception:
         pass
-
-
-class FakeWindow:
-    """What the top bar reads from MainWindow: the controller, the right panel, the canvas bar, the Light Table switch and the sheet filter."""
-
-    def __init__(self, right) -> None:
-        from PyQt6.QtWidgets import QStackedWidget, QWidget
-
-        self.controller = right.controller
-        self.right_panel = right
-        self.central_stack = QStackedWidget()
-        self.central_stack.addWidget(QWidget())
-        self.central_stack.addWidget(QWidget())
-        model = right.controller.session.asset_model
-        self.file_browser = SimpleNamespace(_apply_sheet_filter=lambda mode, save=True: model.set_sheet_filter(mode))
-        from negpy.desktop.view.canvas.toolbar import ActionToolbar
-
-        self.toolbar = ActionToolbar(right.controller)
-
-    def light_table_active(self) -> bool:
-        return self.central_stack.currentIndex() == 1
-
-    def set_light_table(self, on: bool) -> None:
-        self.central_stack.setCurrentIndex(int(on))

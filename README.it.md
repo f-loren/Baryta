@@ -20,14 +20,14 @@ La versione per Mac non ha la firma Apple. Se macOS blocca Baryta al primo avvio
 
 Baryta cambia solo l'interfaccia. L'elaborazione delle immagini, i formati dei file e il supporto degli scanner sono quelli di NegPy.
 
-* **Quattro passi**: Libreria, Scegli, Sviluppa ed Esporta stanno in una barra in alto. Scegli mostra il rullino sul Tavolo luminoso, Sviluppa mostra un fotogramma.
-* **Sviluppa in tre passi**: Tono, Colore e Finitura. Ogni passo si apre con il titolo, una riga di aiuto e la sua striscia di prova, poi i controlli principali. Le impostazioni meno comuni stanno dietro una sola piega Più regolazioni.
+* **Quattro posti**: Importa, il provino, Sviluppa ed Esporta. Un rullino si apre sul provino già convertito in positivo.
+* **Scegli a occhio**: sul provino tieni (P) o scarta (X) le foto, poi sviluppa la selezione una foto alla volta.
+* **Sviluppa per domande**: Inquadratura, Densità, Contrasto, Colore, Carta, Pulizia e Schermature, una alla volta. Densità e Contrasto sono strisce di prova di una riga sulla foto: fai clic sulla banda che preferisci. Il Colore è un quadrato in cui sposti il punto verso il colore che serve alla stampa.
+* **Copia e incolla sul neutro di ogni fotogramma**: un incollato somma densità, contrasto e colore al punto di partenza di ogni foto, così ogni fotogramma tiene la sua esposizione.
 * **Nomi semplici**: i controlli hanno nomi di tutti i giorni, per esempio Luminosità per Densità di stampa.
-* **Un rullino nuovo si apre convertito**: un rullino importato si apre sul Tavolo luminoso con ogni fotogramma convertito. Il primo fotogramma che apri mostra la Striscia di prova, così cominci scegliendo una versione a occhio.
-* **Strumenti accanto alla foto**: Ritaglio, Polvere, Clona e Schermatura stanno in una colonna a sinistra della foto. Uno strumento prende il pannello per le sue impostazioni finché non fai clic su Fatto.
-* **Notte e Giorno**: un aspetto Notte ardesia e un aspetto Giorno grigio più chiaro, entrambi scuri, da scegliere nelle Preferenze. Dietro i pannelli si vede un vetro grigio della foto, e su macOS la barra del titolo prende il colore dei pannelli.
-* **Testi e pulsanti più grandi**: quattro corpi di testo, pulsanti da 36 px e icone con il nome sotto.
-* **Laboratorio**: i riquadri completi di NegPy restano disponibili. Attiva Preferenze > Mostra Laboratorio.
+* **Notte e Giorno**: due aspetti scuri, con i pannelli sospesi su un vetro grigio della foto. Su macOS la barra del titolo prende il colore dei pannelli.
+* **Testi e pulsanti più grandi**: quattro corpi di testo, niente sotto i 13 px, e controlli da 36 px.
+* **Laboratorio**: tutti i riquadri di NegPy restano disponibili in un cassetto a destra, dal menu ⋯ o con Comando-K.
 * **Aggiornamenti da soli**: una nuova versione si scarica in background e si installa quando chiudi Baryta. Si spegne nelle Preferenze.
 
 Ogni nuova versione di NegPy entra in Baryta da sola quando i test passano ([NegPy Sync](.github/workflows/upstream-sync.yml)). Un'unione che ha bisogno di una persona apre una issue. I file di NegPy tengono il loro testo, così le unioni restano pulite: il nome Baryta e i nomi semplici sostituiscono quelli di NegPy solo a schermo.
@@ -42,7 +42,7 @@ Baryta ha tutte le funzioni di NegPy:
 * **Modifica**: tono e colore, schermature e bruciature, rimozione di polvere e graffi, strisce di prova da camera oscura, lith, cianotipia e viraggi.
 * **Uscita**: esportazione in JPEG, TIFF, PNG, WebP e JPEG XL con gestione del colore ICC, bordi e provini a contatto.
 
-La [Guida utente](negpy/translations/USER_GUIDE.it.md) spiega ogni pannello e controllo. La ⓘ di ogni pannello apre la sua parte della guida dentro l'app. [PIPELINE.md](docs/it/PIPELINE.md) spiega la matematica di ogni passaggio.
+La [Guida](negpy/translations/GUIDE.it.md) spiega come funziona Baryta; il menu ⋯ la apre dentro l'app. La [Guida utente](negpy/translations/USER_GUIDE.it.md) di NegPy spiega ogni riquadro del Laboratorio, e la ⓘ di ogni riquadro apre la sua parte. [PIPELINE.md](docs/it/PIPELINE.md) spiega la matematica di ogni passaggio.
 
 L'interfaccia è in inglese, cinese semplificato, giapponese, coreano, tedesco, vietnamita, norvegese bokmål e italiano. Scegli la lingua in **Preferences → Interface → Language**, poi riavvia Baryta.
 

@@ -13,7 +13,7 @@ from negpy.desktop.view.styles.templates import EditedDot, FieldLabel, wrap_tool
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.sliders import CompactSlider, SliderGroup
 
-_CHEVRON = 14
+_CHEVRON = 10
 _DOT = 6
 _SIGN = 10
 

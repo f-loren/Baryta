@@ -84,8 +84,7 @@ class MenuButton(_MenuButton):
         self._chevron_inset = THEME.space_2xl
         self.setStyleSheet(
             f"QPushButton {{font-size: {THEME.font_size_base}px;"
-            f" padding: {THEME.button_pad_y}px {self._chevron_inset + self._chevron_size + THEME.space_md}px"
-            f" {THEME.button_pad_y}px {THEME.space_xl}px;"
+            f" padding: 6px {self._chevron_inset + self._chevron_size + THEME.space_md}px 6px {THEME.space_xl}px;"
             " text-align: left;}"
         )
 
@@ -150,7 +149,7 @@ class SegmentedChoice(QWidget):
 
     currentChanged = pyqtSignal(int)
 
-    _ICON = THEME.icon_size
+    _ICON = 14
     _DOT = 5
     _SLIDE_MS = 120
 
@@ -328,27 +327,31 @@ class SegmentedChoice(QWidget):
         segments = self._segments()
         live = self.isEnabled()
 
-        focus = self.hasFocus() and self._tab_focus
-        p.setPen(QPen(QColor(THEME.border_focus), 1) if focus else Qt.PenStyle.NoPen)
+        border = THEME.border_focus if self.hasFocus() and self._tab_focus else THEME.border_primary
+        p.setPen(QPen(QColor(border), 1))
         p.setBrush(QColor(THEME.bg_input))
         p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), THEME.radius_lg, THEME.radius_lg)
 
-        # The hover and the chip share one inset, so neither reaches the track's edge.
-        pad = THEME.space_xs + 0.5
         if live and 0 <= self._hover != self._index and self._enabled[self._hover]:
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(QColor(THEME.surface_hover_faint))
-            p.drawRoundedRect(
-                QRectF(segments[self._hover]).adjusted(pad, pad, -pad, -pad), THEME.radius_lg - pad / 2, THEME.radius_lg - pad / 2
-            )
+            p.drawRoundedRect(segments[self._hover], THEME.radius_lg, THEME.radius_lg)
 
         chip = QRectF(segments[self._index])
         if self._slide.state() == QVariantAnimation.State.Running:
             chip.moveLeft(self._chip_x)
-        # A raised gray chip; a disabled track keeps it flat, so a raised chip always means a live choice.
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(THEME.bg_selected if live else THEME.bg_header))
+        # A disabled track keeps a gray chip, so the warm chip always means a live choice.
+        p.setPen(QPen(QColor(THEME.border_checked), 1) if live else Qt.PenStyle.NoPen)
+        p.setBrush(QColor(THEME.bg_checked if live else THEME.bg_selected))
+        pad = THEME.space_xs + 0.5
         p.drawRoundedRect(chip.adjusted(pad, pad, -pad, -pad), THEME.radius_lg - pad / 2, THEME.radius_lg - pad / 2)
+
+        p.setPen(QPen(QColor(THEME.border_primary), 1))
+        inset = THEME.space_md + 1
+        for i in range(len(segments) - 1):
+            if self._index not in (i, i + 1):
+                x = int(segments[i].right())
+                p.drawLine(x, inset, x, self.height() - inset)
 
         icons = self._show_icons()
         for i, (r, (icon_name, label, *color)) in enumerate(zip(segments, self._choices)):

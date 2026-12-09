@@ -9,6 +9,7 @@ from PyQt6.QtGui import (
     QColor,
     QFont,
     QImage,
+    QLinearGradient,
     QPainter,
     QPainterPath,
     QPen,
@@ -50,7 +51,7 @@ def _draw_hover_ring(painter: QPainter, at: QPointF) -> None:
     painter.setBrush(Qt.BrushStyle.NoBrush)
     painter.setPen(QPen(with_alpha(THEME.canvas_bg_black, 200), 3.5))
     painter.drawEllipse(at, 4.0, 4.0)
-    painter.setPen(QPen(with_alpha(THEME.mark_photo, 220), 1.5))
+    painter.setPen(QPen(with_alpha(THEME.text_on_accent, 220), 1.5))
     painter.drawEllipse(at, 4.0, 4.0)
 
 
@@ -404,10 +405,25 @@ class PhotometricCurveWidget(QWidget):
 
         _fill_ground(painter, self)
 
-        # The baseline alone, so a curve flat at zero visibly lands on it; the plot keeps no grid.
+        # Grid at 0.25 intervals, including 0 and 1, so the axis padding reads as margin and a
+        # curve flat at zero visibly lands on the baseline.
         painter.setPen(_guide_pen())
-        gy = int(self._wy(0.0, h))
-        painter.drawLine(0, gy, w, gy)
+        for i in range(0, 5):
+            gx = int(self._wx(i * 0.25, w))
+            gy = int(self._wy(i * 0.25, h))
+            painter.drawLine(gx, 0, gx, h)
+            painter.drawLine(0, gy, w, gy)
+
+        # Diagonal reference (dashed)
+        diagonal_pen = _guide_pen()
+        diagonal_pen.setStyle(Qt.PenStyle.DashLine)
+        painter.setPen(diagonal_pen)
+        painter.drawLine(
+            int(self._wx(0.0, w)),
+            int(self._wy(0.0, h)),
+            int(self._wx(1.0, w)),
+            int(self._wy(1.0, h)),
+        )
 
         # Histograms under everything else so the curve/zone tints stay readable.
         self._draw_density_histogram(painter, w, h)
@@ -431,6 +447,20 @@ class PhotometricCurveWidget(QWidget):
                 self._draw_zone_shading(painter, w, h, self._toe_mask, 0.5, warm)
             elif self._active_param == "shoulder":
                 self._draw_zone_shading(painter, w, h, self._shoulder_mask, 0.5, cool)
+
+            # P2: Gradient luminance fill under the curve
+            fill_path = QPainterPath(curve_path)
+            bot = self._wy(self._Y_MIN, h)
+            fill_path.lineTo(self._wx(self._curve_pts[-1][0], w), bot)
+            fill_path.lineTo(self._wx(self._curve_pts[0][0], w), bot)
+            fill_path.closeSubpath()
+
+            gradient = QLinearGradient(0.0, 0.0, float(w), 0.0)
+            gradient.setColorAt(0.0, with_alpha(THEME.canvas_bg_black, 55))
+            gradient.setColorAt(1.0, with_alpha(THEME.text_on_accent, 55))
+            painter.setBrush(QBrush(gradient))
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.drawPath(fill_path)
 
             self._draw_zone_ticks(painter, h)
 
@@ -464,7 +494,7 @@ class PhotometricCurveWidget(QWidget):
                     painter.drawPath(ch_path)
                 painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
             else:
-                painter.setPen(QPen(QColor(THEME.text_primary), 1.5))
+                painter.setPen(QPen(QColor(THEME.text_on_accent), 1.5))
                 painter.drawPath(curve_path)
 
             # P3: Pivot crosshairs + dot
@@ -478,7 +508,7 @@ class PhotometricCurveWidget(QWidget):
                 painter.drawLine(int(wpx), 0, int(wpx), h)
                 painter.drawLine(0, int(wpy), w, int(wpy))
 
-                painter.setBrush(QBrush(QColor(THEME.text_primary)))
+                painter.setBrush(QBrush(QColor(THEME.text_on_accent)))
                 painter.setPen(QPen(QColor(THEME.canvas_bg_black), 1))
                 painter.drawEllipse(QPointF(wpx, wpy), 3.5, 3.5)
 
@@ -527,14 +557,14 @@ class PhotometricCurveWidget(QWidget):
 
     def _draw_output_histogram(self, painter: QPainter, w: int, h: int) -> None:
         """Print tones, black left → white right across the plot's 0..1, in the density
-        histogram's bottom band: luminance, R, G and B each filled under its line."""
+        histogram's bottom band: luminance filled gray, R, G and B as lines."""
         if self._output_counts is None:
             return
         specs = (
             (3, THEME.text_secondary, 34, 130),
-            (0, THEME.channel_red, 60, 140),
-            (1, THEME.channel_green, 60, 140),
-            (2, THEME.channel_blue, 60, 140),
+            (0, THEME.channel_red, 0, 170),
+            (1, THEME.channel_green, 0, 170),
+            (2, THEME.channel_blue, 0, 170),
         )
         bot = self._wy(self._Y_MIN, h)
         scale = self._DENSITY_HIST_FRAC * h
@@ -988,13 +1018,13 @@ class WaveformWidget(QWidget):
             if len(tones) == 3 and self._split() and self._aligned():
                 # Green's level across all three panels: a neutral rings on it in each.
                 gy = min(max(h - tones[1] * h, 0.0), h - 1.0)
-                painter.setPen(QPen(with_alpha(THEME.text_primary, 90), 1, Qt.PenStyle.DashLine))
+                painter.setPen(QPen(with_alpha(THEME.text_on_accent, 90), 1, Qt.PenStyle.DashLine))
                 painter.drawLine(QPointF(0, gy), QPointF(w, gy))
             for rect, tone in zip(channel_rects if len(tones) == 3 else rects, tones):
                 # Kept a ring's width inside the panel, so an edge column's mark is not cut in half.
                 mx = min(max(rect.x() + x * rect.width(), rect.x() + 5.0), rect.x() + rect.width() - 5.0)
                 my = min(max(h - tone * h, 5.0), h - 5.0)
-                painter.setPen(QPen(with_alpha(THEME.text_primary, 90), 1, Qt.PenStyle.DashLine))
+                painter.setPen(QPen(with_alpha(THEME.text_on_accent, 90), 1, Qt.PenStyle.DashLine))
                 painter.drawLine(QPointF(mx, 0), QPointF(mx, h))
                 _draw_hover_ring(painter, QPointF(mx, my))
 
@@ -1147,7 +1177,7 @@ class VectorscopeWidget(QWidget):
             r = min(float(scope_radius(float(np.hypot(a, b)), self._log_scale)), 1.0) * rim
             angle = float(np.arctan2(b, a))
             spot = QPointF(center.x() + np.cos(angle) * r, center.y() - np.sin(angle) * r)
-            painter.setPen(QPen(with_alpha(THEME.text_primary, 90), 1, Qt.PenStyle.DashLine))
+            painter.setPen(QPen(with_alpha(THEME.text_on_accent, 90), 1, Qt.PenStyle.DashLine))
             painter.drawLine(center, spot)
             _draw_hover_ring(painter, spot)
 
@@ -1367,7 +1397,7 @@ class StepWedgeWidget(QWidget):
             tick = h // 4
             for edge in span:
                 x = (bounds[edge][0] + bounds[edge][1]) // 2
-                for pen in (QPen(with_alpha(THEME.canvas_bg_black, 200), 3), QPen(with_alpha(THEME.mark_photo, 220), 1)):
+                for pen in (QPen(with_alpha(THEME.canvas_bg_black, 200), 3), QPen(with_alpha(THEME.text_on_accent, 220), 1)):
                     painter.setPen(pen)
                     painter.drawLine(x, 0, x, tick)
                     painter.drawLine(x, h - tick, x, h)
@@ -1396,7 +1426,9 @@ class StepWedgeWidget(QWidget):
                 else:
                     flags |= Qt.AlignmentFlag.AlignHCenter
                 # Flip against the patch: a light label vanishes on paper white, a dark one on black.
-                painter.setPen(with_alpha(THEME.canvas_bg_black, 220) if float(self._enc[i]) > 0.5 else with_alpha(THEME.mark_photo, 235))
+                painter.setPen(
+                    with_alpha(THEME.canvas_bg_black, 220) if float(self._enc[i]) > 0.5 else with_alpha(THEME.text_on_accent, 235)
+                )
                 painter.drawText(box, flags, text)
 
 
@@ -1444,12 +1476,13 @@ class _WellEdge(QWidget):
         edge.addRoundedRect(rect, THEME.radius_md, THEME.radius_md)
         outside = QPainterPath()
         outside.addRect(QRectF(self.rect()))
-        # The well sits on the panel ground, with no edge of its own: the corners take the ground's color.
-        painter.fillPath(outside.subtracted(edge), QColor(THEME.bg_dark))
-        painter.setPen(QPen(QColor(THEME.border_input), 1))
+        # The well sits on a section card: the corners take its color.
+        painter.fillPath(outside.subtracted(edge), QColor(THEME.bg_card))
+        painter.setPen(QPen(QColor(THEME.border_primary), 1))
         for chart in self.parentWidget().shown()[1:]:
             y = chart.y() - 0.5
             painter.drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y))
+        painter.drawPath(edge)
 
 
 class MiniHistogramWidget(QWidget):

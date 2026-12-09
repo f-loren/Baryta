@@ -9,7 +9,7 @@ from PyQt6.QtGui import QColor, QIcon, QMouseEvent, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QApplication, QHBoxLayout, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget
 
 from negpy.desktop.auto_sliders import shown_values, stored_value
-from negpy.desktop.baryta import tokens as tk
+from negpy.desktop.baryta import keys, tokens as tk
 from negpy.desktop.baryta.kit import Glass, Pill, Segmented, Slider, icon_pixmap, label
 from negpy.desktop.baryta.proof import (
     DENSITY,
@@ -853,8 +853,6 @@ class DevelopPage(QWidget):
         if source is not None:
             self.histogram.set_bins(output_histogram(source))
 
-    # shortcut: N, the arrows, Enter, ⌘C and ⌘V are bound here and named as literals, not through REGISTRY and
-    # key_for; they move there with the ⌘K step.
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
         kind = event.type()
         if kind == QEvent.Type.ApplicationDeactivate:
@@ -863,31 +861,28 @@ class DevelopPage(QWidget):
         if kind not in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease) or not self.isVisible() or event.isAutoRepeat():
             return False
         key = event.key()
-        if key == Qt.Key.Key_N and kind == QEvent.Type.KeyRelease:
+        if keys.pressed(event, "toggle_negative_peek") and kind == QEvent.Type.KeyRelease:
             self.controller.toggle_negative_peek(False)
             return False
         if QApplication.activeWindow() is not self.window():
             return False
-        # Qt names ⌘ Control on macOS.
-        if (
-            kind == QEvent.Type.KeyPress
-            and key in (Qt.Key.Key_C, Qt.Key.Key_V)
-            and event.modifiers() == Qt.KeyboardModifier.ControlModifier
-        ):
-            self.copy_settings() if key == Qt.Key.Key_C else self.paste_settings()
+        if kind == QEvent.Type.KeyPress and keys.pressed(event, "copy"):
+            self.copy_settings()
             return True
-        # The arrows carry the keypad flag on macOS, and so does the keypad's Enter everywhere.
-        if event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier:
-            return False
-        if key == Qt.Key.Key_N:
+        if kind == QEvent.Type.KeyPress and keys.pressed(event, "paste"):
+            self.paste_settings()
+            return True
+        if keys.pressed(event, "toggle_negative_peek"):
             self.controller.toggle_negative_peek(True)
             return True
         if kind != QEvent.Type.KeyPress or isinstance(QApplication.focusWidget(), (Slider, ColorSquare)):
             return False
-        if key in (Qt.Key.Key_Left, Qt.Key.Key_Right):
-            self.go(self.photo_index() + (1 if key == Qt.Key.Key_Right else -1))
-            return True
-        if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+        for action, step in (("prev_file", -1), ("next_file", 1)):
+            if keys.pressed(event, action):
+                self.go(self.photo_index() + step)
+                return True
+        # The keypad's Enter carries the keypad flag everywhere.
+        if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier:
             self.advance()
             return True
         return False

@@ -5880,26 +5880,52 @@ class AppController(QObject):
             if p and (p.geometry.crop_rect or p.geometry.crop_from_auto):
                 cropped += 1
 
-        crop_note = ""
-        if cropped < total:
-            crop_note = tr(
-                "{cropped} of {total} frames are cropped. Crop the rest first: film edges outside a crop make the result less accurate.",
-                cropped=cropped,
-                total=total,
+        if cropped == 0:
+            crop_status = tr("Crop status: 0 of {total} files are cropped.", total=total)
+            crop_warning = tr(
+                "Strongly recommended: crop all images before you run the analysis. Without a crop, the small centered "
+                "margin of the Analysis Buffer cannot exclude the sprocket holes and the empty space outside the frame. "
+                "That region then goes into the luma and color average, and every file gets a less accurate result."
             )
+        elif cropped < total:
+            crop_status = tr("Crop status: {cropped} of {total} files are cropped.", cropped=cropped, total=total)
+            crop_warning = tr(
+                "Strongly recommended: crop the remaining {value} before you run the analysis. Uncropped files use the "
+                "small centered margin of the Analysis Buffer, which cannot exclude the sprocket holes and the empty space "
+                "outside the frame. That region then goes into the luma and color average, and every file gets a less "
+                "accurate result.",
+                value=count_of(total - cropped, "file"),
+            )
+        else:
+            crop_status = tr("Crop status: all {total} files are cropped.", total=total)
+            crop_warning = tr("The analysis reads the cropped negative area of each file.")
+
         sheet_note = ""
         if filtered and self.session.asset_model.sheet_filter != "all":
             sheet_note = tr("Note: the Sheet filter is on, so the analysis reads only the {value}.", value=count_of(total, "visible frame"))
+            sheet_note += "\n\n"
         if title == tr("Roll Analysis"):
             summary = tr(
-                "Reanalyze gives every frame of the roll the same brightness and color baseline. A frame far from the rest keeps its own."
+                "Roll Analysis measures the exposure bounds of every file outside a scene and "
+                "applies their average to those files, so they share a consistent baseline."
             )
         else:
-            summary = tr("Reanalyze gives the frames of each scene the same brightness and color baseline.")
-        from negpy.desktop.view.confirm import confirm_action
+            summary = tr("Scene Analysis measures the exposure bounds of each scene's files and applies their average to that scene alone.")
 
-        informative = "\n\n".join(note for note in (sheet_note, crop_note) if note)
-        return confirm_action(None, title, summary, tr("Reanalyze"), informative, destructive=False)
+        reply = QMessageBox.question(
+            None,
+            title,
+            tr(
+                "{sheet_note}{crop_status}\n{crop_warning}\n\n{summary} A frame whose color is far from the rest keeps its own exposure and color.\n\nEach frame is measured with its own Metering settings, as the roll average is measured in the background.\n\nContinue?",
+                sheet_note=sheet_note,
+                crop_status=crop_status,
+                crop_warning=crop_warning,
+                summary=summary,
+            ),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Yes,
+        )
+        return reply == QMessageBox.StandardButton.Yes
 
     def _dispatch_normalization(self, scene_id: Optional[str], frames: List[dict], detect: bool = False) -> None:
         self._normalization_scope = scene_id

@@ -116,10 +116,10 @@ def build(window: "MainWindow") -> list[TutorialStep]:
             tr("The Screen"),
             tr(
                 "The picture is in the middle, the <b>Film Strip</b> under it, and the controls on the right. "
-                "<b>Pick</b>, <b>Develop</b> and <b>Export</b> on the top bar are the steps of the work. "
+                "The <b>Roll</b> tab holds what a roll shares, the <b>Frame</b> tab one picture's print. "
                 "Edits save by themselves."
             ),
-            lambda w: w.menuWidget().phase,
+            lambda w: rp(w).group_switcher,
         ),
         step(
             BASICS,
@@ -454,10 +454,10 @@ def build(window: "MainWindow") -> list[TutorialStep]:
             tr("Presets"),
             tr(
                 "A <b>preset</b> keeps the settings you choose under a name. Apply it to this frame, the selected "
-                "frames or the whole roll. Presets are in <b>Develop</b>, under <b>Setup</b> and <b>Roll</b>."
+                "frames or the whole roll. Presets are on the star tab, with your favorite sliders."
             ),
             lambda w: cp(w).presets_section,
-            pre_hook=lambda w: rp(w).reveal_widget(cp(w).presets_section),
+            pre_hook=lambda w: rp(w).show_tab_by_key("favourites"),
             guide=("presets", "Presets"),
         ),
         step(
