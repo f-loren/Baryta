@@ -194,8 +194,7 @@ class BarytaWindow(QMainWindow):
         menu.exec(button.mapToGlobal(button.rect().bottomRight()) - menu.sizeHint().width() * QPoint(1, 0))
 
     def open_export(self) -> None:
-        indices = self.contact_sheet.selected_indices() or list(self.controller.state.selected_indices)
-        self.export_sheet.open_for(indices)
+        self.export_sheet.open_for(self.contact_sheet.selected_indices())
 
     def open_preferences(self) -> None:
         from negpy.desktop.view.widgets.preferences_dialog import open_preferences

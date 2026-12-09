@@ -37,7 +37,7 @@ def export_choice(which: str, files: list[dict], selection: list[int], current_h
         return [f for f in live if f.get("hash") == current_hash][:1]
     if which == ROLL:
         return live
-    base = [files[i] for i in selection if 0 <= i < len(files) and not files[i].get("excluded")] or live
+    base = [files[i] for i in selection if 0 <= i < len(files) and not files[i].get("excluded")] if selection else live
     return [f for f in base if f.get("hash") in saved]
 
 
@@ -80,6 +80,7 @@ class ExportSheet(Sheet):
         self._selection: list[int] = []
         self._saved: set = set()
         self._running = False
+        self._awaiting = False
         self._done = False
         self._started = False
         self._sent = 0
@@ -174,6 +175,8 @@ class ExportSheet(Sheet):
         self._fmt_override = None if choice in (str(ExportFormat.JPEG), TIFF16, str(ExportFormat.PNG)) else choice
         if self._fmt_override is None:
             self.fmt.set_value(choice)
+        else:
+            self.fmt.clear()
         if export_choice(DEVELOPED, state.uploaded_files, self._selection, None, self._saved):
             self.which.set_value(DEVELOPED)
         else:
@@ -264,6 +267,7 @@ class ExportSheet(Sheet):
         self._started = False
         self._sent = len(frames)
         controller = self.controller
+        self._awaiting = True
         if len(frames) == 1 and frames[0].get("hash") == controller.state.current_file_hash:
             controller.request_export()
         else:
@@ -275,11 +279,13 @@ class ExportSheet(Sheet):
             finally:
                 del controller._confirm_bulk_export
                 del controller._confirm_unopened_frames
+        self._awaiting = False
         if not self._started:
             self._toast(tr("The export did not start."))
 
     def _on_started(self, _title: str, _abortable: bool) -> None:
-        if self.isVisible() and not self._running:
+        # Only the export this sheet asked for: thumbnails, search indexing or a discovery start batches too.
+        if self._awaiting and not self._running:
             self._started = self._running = True
             self.progress.set_fraction(0.0)
             self._set_state(done=False)

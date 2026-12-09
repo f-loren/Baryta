@@ -36,6 +36,10 @@ def test_developed_without_a_selection_reads_the_whole_roll():
     assert _hashes(export_choice(DEVELOPED, FILES, [], None, {"c", "d"})) == ["c", "d"]
 
 
+def test_a_selection_of_rejected_frames_offers_nothing():
+    assert export_choice(DEVELOPED, FILES, [1], None, {"a", "b", "c"}) == []
+
+
 def test_a_rejected_frame_never_goes_out():
     assert _hashes(export_choice(ROLL, FILES, [], None, set())) == ["a", "c", "d"]
     assert export_choice(THIS, FILES, [], "b", {"b"}) == []

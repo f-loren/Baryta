@@ -156,6 +156,13 @@ class Segmented(QWidget):
         if not button.isChecked():
             button.setChecked(True)
 
+    def clear(self) -> None:
+        """No choice shown, for a value none of the segments holds; any click then picks one."""
+        self._group.setExclusive(False)
+        for button in self._group.buttons():
+            button.setChecked(False)
+        self._group.setExclusive(True)
+
     def paintEvent(self, event) -> None:  # noqa: N802
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
