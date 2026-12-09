@@ -4,11 +4,13 @@ The controls, their order inside a group and their logic stay NegPy's, so a new 
 reaches Baryta by itself. Baryta sets the groups, the folds and the look.
 """
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QFontMetrics
+from PyQt6.QtCore import QEvent, QObject, QRectF, Qt
+from PyQt6.QtGui import QFontMetrics, QPainter, QPen
 from PyQt6.QtWidgets import QLabel, QPushButton, QWidget
 
 from negpy.desktop.baryta import tokens as tk
+from negpy.desktop.baryta.kit import icon_pixmap
+from negpy.desktop.view.widgets.step_combo import StepCombo
 from negpy.desktop.view.styles.templates import FieldLabel
 from negpy.kernel.system.i18n import language
 
@@ -65,6 +67,10 @@ def dress(root: QWidget) -> None:
         lbl.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         lbl.setContentsMargins(0, 0, 0, 0)
         lbl.setStyleSheet(ink2)
+        # One gap after the label, whether the row is a layout or a widget of its own.
+        row = _row_of(lbl, lbl.parentWidget().layout())
+        if row is not None:
+            row.setSpacing(tk.SPACE_M)
     for lbl in root.findChildren(QLabel):
         # A NegPy sub-header: an all-caps title with space above it.
         if "margin-top" in lbl.styleSheet() and not isinstance(lbl, FieldLabel):
@@ -73,7 +79,64 @@ def dress(root: QWidget) -> None:
                 f"color: {tk.css(tk.T.ink)}; background: transparent; font-size: {tk.FONT_BASE}px;"
                 f" font-weight: 600; margin-top: {tk.SPACE_S}px;"
             )
+    look = root.findChild(ChoiceLook) or ChoiceLook(root)
+    for combo in root.findChildren(StepCombo):
+        combo.installEventFilter(look)
+        combo.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        combo.setFixedHeight(tk.CONTROL_HEIGHT)
     for button in root.findChildren(QPushButton):
         # A row button (NegPy fixes its height); a slider's small reset button keeps its own.
         if button.minimumHeight() == button.maximumHeight() >= tk.SEGMENT_HEIGHT:
             button.setFixedHeight(tk.CONTROL_HEIGHT)
+
+
+class ChoiceLook(QObject):
+    """Paints a NegPy StepCombo as the kit's field with a chevron; a click anywhere opens its list."""
+
+    def eventFilter(self, combo, event) -> bool:  # noqa: N802
+        kind = event.type()
+        if kind == QEvent.Type.Paint:
+            self._paint(combo)
+            return True
+        if kind in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonDblClick):
+            if event.button() == Qt.MouseButton.LeftButton and combo.isEnabled():
+                combo.showPopup()
+            return True
+        return False
+
+    def _paint(self, combo) -> None:
+        t = tk.T
+        p = QPainter(combo)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if not combo.isEnabled():
+            p.setOpacity(0.4)
+        hover = combo.isEnabled() and combo.underMouse()
+        rect = QRectF(combo.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        p.setPen(QPen(t.ring if combo.hasFocus() else (t.ink3 if hover else t.line), 1))
+        p.setBrush(t.field)
+        p.drawRoundedRect(rect, tk.RADIUS_FIELD, tk.RADIUS_FIELD)
+        icon = tk.FOLD_ICON_SIZE
+        x, right = rect.left() + tk.SPACE_M, rect.right() - tk.SPACE_M
+        p.drawPixmap(int(right - icon), int(rect.center().y() - icon / 2), icon_pixmap("ph.caret-down", t.ink2, icon))
+        right -= icon + tk.SPACE_S
+        i = combo.currentIndex()
+        p.setFont(tk.font(tk.FONT_BASE))
+        p.setPen(t.ink if i >= 0 else t.ink3)
+        text = p.fontMetrics().elidedText(
+            combo.currentText() if i >= 0 else combo.placeholderText(), Qt.TextElideMode.ElideRight, int(right - x)
+        )
+        p.drawText(QRectF(x, rect.top(), right - x, rect.height()), Qt.AlignmentFlag.AlignVCenter, text)
+        p.end()
+
+
+def _row_of(label: QWidget, layout) -> object:
+    """The layout that holds *label*, searched from *layout* down."""
+    if layout is None:
+        return None
+    if layout.indexOf(label) >= 0:
+        return layout
+    for i in range(layout.count()):
+        found = _row_of(label, layout.itemAt(i).layout())
+        if found is not None:
+            return found
+    return None
