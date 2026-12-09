@@ -1,0 +1,580 @@
+"""Develop: the selection one photo at a time, each answered question by question on the photo itself."""
+
+from dataclasses import dataclass, replace
+from typing import Callable, Optional
+
+import numpy as np
+from PyQt6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, pyqtSignal
+from PyQt6.QtGui import QIcon, QMouseEvent, QPainter, QPainterPath, QPen
+from PyQt6.QtWidgets import QApplication, QHBoxLayout, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget
+
+from negpy.desktop.auto_sliders import shown_values, stored_value
+from negpy.desktop.baryta import tokens as tk
+from negpy.desktop.baryta.kit import Glass, Pill, Slider, icon_pixmap, label
+from negpy.desktop.baryta.proof import DENSITY, GRADE, LADDERS, ProofPrinter, StripView, band_text, density_text, grade_text, nearest_band
+from negpy.features.exposure.analysis import RING_CC_PER_UNIT, output_histogram
+from negpy.features.exposure.auto_sliders import NEUTRAL
+from negpy.features.exposure.papers import DEFAULT_PROFILE_KEY, effective_paper_profile
+from negpy.kernel.system.i18n import tr
+from negpy.services.assets.thumbnails import asset_thumbnail_key
+
+MINUS = "−"
+DENSITY_RANGE = (0.0, 2.0)
+GRADE_RANGE = (50.0, 180.0)
+
+
+def _cc(value: float) -> str:
+    cc = round(value * RING_CC_PER_UNIT)
+    return f"+{cc}" if cc > 0 else f"{MINUS}{-cc}" if cc < 0 else "0"
+
+
+@dataclass(frozen=True)
+class Question:
+    """One cell of the question bar. ``field`` names the strip its panel prints; a question without a panel waits."""
+
+    key: str
+    icon: str
+    name: str
+    answer: Callable[[object, dict], str]
+    changed: Callable[[object], bool]
+    field: Optional[str] = None
+
+
+def _never(_config) -> bool:
+    return False
+
+
+def _no_answer(_config, _shown) -> str:
+    return ""
+
+
+def _shown(config, shown: dict, field: str) -> float:
+    return shown.get(field, getattr(config.exposure, field))
+
+
+QUESTIONS = (
+    Question("framing", "ph.crop", tr("Framing"), _no_answer, _never),
+    Question(
+        "density",
+        "ph.sun",
+        tr("Density"),
+        lambda c, s: density_text(_shown(c, s, DENSITY)),
+        lambda c: abs(c.exposure.density - NEUTRAL[DENSITY]) > 1e-6,
+        DENSITY,
+    ),
+    Question(
+        "contrast",
+        "ph.circle-half",
+        tr("Contrast"),
+        lambda c, s: grade_text(_shown(c, s, GRADE)),
+        lambda c: abs(c.exposure.grade - NEUTRAL[GRADE]) > 1e-6,
+        GRADE,
+    ),
+    Question(
+        "color",
+        "ph.drop",
+        tr("Color"),
+        lambda c, _s: f"Y {_cc(c.exposure.wb_yellow)} · M {_cc(c.exposure.wb_magenta)}",
+        lambda c: bool(c.exposure.wb_yellow or c.exposure.wb_magenta),
+    ),
+    Question(
+        "paper",
+        "ph.file",
+        tr("Paper"),
+        lambda c, _s: tr(effective_paper_profile(c.exposure.paper_profile, c.process.process_mode).short),
+        lambda c: c.exposure.paper_profile != DEFAULT_PROFILE_KEY,
+    ),
+    Question("cleanup", "ph.eraser", tr("Cleanup"), _no_answer, _never),
+    Question("dodging", "ph.magnifying-glass", tr("Dodging"), _no_answer, _never),
+)
+
+
+def next_step(questions, open_key: str, photo: int, photos: int) -> Optional[tuple[str, int]]:
+    """Next answers the next question with a panel, then the first one on the next photo; None after the last."""
+    ready = [q.key for q in questions if q.field]
+    later = ready[ready.index(open_key) + 1 :] if open_key in ready else ready
+    if later:
+        return later[0], photo
+    return (ready[0], photo + 1) if photo + 1 < photos else None
+
+
+class QuestionCell(Pill):
+    """Icon, name and the written answer; the open question takes the selection gray, an edited one the amber dot."""
+
+    def __init__(self, question: Question, parent=None):
+        super().__init__(question.name, kind="segment", parent=parent)
+        self.question = question
+        self.answer = ""
+        self.edited = False
+        self.setEnabled(question.field is not None)
+        self.setFixedSize(*tk.QUESTION_CELL)
+
+    def set_answer(self, answer: str, edited: bool) -> None:
+        self.answer, self.edited = answer, edited
+        self.setAccessibleDescription(answer)
+        self.update()
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        return QSize(*tk.QUESTION_CELL)
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        t = tk.T
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if not self.isEnabled():
+            p.setOpacity(0.4)
+        rect = QRectF(self.rect())
+        if self.isChecked() or (self.underMouse() and self.isEnabled()):
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(t.sel if self.isChecked() else t.ctl)
+            p.drawRoundedRect(rect, tk.RADIUS_QUESTION, tk.RADIUS_QUESTION)
+        if self.hasFocus():
+            p.setPen(QPen(t.ring, 2))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawRoundedRect(rect.adjusted(1, 1, -1, -1), tk.RADIUS_QUESTION - 1, tk.RADIUS_QUESTION - 1)
+        size = tk.QUESTION_ICON_SIZE
+        top = tk.SPACE_S - 2
+        p.drawPixmap(int((rect.width() - size) / 2), top, icon_pixmap(self.question.icon, t.ink if self.isChecked() else t.ink2, size))
+        line = (rect.height() - top - size) / 2
+        name_font = tk.font(tk.FONT_CAPTION, True)
+        p.setFont(name_font)
+        p.setPen(t.ink)
+        name_rect = QRectF(0, top + size, rect.width(), line)
+        p.drawText(name_rect, Qt.AlignmentFlag.AlignCenter, self.question.name)
+        if self.edited:
+            name_w = p.fontMetrics().horizontalAdvance(self.question.name)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(t.accent)
+            dot = tk.EDITED_DOT
+            p.drawEllipse(QRectF((rect.width() + name_w) / 2 + 3, name_rect.center().y() - dot / 2, dot, dot))
+        p.setFont(tk.font(tk.FONT_CAPTION))
+        p.setPen(t.ink2)
+        answer = p.fontMetrics().elidedText(self.answer or "—", Qt.TextElideMode.ElideRight, int(rect.width()) - tk.SPACE_S)
+        p.drawText(QRectF(0, top + size + line, rect.width(), line), Qt.AlignmentFlag.AlignCenter, answer)
+        p.end()
+
+
+class QuestionBar(Glass):
+    """The questions of a photo under it, each with its answer, and Next."""
+
+    opened = pyqtSignal(str)
+
+    def __init__(self, questions=QUESTIONS, parent=None):
+        super().__init__(parent)
+        self.setFixedHeight(tk.QUESTION_BAR_HEIGHT)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(tk.SPACE_S - 2, tk.SPACE_S - 2, tk.SPACE_M, tk.SPACE_S - 2)
+        row.setSpacing(tk.SPACE_XS)
+        self.cells: dict[str, QuestionCell] = {}
+        for question in questions:
+            cell = QuestionCell(question)
+            cell.clicked.connect(lambda _on=False, key=question.key: self.opened.emit(key))
+            self.cells[question.key] = cell
+            row.addWidget(cell)
+        row.addSpacing(tk.SPACE_S)
+        rule = QWidget()
+        rule.setFixedSize(1, tk.CONTROL_HEIGHT)
+        rule.setStyleSheet(f"background: {tk.css(tk.T.line)};")
+        row.addWidget(rule)
+        row.addSpacing(tk.SPACE_S)
+        self.next = Pill(tr("Next"), kind="primary")
+        self.next.setToolTip(tr("Go to the next question, then to the next photo"))
+        row.addWidget(self.next)
+
+    def open(self, key: str) -> None:
+        for cell_key, cell in self.cells.items():
+            cell.setChecked(cell_key == key)
+
+    def show_answers(self, config, shown: dict) -> None:
+        for cell in self.cells.values():
+            cell.set_answer(cell.question.answer(config, shown), cell.question.changed(config))
+
+
+class QuestionPanel(Glass):
+    """The open question: its title, a line of help and the slider that fine-tunes the band chosen on the strip."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        body = QVBoxLayout(self)
+        body.setContentsMargins(tk.SPACE_L + 4, tk.SPACE_L + 2, tk.SPACE_L + 4, tk.SPACE_L + 4)
+        body.setSpacing(tk.SPACE_S)
+        self.title = label(size=tk.FONT_TITLE, bold=True)
+        self.help = label(tr("Which band is right? Click it on the print."), color=tk.T.ink2)
+        self.help.setWordWrap(True)
+        body.addWidget(self.title)
+        body.addWidget(self.help)
+        body.addSpacing(tk.SPACE_S)
+        self.sliders = {
+            DENSITY: Slider(tr("Print Density"), "ph.sun", *DENSITY_RANGE, step=0.01, text=density_text, inverted=True),
+            GRADE: Slider(tr("Paper grade"), "ph.circle-half", *GRADE_RANGE, step=1.0, text=grade_text, inverted=True),
+        }
+        self.sliders[DENSITY].setToolTip(tr("How light or dark the print is: move it right for a lighter print."))
+        self.sliders[GRADE].setToolTip(tr("How hard the paper prints: move it right for more contrast."))
+        for slider in self.sliders.values():
+            body.addWidget(slider)
+        self.setFixedWidth(tk.PANEL_WIDTH)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Maximum)
+
+    def show_question(self, question: Question) -> None:
+        self.title.setText(question.name)
+        for field, slider in self.sliders.items():
+            slider.setVisible(field == question.field)
+
+
+class Histogram(Glass):
+    """The print's histogram: RGB filled, luminance as a line, on a dark well with no grid."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.bins: Optional[np.ndarray] = None
+        self.setFixedSize(tk.PANEL_WIDTH, tk.HISTOGRAM_HEIGHT)
+        self.setAccessibleName(tr("Histogram"))
+
+    def set_bins(self, bins: Optional[np.ndarray]) -> None:
+        self.bins = bins
+        self.update()
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        super().paintEvent(event)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        well = QRectF(self.rect()).adjusted(tk.SPACE_S, tk.SPACE_S, -tk.SPACE_S, -tk.SPACE_S)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(tk.T.well)
+        p.drawRoundedRect(well, tk.RADIUS_WELL, tk.RADIUS_WELL)
+        if self.bins is not None:
+            plot = well.adjusted(tk.SPACE_XS, tk.SPACE_S, -tk.SPACE_XS, -tk.SPACE_XS)
+            # The extreme bins hold the clipped pixels; scaling to them would flatten the rest.
+            peak = float(self.bins[:, 1:-1].max()) or 1.0
+            for channel, color in enumerate(tk.CHANNEL_COLORS):
+                fill = type(color)(color)
+                fill.setAlphaF(0.45)
+                p.setBrush(fill)
+                p.drawPath(self._curve(plot, self.bins[channel] / peak, closed=True))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.setPen(QPen(tk.T.ink2, 1.2))
+            p.drawPath(self._curve(plot, self.bins[3] / peak, closed=False))
+        p.end()
+
+    @staticmethod
+    def _curve(rect: QRectF, values: np.ndarray, closed: bool) -> QPainterPath:
+        n = len(values)
+        path = QPainterPath(QPointF(rect.left(), rect.bottom()))
+        for i, v in enumerate(values):
+            path.lineTo(rect.left() + rect.width() * i / (n - 1), rect.bottom() - rect.height() * min(1.0, float(v)))
+        if closed:
+            path.lineTo(rect.right(), rect.bottom())
+            path.closeSubpath()
+        return path
+
+
+class SelectionStrip(QWidget):
+    """The selection as small prints in the top bar: the open one outlined, the others dimmed. A click opens one."""
+
+    picked = pyqtSignal(int)
+
+    def __init__(self, controller, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.frames: list[int] = []
+        self.current = 0
+        self.setFixedHeight(tk.TOP_BAR_THUMB[1] + 4)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setAccessibleName(tr("Selection"))
+
+    def show_frames(self, frames: list[int], current: int) -> None:
+        self.frames, self.current = frames, current
+        self.update()
+
+    def _window(self) -> range:
+        """The prints that fit, centered on the open one."""
+        w = tk.TOP_BAR_THUMB[0] + tk.SPACE_XS
+        fit = max(1, (self.width() + tk.SPACE_XS) // w)
+        start = min(max(0, self.current - fit // 2), max(0, len(self.frames) - fit))
+        return range(start, min(len(self.frames), start + fit))
+
+    def _rect(self, slot: int) -> QRectF:
+        w, h = tk.TOP_BAR_THUMB
+        return QRectF(2 + slot * (w + tk.SPACE_XS), 2, w, h)
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        for slot, i in enumerate(self._window()):
+            if self._rect(slot).contains(event.position()):
+                self.picked.emit(i)
+                return
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        files = self.controller.state.uploaded_files
+        thumbnails = self.controller.state.thumbnails
+        for slot, i in enumerate(self._window()):
+            rect = self._rect(slot)
+            frame = self.frames[i]
+            icon = thumbnails.get(asset_thumbnail_key(files[frame])) if 0 <= frame < len(files) else None
+            clip = QPainterPath()
+            clip.addRoundedRect(rect, tk.RADIUS_THUMB, tk.RADIUS_THUMB)
+            p.save()
+            p.setClipPath(clip)
+            p.setOpacity(1.0 if i == self.current else 0.6)
+            p.fillRect(rect, tk.T.well)
+            if isinstance(icon, QIcon) and icon.availableSizes():
+                image = icon.pixmap(icon.availableSizes()[-1]).toImage()
+                scale = max(rect.width() / image.width(), rect.height() / image.height())
+                w, h = image.width() * scale, image.height() * scale
+                p.drawImage(QRectF(rect.center().x() - w / 2, rect.center().y() - h / 2, w, h), image)
+            p.restore()
+            if i == self.current:
+                p.setPen(QPen(tk.T.ring, 2))
+                p.setBrush(Qt.BrushStyle.NoBrush)
+                p.drawRoundedRect(rect.adjusted(-1, -1, 1, 1), tk.RADIUS_THUMB + 1, tk.RADIUS_THUMB + 1)
+        p.end()
+
+
+class DevelopBar(QWidget):
+    """Develop's top bar: back to the contact sheet, the selection, Undo, Redo and Before / After."""
+
+    def __init__(self, controller, parent=None):
+        super().__init__(parent)
+        self.setFixedHeight(tk.TOP_BAR_HEIGHT)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(tk.SPACE_M)
+        self.back = Pill(tr("Contact Sheet"), kind="flat", icon="ph.caret-left")
+        self.back.setToolTip(tr("Go back to the contact sheet"))
+        row.addWidget(self.back)
+        row.addSpacing(tk.SPACE_L)
+        self.strip = SelectionStrip(controller)
+        row.addWidget(self.strip, 1)
+        self.count = label(size=tk.FONT_CAPTION, color=tk.T.ink3)
+        row.addWidget(self.count)
+        row.addStretch(0)
+        self.undo = Pill(icon="ph.arrow-counter-clockwise")
+        self.undo.setAccessibleName(tr("Undo"))
+        self.undo.setToolTip(tr("Undo the last change to this photo"))
+        self.redo = Pill(icon="ph.arrow-clockwise")
+        self.redo.setAccessibleName(tr("Redo"))
+        self.redo.setToolTip(tr("Redo the change you undid"))
+        self.compare = Pill(tr("Before / After"), icon="ph.columns")
+        self.compare.setCheckable(True)
+        self.compare.setToolTip(tr("Show the photo before and after your changes side by side"))
+        for button in (self.undo, self.redo, self.compare):
+            row.addWidget(button)
+
+
+class DevelopPage(QWidget):
+    """The open photo on the table, its question panel and histogram beside it, the question bar under it."""
+
+    back_requested = pyqtSignal()
+
+    def __init__(self, controller, toast, parent=None):
+        super().__init__(parent)
+        from negpy.desktop.view.canvas.widget import ImageCanvas
+
+        self.controller = controller
+        self._toast = toast
+        self.frames: list[int] = []
+        self.question = next(q for q in QUESTIONS if q.field)
+        self.top_bar = DevelopBar(controller)
+
+        self.canvas = ImageCanvas(controller.state)
+        controller.register_canvas(self.canvas)
+        self.canvas.set_controller(controller)
+        stage = tk.T.stage
+        self.canvas.set_background_color(stage.redF(), stage.greenF(), stage.blueF())
+        self.strip_view = StripView()
+        self.printer = ProofPrinter(controller, self)
+        self.photo = QStackedWidget()
+        self.photo.setStyleSheet("QStackedWidget { background: transparent; }")
+        self.photo.addWidget(self.canvas)
+        self.photo.addWidget(self.strip_view)
+
+        self.table = Glass()
+        inside = QHBoxLayout(self.table)
+        inside.setContentsMargins(tk.SPACE_L, tk.SPACE_L, tk.SPACE_L, tk.SPACE_L)
+        inside.setSpacing(tk.SPACE_L)
+        inside.addWidget(self.photo, 1)
+        side = QVBoxLayout()
+        side.setSpacing(tk.SPACE_L)
+        self.panel = QuestionPanel()
+        self.histogram = Histogram()
+        side.addWidget(self.panel)
+        side.addStretch(1)
+        side.addWidget(self.histogram)
+        inside.addLayout(side)
+
+        self.bar = QuestionBar()
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(tk.SPACE_M)
+        layout.addWidget(self.table, 1)
+        layout.addWidget(self.bar, 0, Qt.AlignmentFlag.AlignHCenter)
+
+        bar = self.top_bar
+        bar.back.clicked.connect(self.back_requested)
+        bar.strip.picked.connect(self.go)
+        bar.undo.clicked.connect(controller.session.undo)
+        bar.redo.clicked.connect(controller.session.redo)
+        bar.compare.clicked.connect(lambda _on: controller.toggle_compare())
+        self.bar.opened.connect(self.open_question)
+        self.bar.next.clicked.connect(self.advance)
+        self.strip_view.picked.connect(self._pick_band)
+        for field, slider in self.panel.sliders.items():
+            slider.moved.connect(lambda value, f=field: self._set_shown(f, value, persist=False))
+            slider.committed.connect(lambda value, f=field: self._set_shown(f, value, persist=True))
+        self.printer.ready.connect(self._show_strip)
+
+        session = controller.session
+        controller.image_updated.connect(self._image_updated)
+        controller.config_updated.connect(self._sync)
+        controller.metrics_available.connect(self._metrics)
+        controller.compare_frame_ready.connect(self.canvas.refresh_compare)
+        controller.compare_changed.connect(self._compare_changed)
+        controller.negative_peek_changed.connect(self._peek_changed)
+        session.history_changed.connect(self._sync)
+        session.file_selected.connect(lambda _path: self._sync())
+        QApplication.instance().installEventFilter(self)
+        # The page holds the keyboard, so a cell or a slider takes focus only when the user moves it there.
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.open_question(self.question.key)
+
+    def open(self, frames: list[int]) -> None:
+        """Develop *frames* one at a time, from the first."""
+        self.frames = frames
+        self.open_question(next(q for q in QUESTIONS if q.field).key)
+        self.go(0)
+        self.setFocus()
+
+    def photo_index(self) -> int:
+        selected = self.controller.state.selected_file_idx
+        return self.frames.index(selected) if selected in self.frames else 0
+
+    def go(self, index: int) -> None:
+        if 0 <= index < len(self.frames):
+            self.controller.session.select_file(self.frames[index], selection_override=self.frames)
+            self._sync()
+
+    def open_question(self, key: str) -> None:
+        self.question = next(q for q in QUESTIONS if q.key == key)
+        self.bar.open(key)
+        self.panel.show_question(self.question)
+        self.printer.want(self.question.field)
+        self._sync()
+        if self.isVisible():
+            self.setFocus()
+
+    def advance(self) -> None:
+        step = next_step(QUESTIONS, self.question.key, self.photo_index(), len(self.frames))
+        if step is None:
+            self._toast(tr("This is the last photo of the selection."))
+            return
+        key, photo = step
+        if photo != self.photo_index():
+            self.go(photo)
+        self.open_question(key)
+
+    def _meters(self) -> dict:
+        state = self.controller.state
+        return state.auto_meters.get(state.current_file_hash or "", {})
+
+    def _set_shown(self, field: str, shown: float, persist: bool) -> None:
+        config = self.controller.state.config
+        stored = stored_value(config, self._meters(), field, shown)
+        self.controller.apply_config(replace(config, exposure=replace(config.exposure, **{field: stored})), persist=persist)
+
+    def _pick_band(self, band: int) -> None:
+        field = self.question.field
+        if field is None:
+            return
+        config = self.controller.state.config
+        exposure = replace(config.exposure, **{field: LADDERS[field][band]})
+        self.controller.apply_config(replace(config, exposure=exposure), persist=True)
+
+    def _sync(self, *_args) -> None:
+        state = self.controller.state
+        config, meters = state.config, self._meters()
+        shown = shown_values(config, meters)
+        self.bar.show_answers(config, shown)
+        for field, slider in self.panel.sliders.items():
+            neutral = replace(config, exposure=replace(config.exposure, **{field: NEUTRAL[field]}))
+            slider.set_value(_shown(config, shown, field), _shown(neutral, shown_values(neutral, meters), field))
+        index = self.photo_index()
+        self.top_bar.strip.show_frames(self.frames, index)
+        self.top_bar.count.setText(tr("Photo {n} of {total} selected", n=index + 1, total=len(self.frames)) if self.frames else "")
+        self.top_bar.undo.setEnabled(state.undo_index > 0)
+        self.top_bar.redo.setEnabled(state.undo_index < state.max_history_index)
+        self._show_strip()
+
+    def _strip_labels(self, field: str) -> list[str]:
+        config, meters = self.controller.state.config, self._meters()
+        labels = []
+        for value in LADDERS[field]:
+            band = replace(config, exposure=replace(config.exposure, **{field: value}))
+            labels.append(band_text(field, _shown(band, shown_values(band, meters), field)))
+        return labels
+
+    def _show_strip(self) -> None:
+        field = self.question.field
+        if field is not None:
+            stored = getattr(self.controller.state.config.exposure, field)
+            self.strip_view.show_strip(self.printer.image(), self._strip_labels(field), nearest_band(field, stored))
+        self._sync_photo()
+
+    def _sync_photo(self) -> None:
+        """The strip stands in for the photo, except while N shows the negative or Before / After is on."""
+        state = self.controller.state
+        strip = self.question.field is not None and not (state.negative_peek or state.compare_mode)
+        self.photo.setCurrentWidget(self.strip_view if strip else self.canvas)
+
+    def _peek_changed(self, on: bool) -> None:
+        # The negative has no print histogram, and its render brings no new one.
+        self.histogram.setVisible(not on)
+        self._sync_photo()
+
+    def _compare_changed(self, on: bool) -> None:
+        self.top_bar.compare.setChecked(on)
+        self.canvas.refresh_compare()
+        self._sync_photo()
+
+    def _image_updated(self) -> None:
+        shown = self.controller.state.canvas_value
+        buffer = shown("base_positive")
+        if buffer is not None:
+            # shortcut: the print border is laid out on CPU renders by NegPy's MainWindow only; draw it here when Finish asks.
+            cs, icc, proof = self.controller.display_transform_params(splash=bool(shown("splash")), proofed=bool(shown("proof", True)))
+            self.canvas.update_buffer(buffer, cs, content_rect=shown("content_rect"), monitor_icc_bytes=icc, proof=proof)
+        self.printer.refresh()
+        self._sync()
+
+    def _metrics(self, metrics: dict) -> None:
+        if self.controller.state.negative_peek:
+            return
+        source = metrics.get("histogram_raw")
+        if source is None:
+            candidate = metrics.get("base_positive")
+            source = candidate if isinstance(candidate, np.ndarray) else None
+        if source is not None:
+            self.histogram.set_bins(output_histogram(source))
+
+    # shortcut: N, the arrows and Enter are bound here and named as literals, not through REGISTRY and
+    # key_for; they move there with the ⌘K step.
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        kind = event.type()
+        if kind not in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease) or not self.isVisible():
+            return False
+        if QApplication.activeWindow() is not self.window() or event.isAutoRepeat() or event.modifiers():
+            return False
+        key = event.key()
+        if key == Qt.Key.Key_N:
+            self.controller.toggle_negative_peek(kind == QEvent.Type.KeyPress)
+            return True
+        if kind != QEvent.Type.KeyPress or isinstance(QApplication.focusWidget(), Slider):
+            return False
+        if key in (Qt.Key.Key_Left, Qt.Key.Key_Right):
+            self.go(self.photo_index() + (1 if key == Qt.Key.Key_Right else -1))
+            return True
+        if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            self.advance()
+            return True
+        return False

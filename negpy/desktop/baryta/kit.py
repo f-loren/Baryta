@@ -7,7 +7,7 @@ from typing import Optional
 
 import qtawesome as qta
 from PyQt6.QtCore import QRectF, QSize, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QColor, QFontMetrics, QKeyEvent, QMouseEvent, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QAbstractButton, QButtonGroup, QHBoxLayout, QLabel, QSizePolicy, QWidget
 
 from negpy.desktop.baryta import tokens as tk
@@ -72,6 +72,8 @@ class Pill(QAbstractButton):
             if self.isChecked():
                 return t.sel, t.ink
             return None, (t.ink if hover else t.ink2)
+        if self.isChecked():
+            return t.sel, t.ink
         return (t.ctlh if hover else t.ctl), t.ink
 
     def paintEvent(self, event) -> None:  # noqa: N802
@@ -295,4 +297,132 @@ class Progress(QWidget):
         if self._fraction > 0:
             p.setBrush(tk.T.ring)
             p.drawRoundedRect(QRectF(rect.x(), rect.y(), max(rect.height(), rect.width() * self._fraction), rect.height()), radius, radius)
+        p.end()
+
+
+class Slider(QWidget):
+    """One value: icon, name, the edited dot and the value on top; a track filled from the default to the knob under them.
+
+    ``inverted`` puts the low end on the right. ``moved`` fires while the knob travels, ``committed`` on release,
+    a key or a reset (double click).
+    """
+
+    moved = pyqtSignal(float)
+    committed = pyqtSignal(float)
+
+    def __init__(self, name: str, icon: str, low: float, high: float, *, step: float, text, inverted: bool = False, parent=None):
+        super().__init__(parent)
+        self._name, self._icon = name, icon
+        self._low, self._high, self._step = low, high, step
+        self._text = text
+        self._inverted = inverted
+        self._value = self._default = low
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        self.setAccessibleName(name)
+        self.setFixedHeight(QFontMetrics(tk.font()).height() + tk.SPACE_S + tk.SLIDER_KNOB + 2)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+    def value(self) -> float:
+        return self._value
+
+    def set_value(self, value: float, default: Optional[float] = None) -> None:
+        """Show *value* without signals; ``default`` moves the notch the fill starts from."""
+        if default is not None:
+            self._default = default
+        self._value = value
+        self.setAccessibleDescription(self._text(value))
+        self.update()
+
+    def edited(self) -> bool:
+        return abs(self._value - self._default) > self._step / 2
+
+    def _clamped(self, value: float) -> float:
+        return min(self._high, max(self._low, round(value / self._step) * self._step))
+
+    def _track(self) -> QRectF:
+        top = self.height() - tk.SLIDER_KNOB / 2 - 1 - tk.SLIDER_TRACK / 2
+        return QRectF(tk.SLIDER_KNOB / 2, top, self.width() - tk.SLIDER_KNOB, tk.SLIDER_TRACK)
+
+    def _x(self, value: float) -> float:
+        track = self._track()
+        f = (min(self._high, max(self._low, value)) - self._low) / (self._high - self._low)
+        return track.left() + track.width() * (1 - f if self._inverted else f)
+
+    def _value_at(self, x: float) -> float:
+        track = self._track()
+        f = min(1.0, max(0.0, (x - track.left()) / max(1.0, track.width())))
+        return self._clamped(self._low + (self._high - self._low) * (1 - f if self._inverted else f))
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._drag(event.position().x())
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        if event.buttons() & Qt.MouseButton.LeftButton:
+            self._drag(event.position().x())
+
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.committed.emit(self._value)
+
+    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        self.set_value(self._default)
+        self.committed.emit(self._value)
+
+    def _drag(self, x: float) -> None:
+        value = self._value_at(x)
+        if value != self._value:
+            self.set_value(value)
+            self.moved.emit(value)
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        steps = {Qt.Key.Key_Right: 1, Qt.Key.Key_Up: 1, Qt.Key.Key_Left: -1, Qt.Key.Key_Down: -1}.get(Qt.Key(event.key()))
+        if steps is None:
+            super().keyPressEvent(event)
+            return
+        # The arrows follow the track as drawn, so Right moves the knob right on an inverted slider too.
+        direction = -steps if self._inverted else steps
+        self.set_value(self._clamped(self._value + direction * self._step * (10 if event.modifiers() else 1)))
+        self.committed.emit(self._value)
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        t = tk.T
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        fm = QFontMetrics(tk.font())
+        line = fm.height()
+        x = 0.0
+        if self._icon:
+            p.drawPixmap(0, int((line - tk.SLIDER_ICON_SIZE) / 2), icon_pixmap(self._icon, t.ink2, tk.SLIDER_ICON_SIZE))
+            x = tk.SLIDER_ICON_SIZE + ICON_GAP
+        p.setFont(tk.font())
+        p.setPen(t.ink)
+        name_w = fm.horizontalAdvance(self._name)
+        p.drawText(QRectF(x, 0, name_w + 1, line), Qt.AlignmentFlag.AlignVCenter, self._name)
+        if self.edited():
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(t.accent)
+            p.drawEllipse(QRectF(x + name_w + ICON_GAP / 2, (line - tk.EDITED_DOT) / 2, tk.EDITED_DOT, tk.EDITED_DOT))
+        p.setPen(t.ink2)
+        p.drawText(QRectF(0, 0, self.width(), line), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, self._text(self._value))
+
+        track = self._track()
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(t.track)
+        p.drawRoundedRect(track, track.height() / 2, track.height() / 2)
+        start, knob = self._x(self._default), self._x(self._value)
+        p.setBrush(t.ink2)
+        p.drawRoundedRect(QRectF(min(start, knob), track.top(), abs(knob - start), track.height()), track.height() / 2, track.height() / 2)
+        notch_w, notch_h = tk.SLIDER_NOTCH
+        p.setBrush(t.ink)
+        p.drawRect(QRectF(start - notch_w / 2, track.center().y() - notch_h / 2, notch_w, notch_h))
+        r = tk.SLIDER_KNOB / 2
+        p.setPen(QPen(t.well, 1.5))
+        p.setBrush(t.ring)
+        p.drawEllipse(QRectF(knob - r, track.center().y() - r, 2 * r, 2 * r))
+        if self.hasFocus():
+            p.setPen(QPen(t.ring, 2))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawEllipse(QRectF(knob - r - 3, track.center().y() - r - 3, 2 * r + 6, 2 * r + 6))
         p.end()

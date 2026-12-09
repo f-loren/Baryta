@@ -1,0 +1,223 @@
+"""The one-row test strips of Develop: the photo printed in five bands, at five densities or five paper grades.
+
+NegPy prints its strips as a density × grade grid. These ask one question each, so they render one row
+through NegPy's own strip worker and draw it here: NegPy's canvas and its proof state stay untouched.
+"""
+
+from dataclasses import replace
+from typing import Optional
+
+from PyQt6.QtCore import QObject, QPointF, QRectF, Qt, pyqtSignal
+from PyQt6.QtGui import QImage, QMouseEvent, QPainter, QPen
+from PyQt6.QtWidgets import QWidget
+
+from negpy.desktop.baryta import tokens as tk
+from negpy.desktop.converters import ImageConverter
+from negpy.features.exposure.analysis import STRIP_DENSITIES, STRIP_GRADES
+from negpy.kernel.system.config import APP_CONFIG
+from negpy.kernel.system.i18n import tr
+
+DENSITY, GRADE = "density", "grade"
+# Left to right, the print grows lighter (a lower density) or harder (a lower ISO R), as every Baryta slider does.
+LADDERS = {DENSITY: tuple(sorted(STRIP_DENSITIES, reverse=True)), GRADE: tuple(sorted(STRIP_GRADES, reverse=True))}
+# The ISO R of grade 0 and the R span of one grade: the strip's ladder steps one grade per band.
+GRADE_ZERO_R = 155.0
+R_PER_GRADE = 20.0
+
+
+def grade_number(iso_r: float) -> float:
+    """The paper grade a darkroom printer would name for an ISO R, in half grades."""
+    return round((GRADE_ZERO_R - iso_r) / R_PER_GRADE * 2) / 2
+
+
+def _number(value: float, decimals: int) -> str:
+    text = f"{value:.{decimals}f}"
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
+def density_text(density: float) -> str:
+    return f"D {density:.2f}"
+
+
+def grade_text(iso_r: float) -> str:
+    return f"Gr {_number(grade_number(iso_r), 1)}"
+
+
+def band_text(field: str, shown: float) -> str:
+    if field == DENSITY:
+        return f"D {shown:.1f}" if abs(shown * 10 - round(shown * 10)) < 1e-6 else density_text(shown)
+    return f"{grade_text(shown)} · R{round(shown)}"
+
+
+def nearest_band(field: str, stored: float) -> int:
+    ladder = LADDERS[field]
+    return min(range(len(ladder)), key=lambda i: abs(ladder[i] - stored))
+
+
+class ProofPrinter(QObject):
+    """Prints the strip of one field for the open photo, once per edit that changes it.
+
+    The ladder is absolute, so the strip of a field ignores that field's own value: dragging Brightness
+    over the density strip prints nothing new.
+    """
+
+    ready = pyqtSignal()
+
+    def __init__(self, controller, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.field: Optional[str] = None
+        self._key = ""
+        self._pending: Optional[str] = None
+        self._image: Optional[QImage] = None
+        self._image_key = ""
+        worker = controller.render_worker
+        worker.strip_finished.connect(self._finished)
+        worker.error.connect(self._failed)
+
+    def want(self, field: Optional[str]) -> None:
+        self.field = field
+        self.refresh()
+
+    def image(self) -> Optional[QImage]:
+        """The strip of the photo as it stands, or None while it prints."""
+        return self._image if self.field and self._image_key == self._key else None
+
+    def _pinned_key(self) -> str:
+        state = self.controller.state
+        exposure = replace(state.config.exposure, **{self.field: LADDERS[self.field][2]})
+        # shortcut: reads AppController's render key; give it a public name when NegPy accepts one.
+        return f"{state.current_file_hash}|{self.field}|{self.controller._render_memo_key(replace(state.config, exposure=exposure))}"
+
+    def refresh(self) -> None:
+        state = self.controller.state
+        if not self.field or state.preview_raw is None or not state.current_file_hash:
+            return
+        self._key = self._pinned_key()
+        # NegPy's own proof shares the worker's result signal: never print over one.
+        if self._image_key == self._key or self._pending is not None or state.test_strip_pending:
+            return
+        from negpy.desktop.workers.render import TestStripTask
+
+        self._pending = self._key
+        cam_xyz, camera_wb = self.controller._effective_cam_xyz()
+        self.controller.strip_requested.emit(
+            TestStripTask(
+                buffer=state.preview_raw,
+                config=state.config,
+                source_hash=state.current_file_hash,
+                preview_size=float(APP_CONFIG.preview_render_size),
+                overrides=tuple({self.field: value} for value in LADDERS[self.field]),
+                grid=(1, len(LADDERS[self.field])),
+                gpu_enabled=state.gpu_enabled,
+                ir_buffer=state.preview_ir,
+                detect_buffer=state.preview_detect,
+                cam_xyz=cam_xyz,
+                camera_wb=camera_wb,
+                source_orientation=state.preview_orientation,
+            )
+        )
+        self.ready.emit()
+
+    def _finished(self, mosaics, _content_rect=None, _tiles=None) -> None:
+        if self._pending is None:
+            return
+        key, self._pending = self._pending, None
+        cs, icc, proof = self.controller.display_transform_params()
+        self._image = ImageConverter.to_qimage(mosaics[0], cs, icc, proof).copy()
+        self._image_key = key
+        self.ready.emit()
+        # An edit that landed mid-print asks for the next strip.
+        self.refresh()
+
+    def _failed(self, _message: str) -> None:
+        self._pending = None
+
+
+class StripView(QWidget):
+    """The photo as five bands, each named at its foot; a click on a band keeps its value."""
+
+    picked = pyqtSignal(int)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.field = DENSITY
+        self.image: Optional[QImage] = None
+        self.labels: list[str] = []
+        self.chosen = -1
+        self._hover = -1
+        self.setMouseTracking(True)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setAccessibleName(tr("Test strip"))
+
+    def show_strip(self, image: Optional[QImage], labels: list[str], chosen: int) -> None:
+        self.image, self.labels, self.chosen = image, labels, chosen
+        self.setAccessibleDescription(labels[chosen] if 0 <= chosen < len(labels) else "")
+        self.update()
+
+    def picture_rect(self) -> QRectF:
+        if self.image is None or self.image.isNull():
+            return QRectF()
+        area = QRectF(self.rect()).adjusted(tk.SPACE_XL, tk.SPACE_XL, -tk.SPACE_XL, -tk.SPACE_XL)
+        scale = min(area.width() / self.image.width(), area.height() / self.image.height())
+        w, h = self.image.width() * scale, self.image.height() * scale
+        return QRectF(area.center().x() - w / 2, area.center().y() - h / 2, w, h)
+
+    def band_at(self, point: QPointF) -> int:
+        rect = self.picture_rect()
+        if not self.labels or not rect.contains(point):
+            return -1
+        return min(len(self.labels) - 1, int((point.x() - rect.left()) / rect.width() * len(self.labels)))
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        band = self.band_at(event.position())
+        if band != self._hover:
+            self._hover = band
+            self.update()
+
+    def leaveEvent(self, event) -> None:  # noqa: N802
+        self._hover = -1
+        self.update()
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        band = self.band_at(event.position())
+        if event.button() == Qt.MouseButton.LeftButton and band >= 0:
+            self.picked.emit(band)
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        p.fillRect(self.rect(), tk.T.stage)
+        rect = self.picture_rect()
+        if rect.isEmpty():
+            p.setFont(tk.font(tk.FONT_CAPTION))
+            p.setPen(tk.T.ink3)
+            p.drawText(QRectF(self.rect()), Qt.AlignmentFlag.AlignCenter, tr("Printing the test strip…"))
+            p.end()
+            return
+        p.drawImage(rect, self.image)
+        n = len(self.labels)
+        bands = [QRectF(rect.left() + rect.width() * i / n, rect.top(), rect.width() / n, rect.height()) for i in range(n)]
+        for i, band in enumerate(bands):
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            if i == self.chosen:
+                p.setPen(QPen(tk.T.ring, 3))
+                p.drawRect(band.adjusted(1.5, 1.5, -1.5, -1.5))
+            elif i == self._hover:
+                p.setPen(QPen(tk.T.ink2, 1))
+                p.drawRect(band.adjusted(0.5, 0.5, -0.5, -0.5))
+            self._tag(p, band, self.labels[i], i == self.chosen)
+        p.end()
+
+    @staticmethod
+    def _tag(p: QPainter, band: QRectF, text: str, chosen: bool) -> None:
+        p.setFont(tk.font(tk.FONT_CAPTION, True))
+        fm = p.fontMetrics()
+        w, h = fm.horizontalAdvance(text) + 2 * tk.SPACE_M, fm.height() + tk.SPACE_S
+        tag = QRectF(band.center().x() - w / 2, band.bottom() - tk.SPACE_L - h, w, h)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(tk.T.ring if chosen else tk.T.label)
+        p.drawRoundedRect(tag, h / 2, h / 2)
+        p.setPen(tk.T.well if chosen else tk.T.ink)
+        p.drawText(tag, Qt.AlignmentFlag.AlignCenter, text)
