@@ -1533,6 +1533,7 @@
   "ISO-R Grade": "ISO-R 등급",
   "ISO-R Grade ↑/↓": "ISO-R 등급 ↑/↓",
   "ISO: use the one you will scan with": "ISO: 스캔할 때 쓸 값을 설정하세요",
+  "Identical copies left out: {photos}.": "동일한 사본 제외: {photos}.",
   "If macOS blocks NegPy after the update, open System Settings > Privacy & Security and click Open Anyway.": "업데이트 후 macOS가 NegPy를 차단하면 시스템 설정 > 개인정보 보호 및 보안을 열고 확인 없이 열기를 클릭하세요.",
   "If the files moved, use Locate Folder… instead. Their edits stay.": "파일을 옮겼다면 대신 폴더 찾기…를 사용하세요. 편집 내용은 남습니다.",
   "Ignores a border around the frame when measuring, so film edges and holders do not count.": "측정할 때 프레임 둘레를 무시해 필름 가장자리와 홀더가 영향을 주지 않게 합니다.",

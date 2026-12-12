@@ -74,8 +74,17 @@ class BarytaPreferences(PreferencesDialog):
 
 
 def open_preferences(window, controller) -> None:
-    from negpy.desktop.baryta.dress import dress_cards
+    dressed_preferences(window, controller).exec()
+
+
+def dressed_preferences(window, controller) -> BarytaPreferences:
+    from negpy.desktop.baryta.dress import KitPaint, dress_cards
 
     dialog = BarytaPreferences(controller, window)
     dress_cards(dialog)
-    dialog.exec()
+    # Every toggle here is a setting, so it is a switch, also two to a row.
+    paint = dialog.findChild(KitPaint)
+    for button in dialog.findChildren(QPushButton):
+        if button.isCheckable() and button.text().strip():
+            button.installEventFilter(paint)
+    return dialog

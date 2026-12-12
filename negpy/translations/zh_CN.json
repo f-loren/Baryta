@@ -1533,6 +1533,7 @@
   "ISO-R Grade": "ISO-R 反差等级",
   "ISO-R Grade ↑/↓": "ISO-R 反差等级 ↑/↓",
   "ISO: use the one you will scan with": "ISO：使用扫描时的数值",
+  "Identical copies left out: {photos}.": "已略过相同副本：{photos}。",
   "If macOS blocks NegPy after the update, open System Settings > Privacy & Security and click Open Anyway.": "如果更新后 macOS 阻止 NegPy，请打开 系统设置 > 隐私与安全性，然后点击 仍要打开。",
   "If the files moved, use Locate Folder… instead. Their edits stay.": "如果文件已移动，请改用“定位文件夹…”。其编辑会保留。",
   "Ignores a border around the frame when measuring, so film edges and holders do not count.": "测量时忽略画面四周的一圈，使胶片边缘和片夹不被计入。",

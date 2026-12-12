@@ -21,6 +21,7 @@ from PyQt6.QtWidgets import (
 )
 
 from negpy.desktop.baryta import tokens as tk
+from negpy.desktop.baryta.motion import HoverFade, blend, duration, reduce_motion
 from negpy.kernel.system.i18n import tr
 
 PAD_X = 14
@@ -60,6 +61,7 @@ class Pill(QAbstractButton):
         self.setAttribute(Qt.WidgetAttribute.WA_Hover)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self._height = tk.CONTROL_HEIGHT
+        self._hover = HoverFade(self)
 
     def set_icon(self, icon: str) -> None:
         self._icon = icon
@@ -85,8 +87,8 @@ class Pill(QAbstractButton):
         pad = FLAT_PAD_X if self._kind == "flat" else PAD_X
         return QSize(width + 2 * pad, self._height)
 
-    def _colors(self) -> tuple[Optional[QColor], QColor]:
-        hover = self.underMouse() and self.isEnabled()
+    def _colors(self, hover: Optional[bool] = None) -> tuple[Optional[QColor], QColor]:
+        hover = (self.underMouse() if hover is None else hover) and self.isEnabled()
         t = tk.T
         # Pressed shows on the press, before the release that runs the action.
         if self.isDown() and self._kind != "segment":
@@ -111,7 +113,8 @@ class Pill(QAbstractButton):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         if not self.isEnabled():
             p.setOpacity(0.4)
-        fill, ink = self._colors()
+        (rest_fill, rest_ink), (hover_fill, hover_ink) = self._colors(False), self._colors(True)
+        fill, ink = blend(rest_fill, hover_fill, self._hover.value), blend(rest_ink, hover_ink, self._hover.value)
         rect = QRectF(self.rect())
         radius = rect.height() / 2
         if fill is not None:
@@ -264,7 +267,7 @@ class Toast(Glass):
         self._opacity = QPropertyAnimation(self._fade, b"opacity", self)
         self._rise = QPropertyAnimation(self, b"pos", self)
         for animation in (self._opacity, self._rise):
-            animation.setDuration(tk.TOAST_FADE_MS)
+            animation.setDuration(duration(tk.TOAST_FADE_MS))
             animation.setEasingCurve(QEasingCurve.Type.OutCubic)
         self._opacity.finished.connect(lambda: self._fade.opacity() == 0 and self.hide())
         self.hide()
@@ -277,7 +280,7 @@ class Toast(Glass):
         self.raise_()
         # A toast already showing changes its words in place; a new one fades in and rises 8 px.
         if not self.isVisible():
-            self.move(end + QPoint(0, tk.SPACE_S))
+            self.move(end + QPoint(0, 0 if reduce_motion() else tk.SPACE_S))
             self._fade.setOpacity(0.0)
             self.show()
         self._rise.stop()
@@ -542,6 +545,7 @@ class Fold(QAbstractButton):
         self.setAttribute(Qt.WidgetAttribute.WA_Hover)
         self.setFixedHeight(tk.FOLD_HEIGHT)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self._hover = HoverFade(self)
         content.setVisible(False)
         self.toggled.connect(content.setVisible)
 
@@ -558,7 +562,7 @@ class Fold(QAbstractButton):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = QRectF(self.rect())
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(tk.T.ctlh if self.underMouse() else tk.T.ctl)
+        p.setBrush(blend(tk.T.ctl, tk.T.ctlh, self._hover.value))
         p.drawRoundedRect(rect, tk.RADIUS_FIELD, tk.RADIUS_FIELD)
         if focus_ring(self):
             p.setPen(QPen(tk.T.ring, 2))

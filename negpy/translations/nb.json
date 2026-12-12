@@ -1533,6 +1533,7 @@
   "ISO-R Grade": "ISO-R-gradering",
   "ISO-R Grade ↑/↓": "ISO-R-gradering ↑/↓",
   "ISO: use the one you will scan with": "ISO: bruk den du skal skanne med",
+  "Identical copies left out: {photos}.": "Identiske kopier utelatt: {photos}.",
   "If macOS blocks NegPy after the update, open System Settings > Privacy & Security and click Open Anyway.": "Hvis macOS blokkerer NegPy etter oppdateringen, åpne Systeminnstillinger > Personvern og sikkerhet og klikk Åpne likevel.",
   "If the files moved, use Locate Folder… instead. Their edits stay.": "Hvis filene er flyttet, bruk Finn mappe… i stedet. Redigeringene blir værende.",
   "Ignores a border around the frame when measuring, so film edges and holders do not count.": "Ser bort fra en kant rundt bildet ved måling, så filmkanter og holdere ikke teller med.",

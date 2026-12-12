@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import QAbstractSlider, QApplication, QHBoxLayout, QSizePol
 from negpy.desktop.auto_sliders import shown_values, stored_value
 from negpy.desktop.baryta import keys, tokens as tk
 from negpy.desktop.baryta.kit import Glass, Pill, Segmented, Slider, icon_pixmap, label
+from negpy.desktop.baryta.motion import blend
 from negpy.desktop.baryta.proof import (
     DENSITY,
     GRADE,
@@ -191,9 +192,10 @@ class QuestionCell(Pill):
         if not self.isEnabled():
             p.setOpacity(0.4)
         rect = QRectF(self.rect())
-        if self.isChecked() or (self.underMouse() and self.isEnabled()):
+        fill = t.sel if self.isChecked() else blend(None, t.ctl, self._hover.value if self.isEnabled() else 0.0)
+        if fill is not None:
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(t.sel if self.isChecked() else t.ctl)
+            p.setBrush(fill)
             p.drawRoundedRect(rect, tk.RADIUS_QUESTION, tk.RADIUS_QUESTION)
         if self.hasFocus():
             p.setPen(QPen(t.ring, 2))

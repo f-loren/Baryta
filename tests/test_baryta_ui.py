@@ -626,3 +626,31 @@ def test_a_waiting_primary_is_gray_and_a_menu_groups_its_commands():
     assert go._colors()[0] == tk.T.ctl
     menu = build_menu([Command("a", print, menu=True), Command("b", print, menu=True, group=True), Command("c", print)], None)
     assert [a.isSeparator() for a in menu.actions()] == [False, True, False]
+
+
+def test_hover_eases_in_and_reduce_motion_skips_it(monkeypatch):
+    from PyQt6.QtWidgets import QWidget
+
+    from negpy.desktop.baryta import motion
+
+    assert motion.blend(None, None, 0.5) is None
+    half = motion.blend(None, QColor(200, 100, 0), 0.5)
+    assert (half.red(), half.alpha()) == (200, 128)
+    widget = QWidget()
+    fade = motion.HoverFade(widget)
+    monkeypatch.setattr(motion, "reduce_motion", lambda: True)
+    fade.go(True)
+    assert fade.value == 1.0 and motion.duration(150) == 0
+    widget.show()
+    widget.hide()
+    assert fade.value == 0.0
+    monkeypatch.setattr(motion, "reduce_motion", lambda: False)
+    fade.go(True)
+    assert fade.value < 1.0 and motion.duration(150) == 150
+
+
+def test_a_negpy_default_button_is_never_amber():
+    from negpy.desktop.baryta.dress import sheet_qss
+
+    primary = re.search(r'QPushButton\[primary="true"\] \{\{?([^}]*)\}', sheet_qss()).group(1)
+    assert tk.css(tk.T.accent) not in primary
