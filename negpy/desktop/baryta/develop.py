@@ -246,6 +246,14 @@ class QuestionBar(Glass):
         row.addSpacing(tk.SPACE_S)
         self.next = Pill(tr("Next"), kind="primary")
         self.next.setToolTip(tr("Go to the next question, then to the next photo"))
+        # As wide as its longest label, so the bar does not shift sideways from one question to the next.
+        labels = [tr("Next"), tr("Next: photo {n}", n=88)] + [tr("Next: {step}", step=q.name) for q in questions]
+        widths = []
+        for text in labels:
+            self.next.setText(text)
+            widths.append(self.next.sizeHint().width())
+        self.next.setText(tr("Next"))
+        self.next.setFixedWidth(max(widths))
         row.addWidget(self.next)
 
     def open(self, key: str) -> None:

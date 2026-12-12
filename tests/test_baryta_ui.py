@@ -603,3 +603,26 @@ def test_the_laboratory_dresses_negpy_cards_in_the_kit_look():
     assert setting.property("switch") and not tool.property("switch")
     header.setText("MASKS · 2")
     root.grab()
+
+
+def test_next_keeps_one_width_whatever_it_names():
+    from negpy.desktop.baryta.develop import QUESTIONS, QuestionBar
+
+    bar = QuestionBar()
+    width = bar.next.minimumWidth()
+    for question in QUESTIONS:
+        bar.show_next((question.key, 0), 0)
+        assert bar.next.minimumWidth() == bar.next.maximumWidth() == width
+    bar.show_next(("density", 11), 0)
+    assert bar.next.maximumWidth() == width
+
+
+def test_a_waiting_primary_is_gray_and_a_menu_groups_its_commands():
+    from negpy.desktop.baryta.commands import Command, build_menu
+    from negpy.desktop.baryta.kit import Pill
+
+    go = Pill("Go", kind="primary")
+    go.setEnabled(False)
+    assert go._colors()[0] == tk.T.ctl
+    menu = build_menu([Command("a", print, menu=True), Command("b", print, menu=True, group=True), Command("c", print)], None)
+    assert [a.isSeparator() for a in menu.actions()] == [False, True, False]

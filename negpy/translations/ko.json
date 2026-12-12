@@ -962,7 +962,6 @@
   "Draw a line along each edge of the film, and Tilt and Swing make them square.": "필름의 각 가장자리를 따라 선을 그리면 틸트와 스윙이 직각으로 맞춥니다.",
   "Draw a mask on the picture with any of the three tools, then drag its Burn or Grade.": "세 도구 중 하나로 사진에 마스크를 그린 다음 버닝이나 등급을 드래그하세요.",
   "Draw a region on the picture for NegPy to measure, then double-click inside it to confirm.": "사진 위에 NegPy가 측정할 영역을 그린 뒤, 안쪽을 더블클릭해 확정하세요.",
-  "Draw an area on the photo, then move Burn.": "사진에 영역을 그린 뒤 버닝을 움직이세요.",
   "Draw an area on the photo, then print it lighter or darker.": "사진에 영역을 그린 뒤 더 밝게 또는 더 어둡게 인화하세요.",
   "Draw the crop on the picture.": "사진 위에 자르기 영역을 그립니다.",
   "Draw: drag a crop on the picture.": "그리기: 사진 위에서 자르기 영역을 드래그합니다.",

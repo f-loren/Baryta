@@ -962,7 +962,6 @@
   "Draw a line along each edge of the film, and Tilt and Swing make them square.": "フィルムの各辺に沿って線を引くと、ティルトとスイングがそれらを直角にそろえます。",
   "Draw a mask on the picture with any of the three tools, then drag its Burn or Grade.": "3 つのツールのいずれかで写真上にマスクを描き、その [焼き込み] または [グレード] をドラッグします。",
   "Draw a region on the picture for NegPy to measure, then double-click inside it to confirm.": "写真の上に NegPy が測定する範囲を描き、内側をダブルクリックして確定します。",
-  "Draw an area on the photo, then move Burn.": "写真に範囲を描き、焼き込みを動かします。",
   "Draw an area on the photo, then print it lighter or darker.": "写真に範囲を描き、明るくまたは暗くプリントします。",
   "Draw the crop on the picture.": "写真の上にトリミングを描きます。",
   "Draw: drag a crop on the picture.": "描く：写真の上でトリミング範囲をドラッグします。",
