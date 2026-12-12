@@ -159,10 +159,11 @@ def _install_exception_hook() -> None:
 
 
 def _show_error_notice(error: str) -> None:
-    from PyQt6.QtWidgets import QMessageBox
+    from PyQt6.QtWidgets import QApplication, QMessageBox
 
+    # Over the window: on Windows a box with no parent can open behind it and lock every click.
     QMessageBox.critical(
-        None,
+        QApplication.activeWindow(),
         tr("NegPy Hit an Error"),
         tr(
             "Something went wrong and was logged:\n\n{error}\n\nThe app kept running. If it keeps happening, please attach the log file ({value}) to a bug report on GitHub.",
