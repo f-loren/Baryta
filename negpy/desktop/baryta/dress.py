@@ -8,7 +8,7 @@ from contextlib import contextmanager
 
 from PyQt6.QtCore import QEvent, QObject, QRectF, QSize, Qt
 from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPen
-from PyQt6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QSlider, QWidget
+from PyQt6.QtWidgets import QComboBox, QDialog, QHBoxLayout, QLabel, QPushButton, QSlider, QWidget
 
 from negpy.desktop.baryta import tokens as tk
 from negpy.desktop.baryta.kit import icon_pixmap
@@ -44,6 +44,8 @@ QPushButton {{ background: {c(t.ctl)}; color: {c(t.ink)}; border: none; border-r
 QPushButton:hover {{ background: {c(t.ctlh)}; }}
 QPushButton:checked {{ background: {c(t.sel)}; font-weight: 600; }}
 QPushButton:disabled {{ color: {c(t.ink3)}; }}
+QPushButton[primary="true"] {{ background: {c(t.accent)}; color: {c(t.on_accent)}; font-weight: 600; }}
+QPushButton[primary="true"]:hover {{ background: {c(t.accenth)}; }}
 QPushButton#collapsible_reset_btn {{ background: transparent; padding: 0px; border-radius: 3px; }}
 QPushButton#collapsible_reset_btn:hover {{ background: {c(t.ctlh)}; }}
 QPushButton::menu-indicator {{ image: none; width: 0px; }}
@@ -106,6 +108,10 @@ def dress(root: QWidget) -> None:
         combo.installEventFilter(look)
         combo.setAttribute(Qt.WidgetAttribute.WA_Hover)
         combo.setFixedHeight(tk.CONTROL_HEIGHT)
+    if isinstance(root, QDialog):
+        # A dialog's footer: the kit's pill height, and a width that fits a short verb.
+        for button in root.findChildren(QPushButton, options=Qt.FindChildOption.FindDirectChildrenOnly):
+            button.setMinimumSize(3 * tk.CONTROL_HEIGHT, tk.CONTROL_HEIGHT)
     for button in root.findChildren(QPushButton):
         # A row button (NegPy fixes its height); a slider's small reset button keeps its own.
         if button.minimumHeight() == button.maximumHeight() >= tk.SEGMENT_HEIGHT:
@@ -180,6 +186,10 @@ def kit_theme():
         "border_input": _hex(t.track),
         "bg_input": _hex(t.rail),
         "bg_selected": _hex(t.sel),
+        # A segmented choice as the kit draws it: a plain rail, a chip with no edge, no dividers.
+        "border_primary": _hex(t.rail),
+        "border_checked": _hex(t.sel),
+        "bg_checked": _hex(t.sel),
         "bg_header": _hex(t.ctl),
         "surface_hover_faint": _hex(t.ctl),
         "border_focus": _hex(t.ring),

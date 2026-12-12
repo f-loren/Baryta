@@ -22,6 +22,15 @@ def icon_pixmap(name: str, color: QColor, size: int = tk.ICON_SIZE):
     return qta.icon(name, color=color).pixmap(QSize(size, size))
 
 
+# A box measured with whole-pixel metrics: a Retina screen draws the text a fraction wider, so nothing clips it.
+TIGHT = Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextDontClip | Qt.TextFlag.TextSingleLine
+
+
+def focus_ring(widget: QWidget) -> bool:
+    """Focus that the keyboard moved, as Qt's own styles show it; focus from a click or an opening sheet shows no ring."""
+    return widget.hasFocus() and widget.window().testAttribute(Qt.WidgetAttribute.WA_KeyboardFocusChange)
+
+
 class Pill(QAbstractButton):
     """A 36 px pill: ``normal``, ``primary`` (amber, one per view), ``flat`` or ``segment``.
 
@@ -93,7 +102,7 @@ class Pill(QAbstractButton):
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(fill)
             p.drawRoundedRect(rect, radius, radius)
-        if self.hasFocus():
+        if focus_ring(self):
             p.setPen(QPen(tk.T.ring, 2))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRoundedRect(rect.adjusted(1, 1, -1, -1), radius - 1, radius - 1)
@@ -111,14 +120,14 @@ class Pill(QAbstractButton):
         if self.text():
             p.setPen(ink)
             p.setFont(text_font)
-            p.drawText(QRectF(x, 0, content + 1, rect.height()), Qt.AlignmentFlag.AlignVCenter, self.text())
+            p.drawText(QRectF(x, 0, content + 1, rect.height()), TIGHT, self.text())
             x += content
         if key_w:
             p.setPen(ink if self._kind == "primary" else tk.T.ink3)
             if self._kind == "primary":
                 p.setOpacity(p.opacity() * 0.7)
             p.setFont(key_font)
-            p.drawText(QRectF(x + ICON_GAP // 2, 0, key_w, rect.height()), Qt.AlignmentFlag.AlignVCenter, self._key)
+            p.drawText(QRectF(x + ICON_GAP // 2, 0, key_w, rect.height()), TIGHT, self._key)
         p.end()
 
 
@@ -190,11 +199,12 @@ def glass_path(rect: QRectF, radius: float = tk.RADIUS_PANEL) -> QPainterPath:
 
 
 class Glass(QWidget):
-    """A rounded panel floating over the ground: ``glass`` fill or, for a sheet, ``sheet``."""
+    """A rounded panel floating over the ground: ``glass`` fill or, for a sheet, ``sheet``; ``opaque`` over other panels."""
 
-    def __init__(self, parent=None, *, sheet: bool = False):
+    def __init__(self, parent=None, *, sheet: bool = False, opaque: bool = False):
         super().__init__(parent)
         self._sheet = sheet
+        self._opaque = opaque
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, False)
 
     def paintEvent(self, event) -> None:  # noqa: N802
@@ -202,7 +212,10 @@ class Glass(QWidget):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
         p.setPen(QPen(tk.T.line, 1))
-        p.setBrush(tk.T.sheet if self._sheet else tk.T.glass)
+        fill = QColor(tk.T.sheet if self._sheet else tk.T.glass)
+        if self._opaque:
+            fill.setAlpha(255)
+        p.setBrush(fill)
         p.drawPath(glass_path(rect))
         p.end()
 
@@ -435,7 +448,7 @@ class Slider(QWidget):
         p.setFont(tk.font())
         p.setPen(t.ink)
         name_w = fm.horizontalAdvance(self._name)
-        p.drawText(QRectF(x, 0, name_w + 1, line), Qt.AlignmentFlag.AlignVCenter, self._name)
+        p.drawText(QRectF(x, 0, name_w + 1, line), TIGHT, self._name)
         if self.edited():
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(t.accent)
@@ -464,7 +477,7 @@ class Slider(QWidget):
         p.setPen(QPen(t.well, 1.5))
         p.setBrush(t.ring)
         p.drawEllipse(QRectF(knob - r, track.center().y() - r, 2 * r, 2 * r))
-        if self.hasFocus():
+        if focus_ring(self):
             p.setPen(QPen(t.ring, 2))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawEllipse(QRectF(knob - r - 3, track.center().y() - r - 3, 2 * r + 6, 2 * r + 6))
@@ -503,7 +516,7 @@ class Fold(QAbstractButton):
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(tk.T.ctlh if self.underMouse() else tk.T.ctl)
         p.drawRoundedRect(rect, tk.RADIUS_FIELD, tk.RADIUS_FIELD)
-        if self.hasFocus():
+        if focus_ring(self):
             p.setPen(QPen(tk.T.ring, 2))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRoundedRect(rect.adjusted(1, 1, -1, -1), tk.RADIUS_FIELD - 1, tk.RADIUS_FIELD - 1)
@@ -513,7 +526,7 @@ class Fold(QAbstractButton):
         name_w = QFontMetrics(name_font).horizontalAdvance(self.text())
         p.setFont(name_font)
         p.setPen(tk.T.ink)
-        p.drawText(QRectF(x, 0, name_w + 1, rect.height()), Qt.AlignmentFlag.AlignVCenter, self.text())
+        p.drawText(QRectF(x, 0, name_w + 1, rect.height()), TIGHT, self.text())
         x += name_w + tk.SPACE_S
         p.setFont(tk.font(tk.FONT_CAPTION))
         p.setPen(tk.T.ink3)
@@ -647,7 +660,7 @@ class Switch(QAbstractButton):
         knob = h - 2 * inset
         p.setBrush(t.ring)
         p.drawEllipse(QRectF(track.right() - inset - knob if self.isChecked() else track.left() + inset, track.top() + inset, knob, knob))
-        if self.hasFocus():
+        if focus_ring(self):
             p.setPen(QPen(t.ring, 2))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRoundedRect(track.adjusted(-3, -3, 3, 3), h / 2 + 3, h / 2 + 3)

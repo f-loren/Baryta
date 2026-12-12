@@ -26,7 +26,8 @@ class Laboratory(Glass):
     shown = pyqtSignal(bool)
 
     def __init__(self, controller, parent: QWidget):
-        super().__init__(parent, sheet=True)
+        # Opaque: the drawer lies over Develop's panel, whose text would show through the glass.
+        super().__init__(parent, sheet=True, opaque=True)
         self.controller = controller
         self.cards: list = []
         self.setFixedWidth(DRAWER_WIDTH)
