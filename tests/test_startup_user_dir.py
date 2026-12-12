@@ -73,7 +73,7 @@ class TestExceptionHookBeforeQApplication(unittest.TestCase):
             with patch("sys.__excepthook__") as fallback:
                 self._fire()
 
-        box.critical.assert_not_called()
+        box.assert_not_called()
         fallback.assert_called_once()
 
     def test_the_dialog_is_still_shown_once_the_app_is_up(self):
@@ -82,7 +82,7 @@ class TestExceptionHookBeforeQApplication(unittest.TestCase):
             app.instance.return_value = object()
             self._fire()
 
-        box.critical.assert_called_once()
+        box.return_value.exec.assert_called_once()
 
 
 if __name__ == "__main__":

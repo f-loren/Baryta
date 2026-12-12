@@ -19,6 +19,7 @@ from negpy.desktop.baryta.import_sheet import ImportSheet
 from negpy.desktop.baryta.kit import Pill, Toast, label
 from negpy.desktop.baryta.laboratory import Laboratory
 from negpy.desktop.baryta.provino import ALL, ContactSheetPage
+from negpy.desktop.baryta.report import ReportSheet
 from negpy.desktop.baryta.title_bar import blend_title_bar
 from negpy.desktop.view.shortcut_registry import key_for, load_bindings, load_slider_steps, set_current_bindings, set_current_slider_steps
 from negpy.desktop.view.update_notice import UpdateNotice
@@ -106,6 +107,7 @@ class BarytaWindow(QMainWindow):
         self.laboratory = Laboratory(controller, self.ground)
         self.export_sheet = ExportSheet(controller, self.toast.show_text, self.ground)
         self.guide_sheet = GuideSheet(self.ground)
+        self.report_sheet = ReportSheet(self.ground)
         self.palette = CommandPalette(self.commands, self.ground)
         self.top.export_button.clicked.connect(self.open_export)
         self.top.find_button.clicked.connect(self.palette.open_sheet)
@@ -124,7 +126,7 @@ class BarytaWindow(QMainWindow):
         self.import_sheet.finished.connect(lambda: self.show_place(self.contact_sheet))
         self.import_sheet.shown.connect(self.contact_sheet.set_covered)
         self.laboratory.shown.connect(lambda on: self.contact_sheet.set_drawer(self.laboratory.width() if on else 0))
-        for sheet in (self.import_sheet, self.export_sheet, self.palette, self.guide_sheet):
+        for sheet in (self.import_sheet, self.export_sheet, self.palette, self.guide_sheet, self.report_sheet):
             sheet.shown.connect(self.contact_sheet.set_covered)
             # Focus goes back to the photos, so P, X and the arrows work again at once.
             sheet.shown.connect(lambda on: on or self.contact_sheet.sheet.setFocus())
@@ -223,6 +225,12 @@ class BarytaWindow(QMainWindow):
             Command(tr("Find a Command…"), self.palette.open_sheet, shortcut="command_palette", menu=True),
             Command(tr("Preferences…"), self.open_preferences, shortcut="open_preferences", menu=True),
             Command(tr("{app} Guide…", app=APP_NAME), self.guide_sheet.open_sheet, hint=tr("How {app} works", app=APP_NAME), menu=True),
+            Command(
+                tr("Report an Issue…"),
+                self.report_sheet.open_with,
+                hint=tr("A bug form on GitHub, with the log"),
+                menu=True,
+            ),
             Command(self._update_name(), self.update_notice.check_for_updates, shortcut="check_for_updates", menu=True),
             Command(tr("About {app}…", app=APP_NAME), self.show_about, menu=True),
         ]
@@ -296,7 +304,7 @@ class BarytaWindow(QMainWindow):
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)
-        for sheet in (self.import_sheet, self.export_sheet, self.palette, self.guide_sheet):
+        for sheet in (self.import_sheet, self.export_sheet, self.palette, self.guide_sheet, self.report_sheet):
             if sheet.isVisible():
                 sheet.setGeometry(self.ground.rect())
         if self.laboratory.isVisible():

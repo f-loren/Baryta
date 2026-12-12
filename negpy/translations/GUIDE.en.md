@@ -48,6 +48,8 @@ The ⋯ menu at the top right holds the rare commands: Roll Settings (film stock
 
 Press Command-K to find any command or Laboratory card by name.
 
+**Report an Issue…** saves a file with the version, your system and the log, then opens a bug form on GitHub. Drag the file into the form, with a screenshot if you want one. An error message has the same button.
+
 ## The Laboratory
 
 The Laboratory opens at the right. It holds every engine setting, also the ones Baryta does not show in Develop. A change there applies to the open photo, as in Develop. Click ⓘ on a card to read about its controls.

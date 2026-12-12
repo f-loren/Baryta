@@ -161,17 +161,24 @@ def _install_exception_hook() -> None:
 def _show_error_notice(error: str) -> None:
     from PyQt6.QtWidgets import QApplication, QMainWindow, QMessageBox
 
+    window = next((w for w in QApplication.topLevelWidgets() if isinstance(w, QMainWindow)), None)
     # Over the window: on Windows a box with no parent can open behind it and lock every click.
-    parent = QApplication.activeWindow() or next((w for w in QApplication.topLevelWidgets() if isinstance(w, QMainWindow)), None)
-    QMessageBox.critical(
-        parent,
-        tr("NegPy Hit an Error"),
+    box = QMessageBox(QApplication.activeWindow() or window)
+    box.setIcon(QMessageBox.Icon.Critical)
+    box.setWindowTitle(tr("NegPy Hit an Error"))
+    box.setText(
         tr(
             "Something went wrong and was logged:\n\n{error}\n\nThe app kept running. If it keeps happening, please attach the log file ({value}) to a bug report on GitHub.",
             error=error,
             value=os.path.join(BASE_USER_DIR, "negpy.log"),
-        ),
+        )
     )
+    sheet = getattr(window, "report_sheet", None)
+    report = box.addButton(tr("Report an Issue…"), QMessageBox.ButtonRole.ActionRole) if sheet is not None else None
+    box.addButton(QMessageBox.StandardButton.Ok)
+    box.exec()
+    if report is not None and box.clickedButton() is report:
+        sheet.open_with(error)
 
 
 class UserDirectoryError(Exception):
