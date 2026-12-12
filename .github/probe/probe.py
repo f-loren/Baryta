@@ -60,6 +60,6 @@ orig = QApplication.exec
 def patched(self):
     t = QTimer(self); t.timeout.connect(lambda: beats.append(time.time())); t.start(100)
     QTimer.singleShot(0, script)
-    return orig(self)
+    return orig()
 QApplication.exec = patched
 M.main()
