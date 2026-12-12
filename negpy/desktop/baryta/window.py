@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import QHBoxLayout, QLabel, QMainWindow, QMessageBox, QStac
 from negpy.desktop.baryta import keys, tokens as tk
 from negpy.desktop.baryta.auto_update import AutoUpdate
 from negpy.desktop.baryta.develop import DevelopPage
+from negpy.desktop.baryta.dress import dress
 from negpy.desktop.baryta.commands import Command, CommandPalette, build_menu
 from negpy.desktop.baryta.export_sheet import ExportSheet
 from negpy.desktop.baryta.ground import Ground
@@ -274,6 +275,7 @@ class BarytaWindow(QMainWindow):
         visible = session.asset_model.visible_actual_indices()
         selected = len([i for i in set(state.selected_indices) if i in visible])
         dialog = RollSettingsDialog(self, state.config, library, sel_count=selected, roll_count=len(visible), repo=session.repo)
+        dress(dialog)
         meta = state.config.metadata
         if folder := folder_name_for_active_context(state, session.repo):
             found = match_gear_for_folder(folder, library)

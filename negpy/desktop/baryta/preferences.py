@@ -74,4 +74,8 @@ class BarytaPreferences(PreferencesDialog):
 
 
 def open_preferences(window, controller) -> None:
-    BarytaPreferences(controller, window).exec()
+    from negpy.desktop.baryta.dress import dress_cards
+
+    dialog = BarytaPreferences(controller, window)
+    dress_cards(dialog)
+    dialog.exec()
