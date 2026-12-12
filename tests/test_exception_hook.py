@@ -9,7 +9,7 @@ def test_exception_hook_logs_and_survives():
 
     old_hook = sys.excepthook
     try:
-        with patch("PyQt6.QtWidgets.QMessageBox.critical") as box:
+        with patch("PyQt6.QtWidgets.QMessageBox.exec") as box:
             m._install_exception_hook()
             hook = sys.excepthook
             assert hook is not old_hook  # a custom hook is installed
@@ -46,7 +46,7 @@ def test_an_exception_on_a_worker_thread_shows_the_notice_on_the_gui_thread(qapp
     old_hook = sys.excepthook
     shown_on: list = []
     try:
-        with patch("PyQt6.QtWidgets.QMessageBox.critical", side_effect=lambda *a, **k: shown_on.append(threading.get_ident())):
+        with patch("PyQt6.QtWidgets.QMessageBox.exec", side_effect=lambda *a, **k: shown_on.append(threading.get_ident())):
             m._install_exception_hook()
             hook = sys.excepthook
 
