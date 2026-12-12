@@ -14,7 +14,7 @@ HOVER_MS = 150
 
 def _read(command: list[str]) -> str:
     try:
-        return subprocess.run(command, capture_output=True, text=True, timeout=2).stdout.strip()
+        return subprocess.run(command, capture_output=True, text=True, timeout=0.5).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
 
