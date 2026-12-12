@@ -1,0 +1,41 @@
+name: Probe input
+on:
+  push:
+    branches: [ claude/project-thread-c95g4a ]
+    paths: [ ".github/probe/**", ".github/workflows/probe.yml", "negpy/desktop/**" ]
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+      - run: uv python install 3.13
+      - working-directory: negpy_core
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: negpy_core
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libegl1 libxkbcommon-x11-0 libdbus-1-3 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-xinerama0 libxcb-xfixes0 libxcb-cursor0 x11-utils libgl1
+      - run: uv sync
+      - name: Probe (Windows)
+        if: runner.os == 'Windows'
+        run: uv run python .github/probe/probe.py probe-out
+      - name: Probe (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -s "-screen 0 1600x1000x24" uv run python .github/probe/probe.py probe-out
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: probe-${{ matrix.os }}
+          path: probe-out
