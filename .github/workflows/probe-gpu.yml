@@ -36,8 +36,7 @@ jobs:
           echo "ICD $($json.FullName)"
           echo "VK_DRIVER_FILES=$($json.FullName)" >> $env:GITHUB_ENV
           echo "VK_ICD_FILENAMES=$($json.FullName)" >> $env:GITHUB_ENV
-          choco install vulkan-runtime -y --no-progress 2>&1 | Select-Object -Last 3
-          Get-ChildItem C:\Windows\System32\vulkan-1.dll -ErrorAction SilentlyContinue
+          Get-ChildItem C:\Windows\System32\vulkan-1.dll; exit 0
       - name: Settings and roll
         shell: pwsh
         run: |
