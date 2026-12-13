@@ -222,8 +222,6 @@ class ExportSheet(Sheet):
         self.go.setText(tr("Export {count}", count=n))
         self.go.setEnabled(n > 0)
         self.go.updateGeometry()
-        if self.isVisible():
-            self.place()
 
     def _fill_thumbs(self, frames: list[dict]) -> None:
         thumbnails = self.controller.state.thumbnails
@@ -344,8 +342,6 @@ class ExportSheet(Sheet):
             self._refresh()
         else:
             self.go.setEnabled(False)
-        if self.isVisible():
-            self.place()
 
     def _primary(self) -> None:
         if self._done:

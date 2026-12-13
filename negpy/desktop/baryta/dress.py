@@ -7,11 +7,11 @@ reaches Baryta by itself. Baryta sets the groups, the folds and the look.
 from contextlib import contextmanager
 
 from PyQt6.QtCore import QEvent, QObject, QRectF, QSize, Qt
-from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPen
+from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import QComboBox, QDialog, QHBoxLayout, QLabel, QPushButton, QSlider, QWidget
 
 from negpy.desktop.baryta import tokens as tk
-from negpy.desktop.baryta.kit import icon_pixmap
+from negpy.desktop.baryta.kit import icon_pixmap, text_width
 from negpy.desktop.view.styles.theme import THEME
 from negpy.desktop.view.widgets.segmented_choice import SegmentedChoice
 from negpy.desktop.view.widgets.step_combo import StepCombo
@@ -72,8 +72,7 @@ def dress(root: QWidget) -> None:
     """Give the NegPy controls under *root* the sheet's look: pills, fields, one label column, sentence-case titles."""
     root.setStyleSheet(sheet_qss())
     labels = root.findChildren(FieldLabel)
-    metrics = QFontMetrics(tk.font(tk.FONT_BASE))
-    width = max([tk.FIELD_LABEL_WIDTH, *(metrics.horizontalAdvance(lbl.text()) + tk.SPACE_M for lbl in labels)])
+    width = max([tk.FIELD_LABEL_WIDTH, *(text_width(lbl.text()) + tk.SPACE_M for lbl in labels)])
     ink2 = f"color: {tk.css(tk.T.ink2)}; background: transparent; font-size: {tk.FONT_BASE}px; font-weight: 400;"
     for lbl in labels:
         lbl.setFixedWidth(width)

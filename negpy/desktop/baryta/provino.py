@@ -21,7 +21,7 @@ from PyQt6.QtGui import QIcon, QImage, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QAbstractItemView, QHBoxLayout, QListView, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget
 
 from negpy.desktop.baryta import keys, tokens as tk
-from negpy.desktop.baryta.kit import Glass, Pill, Segmented, label
+from negpy.desktop.baryta.kit import Glass, Pill, Segmented, label, text_width
 from negpy.desktop.converters import ImageConverter
 from negpy.kernel.system.i18n import tr
 from negpy.kernel.system.text import count_of
@@ -177,7 +177,7 @@ class CellDelegate(QStyledItemDelegate):
     def _tag(p: QPainter, cell: QRect, text: str) -> None:
         f = tk.font(tk.FONT_CAPTION, True)
         p.setFont(f)
-        w = p.fontMetrics().horizontalAdvance(text) + 2 * TAG_PAD
+        w = text_width(text, tk.FONT_CAPTION, True) + 2 * TAG_PAD
         h = p.fontMetrics().height() + 2
         r = QRectF(cell.left() + TAG_PAD, cell.bottom() - TAG_PAD - h, w, h)
         p.setPen(Qt.PenStyle.NoPen)

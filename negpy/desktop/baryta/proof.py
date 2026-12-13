@@ -12,6 +12,7 @@ from PyQt6.QtGui import QColor, QImage, QMouseEvent, QPainter, QPen
 from PyQt6.QtWidgets import QWidget
 
 from negpy.desktop.baryta import tokens as tk
+from negpy.desktop.baryta.kit import text_width
 from negpy.desktop.converters import ImageConverter
 from negpy.features.exposure.analysis import STRIP_DENSITIES, STRIP_GRADES
 from negpy.features.exposure.papers import DEFAULT_PROFILE_KEY, PaperProfile, resolve_paper
@@ -249,7 +250,7 @@ class StripView(QWidget):
     def _tag(p: QPainter, band: QRectF, text: str, chosen: bool) -> None:
         p.setFont(tk.font(tk.FONT_CAPTION, True))
         fm = p.fontMetrics()
-        w, h = fm.horizontalAdvance(text) + 2 * tk.SPACE_M, fm.height() + tk.SPACE_S
+        w, h = text_width(text, tk.FONT_CAPTION, True) + 2 * tk.SPACE_M, fm.height() + tk.SPACE_S
         tag = QRectF(band.center().x() - w / 2, band.bottom() - tk.SPACE_L - h, w, h)
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(tk.T.ring if chosen else tk.T.label)

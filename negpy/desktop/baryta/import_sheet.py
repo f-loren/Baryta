@@ -7,12 +7,12 @@ own edit, so the contact sheet opens in positive.
 import os
 from typing import Optional
 
-from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QFileDialog, QScrollArea, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtCore import QSize, Qt, pyqtSignal
+from PyQt6.QtWidgets import QFileDialog, QScrollArea, QVBoxLayout, QWidget
 
 from negpy.desktop.baryta import tokens as tk
 from negpy.desktop.baryta.dress import dress
-from negpy.desktop.baryta.kit import Field, Fold, Pill, Progress, Segmented, Sheet, field_row, footer, label
+from negpy.desktop.baryta.kit import Field, Fold, Pages, Pill, Progress, Segmented, Sheet, field_row, footer, label
 from negpy.features.process.models import scan_setup_rig
 from negpy.kernel.system.i18n import tr
 from negpy.kernel.system.text import count_of
@@ -89,12 +89,7 @@ class FolderPage(QWidget):
 
 
 class DevicePage(QWidget):
-    """A scanner or camera page: NegPy's groups under Baryta's titles, second-level ones in folds, Scan pinned below.
-
-    ``changed`` fires when a group shows, hides, opens or closes, so the sheet can fit it.
-    """
-
-    changed = pyqtSignal()
+    """A scanner or camera page: NegPy's groups under Baryta's titles, second-level ones in folds, Scan pinned below."""
 
     def __init__(self, panel, groups: list[tuple[str, QWidget]], folds: list[tuple[str, str, list[QWidget]]], parent=None):
         super().__init__(parent)
@@ -126,7 +121,6 @@ class DevicePage(QWidget):
             for widget in widgets:
                 inner.addWidget(widget)
             fold = Fold(title, caption, content)
-            fold.toggled.connect(lambda _on: self.changed.emit())
             stack.addWidget(fold)
             stack.addWidget(content)
             self.folds.append(fold)
@@ -151,7 +145,11 @@ class DevicePage(QWidget):
         # A panel hides a group or a row its device cannot use; its title or fold goes with it.
         for heading, widgets in self._titles:
             heading.setVisible(any(not w.isHidden() for w in widgets))
-        self.changed.emit()
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        # The whole body, not the scroll area's own small hint: the sheet stops at the window and scrolls inside.
+        hint = super().sizeHint()
+        return QSize(hint.width(), hint.height() + self.body.sizeHint().height() - self.scroll.sizeHint().height())
 
 
 class ImportSheet(Sheet):
@@ -178,9 +176,7 @@ class ImportSheet(Sheet):
         )
         self.source.setToolTip(tr("Where the scans come from: a folder on disk, a film scanner, or a camera over a Scanlight or light box"))
         column.addWidget(self.source)
-        self.pages = QStackedWidget()
-        # A QFrame takes NegPy's app ground from its stylesheet unless told otherwise.
-        self.pages.setStyleSheet("QStackedWidget { background: transparent; }")
+        self.pages = Pages()
         self.folder_page = FolderPage(repo)
         self.pages.addWidget(self.folder_page)
         self._device_pages: dict[str, DevicePage] = {}
@@ -221,7 +217,6 @@ class ImportSheet(Sheet):
         if source != FOLDER and source not in self._device_pages:
             page = self._device_pages[source] = self._device_page(source)
             self.pages.addWidget(page)
-            page.changed.connect(self.place)
         page = self.folder_page if source == FOLDER else self._device_pages[source]
         self.pages.setCurrentWidget(page)
         if source != FOLDER:
@@ -230,7 +225,6 @@ class ImportSheet(Sheet):
             self.controller.session.repo.save_global_setting(SCAN_SOURCE_KEY, "film" if source == SCANNER else "camera")
             page.panel.on_activated()
         self._refresh_footer()
-        self.place()
 
     def _device_page(self, source: str) -> DevicePage:
         from negpy.desktop.view.sidebar.scan_output import ScanOutputPanel
@@ -337,15 +331,6 @@ class ImportSheet(Sheet):
             controller.refresh_thumbnails_for(hashes)
 
     # --- layout and keys ---
-
-    def sheet_height(self) -> int:
-        height = super().sheet_height()
-        page = self.pages.currentWidget()
-        if isinstance(page, DevicePage):
-            # The device page scrolls inside the sheet, which keeps a margin to the window's edges.
-            height += page.body.sizeHint().height() - page.scroll.sizeHint().height()
-            height = min(height, self.height() - 2 * tk.SPACE_XL)
-        return height
 
     def keyPressEvent(self, event) -> None:  # noqa: N802
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.go.isVisible():
