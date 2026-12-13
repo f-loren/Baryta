@@ -8,12 +8,15 @@ names the PNGs that changed against an earlier run. The exit code is 1 when a ru
 """
 
 import argparse
+import dataclasses
+import faulthandler
 import os
 import sys
 import tempfile
 import time
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+faulthandler.enable()
 
 import numpy as np  # noqa: E402
 import tifffile  # noqa: E402
@@ -83,9 +86,10 @@ def main() -> int:
 
     import negpy.desktop.main as app_main
     from negpy.infrastructure.storage.repository import StorageRepository
-    from negpy.kernel.system.config import APP_CONFIG
 
-    APP_CONFIG.gpu_enabled = False
+    # CPU rendering: the same pixels on every runner, and no GPU device under the offscreen platform.
+    load_override = app_main.load_override
+    app_main.load_override = lambda path: dataclasses.replace(load_override(path), backend="cpu")
     initialize = StorageRepository.initialize
 
     def seeded(self):

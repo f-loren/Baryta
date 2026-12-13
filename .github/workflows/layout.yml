@@ -52,9 +52,9 @@ jobs:
           export HOME="$RUNNER_TEMP/home" USERPROFILE="$RUNNER_TEMP/home" LOCALAPPDATA="$RUNNER_TEMP/home/AppData/Local"
           mkdir -p "$LOCALAPPDATA"
           status=0
-          uv run --no-sync python scripts/baryta_shots.py "$RUNNER_TEMP/shots/it" --lang it || status=1
-          uv run --no-sync python scripts/baryta_shots.py "$RUNNER_TEMP/shots/de" --lang de --sizes 1100x720 || status=1
-          exit $status
+          uv run --no-sync python scripts/baryta_shots.py "$RUNNER_TEMP/shots/it" --lang it || status=$?
+          uv run --no-sync python scripts/baryta_shots.py "$RUNNER_TEMP/shots/de" --lang de --sizes 1100x720 || status=$?
+          echo "exit status $status"; exit $status
 
       - if: always()
         uses: actions/upload-artifact@v7
