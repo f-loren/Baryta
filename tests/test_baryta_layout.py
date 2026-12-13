@@ -74,6 +74,13 @@ def overlapping(root: QWidget) -> list[str]:
             for b in shown[i + 1 :]:
                 if a.geometry().intersects(b.geometry()) and not a.geometry().isEmpty() and not b.geometry().isEmpty():
                     found.append(f"two rows overlap in {type(widget).__name__}: {a.geometry().getRect()} and {b.geometry().getRect()}")
+        # Only what clips when short: a pill row or wrapped text. A square or a panel of them may shrink to fit.
+        for it in shown:
+            rect, wrapped = it.geometry(), isinstance(it.widget(), QLabel) and it.widget().wordWrap()
+            if (wrapped or isinstance(it.layout(), PillRow)) and not rect.isEmpty() and rect.height() < it.heightForWidth(rect.width()):
+                found.append(
+                    f"a row in {type(widget).__name__} is shorter than it asks: {rect.getRect()}, wants {it.heightForWidth(rect.width())}"
+                )
     return found
 
 
@@ -183,4 +190,24 @@ def test_a_pill_row_wraps_instead_of_squeezing():
     _settle()
     assert clipped(sheet) == []
     assert page.height() >= 2 * tk.CONTROL_HEIGHT
-    assert row.heightForWidth(2000) == tk.CONTROL_HEIGHT
+
+
+def test_a_fixed_width_panel_grows_with_a_row_that_wraps():
+    from PyQt6.QtWidgets import QSizePolicy, QVBoxLayout
+
+    from negpy.desktop.baryta.kit import Glass, PillRow
+
+    window = _window(1100, 720)
+    side = QVBoxLayout(window)
+    panel = Glass()
+    panel.setFixedWidth(300)
+    panel.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Maximum)
+    column = QVBoxLayout(panel)
+    column.addWidget(_wrapped())
+    column.addLayout(PillRow(Pill("Ovale"), Pill("Disegna a mano libera"), Pill("Sfumatura graduata")))
+    column.addWidget(label("Hint"))
+    side.addWidget(panel)
+    side.addStretch(1)
+    _settle()
+    assert panel.height() >= panel.heightForWidth(300)
+    assert clipped(window) == []

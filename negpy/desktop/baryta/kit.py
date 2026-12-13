@@ -231,6 +231,13 @@ class Glass(QWidget):
         self._opaque = opaque
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, False)
 
+    def sizeHint(self) -> QSize:  # noqa: N802
+        # Qt measures a wrapping label at its own wide hint; a fixed-width panel asks for the height at its width.
+        width = self.minimumWidth()
+        if width == self.maximumWidth() and self.hasHeightForWidth():
+            return QSize(width, self.heightForWidth(width))
+        return super().sizeHint()
+
     def paintEvent(self, event) -> None:  # noqa: N802
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -715,7 +722,6 @@ class PillRow(QLayout):
     def __init__(self, *widgets: QWidget, parent=None):
         super().__init__(parent)
         self._items: list = []
-        self._width = 0
         self.setContentsMargins(0, 0, 0, 0)
         self.setSpacing(tk.SPACE_S)
         for widget in widgets:
@@ -737,22 +743,21 @@ class PillRow(QLayout):
         return True
 
     def heightForWidth(self, width: int) -> int:  # noqa: N802
+        # Qt asks a fixed-width widget's layout at the width offered, not the width the widget takes.
+        owner = self.parentWidget()
+        if owner is not None and owner.layout() is self:
+            margins = self.contentsMargins()
+            width = min(width, owner.maximumWidth() - margins.left() - margins.right())
         return self._lay_out(QRect(0, 0, width, 0), move=False)
 
     def setGeometry(self, rect: QRect) -> None:  # noqa: N802
         super().setGeometry(rect)
-        lines = self.heightForWidth(self._width)
-        self._width = rect.width()
         self._lay_out(rect, move=True)
-        if self.heightForWidth(self._width) != lines:
-            # A parent that ignores height-for-width (a plain widget's own size) reads the new height from sizeHint.
-            self.invalidate()
 
     def sizeHint(self) -> QSize:  # noqa: N802
         shown = [item.sizeHint() for item in self._items if not item.isEmpty()]
         width = sum(size.width() for size in shown) + self.spacing() * max(0, len(shown) - 1)
-        height = self.heightForWidth(self._width) if self._width else max((size.height() for size in shown), default=0)
-        return QSize(width, height)
+        return QSize(width, max((size.height() for size in shown), default=0))
 
     def minimumSize(self) -> QSize:  # noqa: N802
         shown = [item.sizeHint() for item in self._items if not item.isEmpty()]
