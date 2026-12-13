@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import QAbstractSlider, QApplication, QHBoxLayout, QSizePol
 
 from negpy.desktop.auto_sliders import shown_values, stored_value
 from negpy.desktop.baryta import keys, tokens as tk
-from negpy.desktop.baryta.kit import Glass, Pill, Segmented, Slider, icon_pixmap, label, text_width
+from negpy.desktop.baryta.kit import Glass, Pill, PillRow, Segmented, Slider, icon_pixmap, label, text_width
 from negpy.desktop.baryta.motion import blend
 from negpy.desktop.baryta.proof import (
     DENSITY,
@@ -323,18 +323,13 @@ class QuestionPanel(Glass):
         rule.setStyleSheet(f"background: {tk.css(tk.T.line)};")
         body.addWidget(rule)
         body.addSpacing(tk.SPACE_XS)
-        row = QHBoxLayout()
-        row.setSpacing(tk.SPACE_S)
         self.copy = Pill(tr("Copy"))
         self.copy.setToolTip(tr("Copy the settings of this photo"))
         self.paste = Pill(tr("Paste"))
         self.paste.setToolTip(tr("Paste the copied settings on this photo, added to its own neutral"))
         self.previous = Pill(tr("Like Previous"), kind="flat")
         self.previous.setToolTip(tr("Give this photo the settings of the photo before it in the selection"))
-        for button in (self.copy, self.paste, self.previous):
-            row.addWidget(button)
-        row.addStretch(1)
-        body.addLayout(row)
+        body.addLayout(PillRow(self.copy, self.paste, self.previous))
         self.setFixedWidth(tk.PANEL_WIDTH)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Maximum)
 

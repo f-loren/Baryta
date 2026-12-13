@@ -7,13 +7,14 @@ import math
 from typing import Optional
 
 import qtawesome as qta
-from PyQt6.QtCore import QEasingCurve, QEvent, QPoint, QPropertyAnimation, QRectF, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QEasingCurve, QEvent, QPoint, QPropertyAnimation, QRect, QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QFontMetrics, QFontMetricsF, QKeyEvent, QMouseEvent, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import (
     QAbstractButton,
     QButtonGroup,
     QGraphicsOpacityEffect,
     QHBoxLayout,
+    QLayout,
     QLabel,
     QLineEdit,
     QSizePolicy,
@@ -706,6 +707,70 @@ class Sheet(QWidget):
         p = QPainter(self)
         p.fillRect(self.rect(), tk.T.veil)
         p.end()
+
+
+class PillRow(QLayout):
+    """Buttons left to right that go on to a new line when the next one does not fit, so none is drawn narrower than its text."""
+
+    def __init__(self, *widgets: QWidget, parent=None):
+        super().__init__(parent)
+        self._items: list = []
+        self._width = 0
+        self.setContentsMargins(0, 0, 0, 0)
+        self.setSpacing(tk.SPACE_S)
+        for widget in widgets:
+            self.addWidget(widget)
+
+    def addItem(self, item) -> None:  # noqa: N802
+        self._items.append(item)
+
+    def count(self) -> int:
+        return len(self._items)
+
+    def itemAt(self, index: int):  # noqa: N802
+        return self._items[index] if 0 <= index < len(self._items) else None
+
+    def takeAt(self, index: int):  # noqa: N802
+        return self._items.pop(index) if 0 <= index < len(self._items) else None
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802
+        return True
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802
+        return self._lay_out(QRect(0, 0, width, 0), move=False)
+
+    def setGeometry(self, rect: QRect) -> None:  # noqa: N802
+        super().setGeometry(rect)
+        lines = self.heightForWidth(self._width)
+        self._width = rect.width()
+        self._lay_out(rect, move=True)
+        if self.heightForWidth(self._width) != lines:
+            # A parent that ignores height-for-width (a plain widget's own size) reads the new height from sizeHint.
+            self.invalidate()
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        shown = [item.sizeHint() for item in self._items if not item.isEmpty()]
+        width = sum(size.width() for size in shown) + self.spacing() * max(0, len(shown) - 1)
+        height = self.heightForWidth(self._width) if self._width else max((size.height() for size in shown), default=0)
+        return QSize(width, height)
+
+    def minimumSize(self) -> QSize:  # noqa: N802
+        shown = [item.sizeHint() for item in self._items if not item.isEmpty()]
+        return QSize(max((size.width() for size in shown), default=0), self.sizeHint().height())
+
+    def _lay_out(self, rect: QRect, move: bool) -> int:
+        x, y, line = rect.x(), rect.y(), 0
+        for item in self._items:
+            if item.isEmpty():
+                continue
+            size = item.sizeHint()
+            if x > rect.x() and x + size.width() > rect.right() + 1:
+                x, y, line = rect.x(), y + line + self.spacing(), 0
+            if move:
+                item.setGeometry(QRect(QPoint(x, y), size))
+            x += size.width() + self.spacing()
+            line = max(line, size.height())
+        return y + line - rect.y()
 
 
 def footer(*buttons: QWidget) -> QHBoxLayout:

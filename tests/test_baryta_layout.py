@@ -48,11 +48,32 @@ def _sheet(window: QWidget) -> tuple[Sheet, Pages]:
 
 
 def clipped(root: QWidget) -> list[str]:
-    """Kit controls under *root* drawn narrower than their text asks."""
-    found = []
+    """Kit controls under *root* drawn narrower than their text asks, and visible widgets of one layout that overlap."""
+    found = overlapping(root)
     for widget in root.findChildren(QWidget):
         if isinstance(widget, (Pill, Fold, Switch)) and widget.isVisible() and widget.width() < widget.sizeHint().width():
             found.append(f"{type(widget).__name__} {widget.text()!r}: {widget.width()} < {widget.sizeHint().width()}")
+    return found
+
+
+def overlapping(root: QWidget) -> list[str]:
+    """Items of one row or column layout, widgets or nested rows, drawn over each other; grids and stacks may overlay on purpose."""
+    from PyQt6.QtWidgets import QBoxLayout
+
+    from negpy.desktop.baryta.kit import PillRow
+
+    found = []
+    # QWidget.layout(w): some NegPy widgets shadow .layout with an attribute.
+    for widget in [root, *root.findChildren(QWidget)]:
+        layout = QWidget.layout(widget)
+        if not isinstance(layout, (QBoxLayout, PillRow)) or not widget.isVisible():
+            continue
+        items = [layout.itemAt(i) for i in range(layout.count())]
+        shown = [it for it in items if not it.isEmpty() and (it.widget() is None or it.widget().isVisible())]
+        for i, a in enumerate(shown):
+            for b in shown[i + 1 :]:
+                if a.geometry().intersects(b.geometry()) and not a.geometry().isEmpty() and not b.geometry().isEmpty():
+                    found.append(f"two rows overlap in {type(widget).__name__}: {a.geometry().getRect()} and {b.geometry().getRect()}")
     return found
 
 
@@ -147,3 +168,19 @@ def test_import_returns_to_the_folder_height_after_a_taller_source(tmp_path):
     _settle()
     assert sheet.panel.height() == folder
     assert clipped(sheet) == []
+
+
+def test_a_pill_row_wraps_instead_of_squeezing():
+    from negpy.desktop.baryta.kit import PillRow
+
+    window = _window(1100, 720)
+    sheet, pages = _sheet(window)
+    page = QWidget()
+    page.setFixedWidth(300)
+    row = PillRow(Pill("Ovale"), Pill("Disegna a mano libera"), Pill("Sfumatura graduata"))
+    page.setLayout(row)
+    pages.addWidget(page)
+    _settle()
+    assert clipped(sheet) == []
+    assert page.height() >= 2 * tk.CONTROL_HEIGHT
+    assert row.heightForWidth(2000) == tk.CONTROL_HEIGHT

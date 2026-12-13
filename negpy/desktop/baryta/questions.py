@@ -7,10 +7,10 @@ from dataclasses import replace
 
 from PyQt6.QtCore import QPointF, QRectF, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QKeyEvent, QLinearGradient, QMouseEvent, QPainter, QPainterPath, QPen
-from PyQt6.QtWidgets import QHBoxLayout, QSizePolicy, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QSizePolicy, QVBoxLayout, QWidget
 
 from negpy.desktop.baryta import tokens as tk
-from negpy.desktop.baryta.kit import Pill, Segmented, Slider, Switch, label
+from negpy.desktop.baryta.kit import Pill, PillRow, Segmented, Slider, Switch, label
 from negpy.desktop.session import ToolMode
 from negpy.features.exposure.analysis import RING_CC_PER_UNIT
 from negpy.features.exposure.papers import effective_paper_profile
@@ -280,16 +280,11 @@ class FramingBody(QWidget):
         body = _column(self)
         self.ratio = Segmented([(ratio, tr(ratio.value) if ratio is AspectRatio.FREE else ratio.value, "") for ratio in RATIOS], small=True)
         self.ratio.setToolTip(tr("Choose the shape of the print. Free keeps the crop you draw."))
-        row = QHBoxLayout()
-        row.setSpacing(tk.SPACE_S)
         self.crop = _tool(tr("Crop"), "ph.crop", tr("Drag on the photo to draw the crop, then drag its corners to change it"))
         self.auto = Pill(tr("Auto Crop"), icon="ph.magic-wand")
         self.auto.setToolTip(tr("Find the edge of the photo inside the scan and crop to it"))
-        row.addWidget(self.crop)
-        row.addWidget(self.auto)
-        row.addStretch(1)
         body.addWidget(self.ratio)
-        body.addLayout(row)
+        body.addLayout(PillRow(self.crop, self.auto))
         body.addWidget(_hint(tr("Drag on the photo to draw the crop. Double-click inside it to keep it.")))
         self.ratio.changed.connect(lambda ratio: controller.set_crop_ratio(ratio))
         self.crop.clicked.connect(lambda on: controller.set_active_tool(ToolMode.CROP_MANUAL if on else ToolMode.NONE))
@@ -309,14 +304,10 @@ class CleanupBody(QWidget):
         body = _column(self)
         self.auto = Switch(tr("Auto Dust"))
         self.auto.setToolTip(tr("Find and remove the dust of the scan by itself."))
-        row = QHBoxLayout()
-        row.setSpacing(tk.SPACE_S)
         self.pick = _tool(tr("Remove Specks"), "ph.eraser", tr("Click a speck of dust on the photo to remove it"))
         self.clear = Pill(tr("Clear All…"))
         self.clear.setToolTip(tr("Put back every speck you removed by hand on this photo"))
-        row.addWidget(self.pick)
-        row.addWidget(self.clear)
-        row.addStretch(1)
+        row = PillRow(self.pick, self.clear)
         self.count = _hint()
         body.addWidget(self.auto)
         body.addLayout(row)
@@ -345,30 +336,23 @@ class DodgingBody(QWidget):
         super().__init__(parent)
         self.controller = controller
         body = _column(self)
-        row = QHBoxLayout()
-        row.setSpacing(tk.SPACE_S)
+        row = PillRow()
         self.tools: dict[ToolMode, Pill] = {}
         for mode, name, icon, tooltip in DODGE_TOOLS:
             button = _tool(name, icon, tooltip)
             button.clicked.connect(lambda on, m=mode: controller.set_active_tool(m if on else ToolMode.NONE))
             self.tools[mode] = button
             row.addWidget(button)
-        row.addStretch(1)
         body.addLayout(row)
         # Darkroom-signed like NegPy's Burn: positive is darker, so the inverted track grows lighter to the right.
         self.burn = Slider(tr("Burn"), "ph.sun-dim", -2.0, 2.0, step=0.05, text=lambda v: f"{v:+.2f} st".replace("-", MINUS), inverted=True)
         self.burn.setToolTip(tr("Move it right to lighten the chosen area, left to darken it."))
         body.addWidget(self.burn)
-        actions = QHBoxLayout()
-        actions.setSpacing(tk.SPACE_S)
         self.delete = Pill(tr("Delete Area…"))
         self.delete.setToolTip(tr("Delete the chosen area"))
         self.clear = Pill(tr("Clear All"))
         self.clear.setToolTip(tr("Delete every area of this photo"))
-        actions.addWidget(self.delete)
-        actions.addWidget(self.clear)
-        actions.addStretch(1)
-        body.addLayout(actions)
+        body.addLayout(PillRow(self.delete, self.clear))
         self.hint = _hint()
         body.addWidget(self.hint)
         self.burn.moved.connect(lambda v: controller.update_selected_local_mask(persist=False, readback_metrics=False, stops=v))
