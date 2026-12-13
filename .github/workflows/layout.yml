@@ -1,0 +1,63 @@
+name: Layout
+
+# Baryta's places there and back on macOS and Windows, with the layout rules checked on the real window.
+# The screenshots are an artifact of the run; a broken rule fails the job.
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - "negpy/desktop/baryta/**"
+      - "negpy/translations/**"
+      - "scripts/baryta_shots.py"
+      - "tests/test_baryta_layout.py"
+      - ".github/workflows/layout.yml"
+  workflow_dispatch:
+
+jobs:
+  shots:
+    name: Layout (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15]
+    # Lorenzo's runs go to his Mac mini (self-hosted, label baryta), as in ci.yml.
+    runs-on: ${{ matrix.os == 'macos-15' && (github.actor == 'f-loren' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON('["self-hosted","macOS","ARM64","baryta"]') || matrix.os }}
+    timeout-minutes: 45
+    env:
+      QT_QPA_PLATFORM: offscreen
+      # Draw at 2x, as a Retina screen does.
+      QT_SCALE_FACTOR: ${{ matrix.os == 'macos-15' && '2' || '1' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          enable-cache: ${{ runner.environment == 'github-hosted' }}
+          cache-dependency-glob: "uv.lock"
+
+      - run: uv python install 3.13
+
+      - working-directory: negpy_core
+        run: rustup toolchain install
+
+      - run: uv sync --group dev
+
+      - name: Layout rules
+        run: uv run pytest tests/test_baryta_layout.py -q
+
+      - name: Every place there and back
+        shell: bash
+        # A throwaway home, so the run never touches the library of the Mac mini's user.
+        run: |
+          export HOME="$RUNNER_TEMP/home" USERPROFILE="$RUNNER_TEMP/home" LOCALAPPDATA="$RUNNER_TEMP/home/AppData/Local"
+          mkdir -p "$LOCALAPPDATA"
+          status=0
+          uv run python scripts/baryta_shots.py "$RUNNER_TEMP/shots/it" --lang it || status=1
+          uv run python scripts/baryta_shots.py "$RUNNER_TEMP/shots/de" --lang de --sizes 1100x720 || status=1
+          exit $status
+
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: layout-${{ matrix.os }}
+          path: ${{ runner.temp }}/shots
