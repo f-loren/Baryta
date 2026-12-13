@@ -87,6 +87,11 @@ def main() -> int:
     import negpy.desktop.main as app_main
     from negpy.infrastructure.storage.repository import StorageRepository
 
+    if sys.platform == "darwin" and os.environ["QT_QPA_PLATFORM"] == "offscreen":
+        from negpy.desktop.view import mac_window
+
+        # It sends messages to the native window, which the offscreen platform does not create.
+        mac_window.paint_window_background = lambda _widget: None
     # CPU rendering: the same pixels on every runner, and no GPU device under the offscreen platform.
     load_override = app_main.load_override
     app_main.load_override = lambda path: dataclasses.replace(load_override(path), backend="cpu")
