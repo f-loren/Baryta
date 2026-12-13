@@ -1,0 +1,21 @@
+name: probe-win-safe
+on:
+  push:
+    branches: [claude/project-thread-c95g4a]
+    paths: [".github/workflows/probe-win-safe.yml", "scripts/probe/**"]
+jobs:
+  probe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+      - run: uv python install 3.13
+      - run: rustup toolchain install
+      - run: uv sync --group dev
+      - run: uv run --no-sync python scripts/probe/win_safe_start.py
+        timeout-minutes: 10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: ${{ runner.temp }}/*.png

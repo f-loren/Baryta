@@ -346,6 +346,10 @@ def main() -> None:
         if scale != 1.0 and "QT_SCALE_FACTOR" not in os.environ:
             os.environ["QT_SCALE_FACTOR"] = f"{scale:.2f}"
 
+        from negpy.desktop.baryta import startup_guard
+
+        safe_start, last_start_failed = startup_guard.begin()
+
         # Global attributes for Windows stability
         if sys.platform == "win32":
             QCoreApplication = getattr(sys.modules["PyQt6.QtCore"], "QCoreApplication")
@@ -377,6 +381,9 @@ def main() -> None:
         if launch.paths:
             window.open_launch_request(launch)
         window.show()
+        startup_guard.watch(app, window)
+        if safe_start:
+            window.start_safe(last_start_failed)
 
         exit_code = app.exec()
         controller.cleanup()

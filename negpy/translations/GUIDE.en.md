@@ -50,6 +50,8 @@ Press Command-K to find any command or Laboratory card by name.
 
 **Report an Issue…** saves a file with the version, your system and the log, then opens a bug form on GitHub. Drag the file into the form, with a screenshot if you want one. An error message has the same button.
 
+If Baryta takes no click or key during a start, the next start runs without the graphics card and opens this form. **Use the Graphics Card Again** in the ⋯ menu turns the graphics card back on from the next start.
+
 ## The Laboratory
 
 The Laboratory opens at the right. It holds every engine setting, also the ones Baryta does not show in Develop. A change there applies to the open photo, as in Develop. Click ⓘ on a card to read about its controls.
