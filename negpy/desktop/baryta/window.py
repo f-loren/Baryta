@@ -21,6 +21,7 @@ from negpy.desktop.baryta.kit import Pill, Toast, label
 from negpy.desktop.baryta.laboratory import Laboratory
 from negpy.desktop.baryta.provino import ALL, ContactSheetPage
 from negpy.desktop.baryta.report import ReportSheet
+from negpy.desktop.baryta import startup_guard
 from negpy.desktop.baryta.title_bar import blend_title_bar
 from negpy.desktop.view.shortcut_registry import key_for, load_bindings, load_slider_steps, set_current_bindings, set_current_slider_steps
 from negpy.desktop.view.update_notice import UpdateNotice
@@ -77,6 +78,7 @@ class BarytaWindow(QMainWindow):
         self.setWindowTitle(APP_NAME)
         self.resize(*WINDOW_SIZE)
         self._restore_checked = False
+        self._safe_start = False
         self._launch_request = None
         self._ground_icon = None
 
@@ -233,6 +235,11 @@ class BarytaWindow(QMainWindow):
                 hint=tr("A bug form on GitHub, with the log"),
                 menu=True,
             ),
+            *(
+                [Command(tr("Use the Graphics Card Again"), self._leave_safe, hint=tr("From the next start"), menu=True)]
+                if self._safe_start
+                else []
+            ),
             Command(self._update_name(), self.update_notice.check_for_updates, shortcut="check_for_updates", menu=True),
             Command(tr("About {app}…", app=APP_NAME), self.show_about, menu=True),
         ]
@@ -241,6 +248,23 @@ class BarytaWindow(QMainWindow):
         return listed + [
             Command(title, lambda c=card: self.laboratory.open_drawer(c), hint=lab) for title, card in self.laboratory.card_titles()
         ]
+
+    def start_safe(self, last_start_failed: bool) -> None:
+        """This start runs without the graphics card; after a start that took no input, the report sheet opens on it."""
+        self._safe_start = True
+        self.bind_keys()
+        if last_start_failed:
+            QTimer.singleShot(0, self._report_failed_start)
+
+    def _report_failed_start(self) -> None:
+        # One sheet at a time: a glass sheet over another shows the text under it.
+        self.import_sheet.close_sheet()
+        self.report_sheet.open_with(tr("{app} did not respond at the last start. It now starts without the graphics card.", app=APP_NAME))
+
+    def _leave_safe(self) -> None:
+        startup_guard.leave_safe()
+        self._safe_start = False
+        self.toast.show_text(tr("Restart {app} to use the graphics card.", app=APP_NAME))
 
     def _update_name(self) -> str:
         info = self.update_notice.update_info

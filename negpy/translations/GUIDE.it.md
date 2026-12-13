@@ -50,6 +50,8 @@ Premi Comando-K per cercare per nome un comando o un riquadro del Laboratorio.
 
 **Segnala un problema…** salva un file con la versione, il tuo sistema e il log, poi apre un modulo di segnalazione su GitHub. Trascina il file nel modulo, con uno screenshot se vuoi. Un messaggio d'errore ha lo stesso pulsante.
 
+Se Baryta non riceve nessun clic o tasto durante un avvio, l'avvio successivo parte senza la scheda grafica e apre questo modulo. **Usa di nuovo la scheda grafica** nel menu ⋯ riaccende la scheda grafica dal prossimo avvio.
+
 ## Il Laboratorio
 
 Il Laboratorio si apre a destra. Tiene ogni impostazione del motore, anche quelle che Sviluppa non mostra. Una modifica lì vale per la foto aperta, come in Sviluppa. Fai clic su ⓘ in un riquadro per leggere i suoi controlli.
