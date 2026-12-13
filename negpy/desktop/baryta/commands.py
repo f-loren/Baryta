@@ -132,8 +132,6 @@ class CommandPalette(Sheet):
         if self.results.count():
             self.results.setCurrentRow(0)
         self.results.setFixedHeight(max(1, min(self.results.count(), PALETTE_ROWS)) * ROW_HEIGHT)
-        if self.isVisible():
-            self.place()
 
     def _run_current(self) -> None:
         item = self.results.currentItem()

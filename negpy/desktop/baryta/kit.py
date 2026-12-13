@@ -3,11 +3,12 @@
 Each one paints itself from ``tokens`` so NegPy's app stylesheet never reaches it.
 """
 
+import math
 from typing import Optional
 
 import qtawesome as qta
-from PyQt6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QRectF, QSize, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QFontMetrics, QKeyEvent, QMouseEvent, QPainter, QPainterPath, QPen
+from PyQt6.QtCore import QEasingCurve, QEvent, QPoint, QPropertyAnimation, QRectF, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QColor, QFontMetrics, QFontMetricsF, QKeyEvent, QMouseEvent, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import (
     QAbstractButton,
     QButtonGroup,
@@ -33,7 +34,12 @@ def icon_pixmap(name: str, color: QColor, size: int = tk.ICON_SIZE):
     return qta.icon(name, color=color).pixmap(QSize(size, size))
 
 
-# A box measured with whole-pixel metrics: a Retina screen draws the text a fraction wider, so nothing clips it.
+def text_width(text: str, size: int = tk.FONT_BASE, bold: bool = False) -> int:
+    """The width every kit control sizes and lays out *text* with: the fractional advance rounded up, plus a pixel."""
+    return math.ceil(QFontMetricsF(tk.font(size, bold)).horizontalAdvance(text)) + 1 if text else 0
+
+
+# Text is drawn in a box from text_width; a Retina rasterizer can still spill a fraction past it, so nothing clips it.
 TIGHT = Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextDontClip | Qt.TextFlag.TextSingleLine
 
 
@@ -78,12 +84,11 @@ class Pill(QAbstractButton):
     def sizeHint(self) -> QSize:  # noqa: N802
         if not self.text():
             return QSize(self._height, self._height)
-        fm = QFontMetrics(tk.font(tk.FONT_BASE, True))
-        width = fm.horizontalAdvance(self.text())
+        width = text_width(self.text(), bold=True)
         if self._icon:
             width += tk.ICON_SIZE + ICON_GAP
         if self._key:
-            width += ICON_GAP // 2 + QFontMetrics(tk.font(tk.FONT_CAPTION, True)).horizontalAdvance(self._key)
+            width += ICON_GAP // 2 + text_width(self._key, tk.FONT_CAPTION, True)
         pad = FLAT_PAD_X if self._kind == "flat" else PAD_X
         return QSize(width + 2 * pad, self._height)
 
@@ -126,10 +131,9 @@ class Pill(QAbstractButton):
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRoundedRect(rect.adjusted(1, 1, -1, -1), radius - 1, radius - 1)
         text_font = tk.font(tk.FONT_BASE, self._bold())
-        fm = QFontMetrics(text_font)
-        content = fm.horizontalAdvance(self.text())
+        content = text_width(self.text(), bold=self._bold())
         key_font = tk.font(tk.FONT_CAPTION, True)
-        key_w = QFontMetrics(key_font).horizontalAdvance(self._key) + ICON_GAP // 2 if self._key and self.text() else 0
+        key_w = text_width(self._key, tk.FONT_CAPTION, True) + ICON_GAP // 2 if self._key and self.text() else 0
         icon_w = tk.ICON_SIZE + (ICON_GAP if self.text() else 0) if self._icon else 0
         x = (rect.width() - content - key_w - icon_w) / 2
         if self._icon:
@@ -139,7 +143,7 @@ class Pill(QAbstractButton):
         if self.text():
             p.setPen(ink)
             p.setFont(text_font)
-            p.drawText(QRectF(x, 0, content + 1, rect.height()), TIGHT, self.text())
+            p.drawText(QRectF(x, 0, content, rect.height()), TIGHT, self.text())
             x += content
         if key_w:
             p.setPen(ink if self._kind == "primary" else tk.T.ink3)
@@ -494,8 +498,8 @@ class Slider(QWidget):
             x = tk.SLIDER_ICON_SIZE + ICON_GAP
         p.setFont(tk.font())
         p.setPen(t.ink)
-        name_w = fm.horizontalAdvance(self._name)
-        p.drawText(QRectF(x, 0, name_w + 1, line), TIGHT, self._name)
+        name_w = text_width(self._name)
+        p.drawText(QRectF(x, 0, name_w, line), TIGHT, self._name)
         if self.edited():
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(t.accent)
@@ -555,7 +559,8 @@ class Fold(QAbstractButton):
         self.content.setVisible(visible and self.isChecked())
 
     def sizeHint(self) -> QSize:  # noqa: N802
-        return QSize(tk.FIELD_LABEL_WIDTH, tk.FOLD_HEIGHT)
+        name = text_width(self.text(), bold=True) + 2 * tk.SPACE_M + tk.SPACE_S + tk.FOLD_ICON_SIZE
+        return QSize(max(tk.FIELD_LABEL_WIDTH, name), tk.FOLD_HEIGHT)
 
     def paintEvent(self, event) -> None:  # noqa: N802
         p = QPainter(self)
@@ -571,10 +576,10 @@ class Fold(QAbstractButton):
         chevron = tk.FOLD_ICON_SIZE
         x, right = tk.SPACE_M, rect.width() - tk.SPACE_M - chevron
         name_font = tk.font(tk.FONT_BASE, True)
-        name_w = QFontMetrics(name_font).horizontalAdvance(self.text())
+        name_w = text_width(self.text(), bold=True)
         p.setFont(name_font)
         p.setPen(tk.T.ink)
-        p.drawText(QRectF(x, 0, name_w + 1, rect.height()), TIGHT, self.text())
+        p.drawText(QRectF(x, 0, name_w, rect.height()), TIGHT, self.text())
         x += name_w + tk.SPACE_S
         p.setFont(tk.font(tk.FONT_CAPTION))
         p.setPen(tk.T.ink3)
@@ -601,10 +606,39 @@ class Entry(QLineEdit):
         )
 
 
+class Pages(QWidget):
+    """Pages shown one at a time, sized by the page in front.
+
+    QStackedWidget asks for its largest page, height-for-width included, so a sheet keeps the height of a page it no longer shows.
+    """
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._column = QVBoxLayout(self)
+        self._column.setContentsMargins(0, 0, 0, 0)
+        self._current: Optional[QWidget] = None
+
+    def addWidget(self, page: QWidget) -> None:  # noqa: N802
+        page.setVisible(self._current is None)
+        self._current = self._current or page
+        self._column.addWidget(page)
+
+    def setCurrentWidget(self, page: QWidget) -> None:  # noqa: N802
+        self._current = page
+        for i in range(self._column.count()):
+            widget = self._column.itemAt(i).widget()
+            widget.setVisible(widget is page)
+
+    def currentWidget(self) -> Optional[QWidget]:  # noqa: N802
+        return self._current
+
+
 class Sheet(QWidget):
     """The veil over the window and one ``Glass`` sheet on it, centered near the top.
 
     The veil takes every click, so nothing behind it does; Esc calls ``close_sheet``.
+    The sheet is as tall as its content asks, at most the window less a margin, and follows
+    every change of the content by itself: a subclass never calls ``place``.
     """
 
     shown = pyqtSignal(bool)
@@ -617,7 +651,13 @@ class Sheet(QWidget):
         self.column = QVBoxLayout(self.panel)
         self.column.setContentsMargins(tk.SHEET_PAD, tk.SHEET_PAD, tk.SHEET_PAD, tk.SHEET_PAD)
         self.column.setSpacing(tk.SPACE_L)
+        self.panel.installEventFilter(self)
         self.hide()
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802
+        if watched is self.panel and event.type() == QEvent.Type.LayoutRequest and self.isVisible():
+            self.place()
+        return False
 
     def open_sheet(self) -> None:
         self.setGeometry(self.parentWidget().rect())
@@ -629,13 +669,15 @@ class Sheet(QWidget):
         self.hide()
 
     def sheet_height(self) -> int:
+        """The height the content asks for."""
         return self.panel.sizeHint().height()
 
     def place(self) -> None:
         self.panel.setMinimumHeight(0)
         self.panel.setMaximumHeight(16777215)
-        height = self.sheet_height()
-        self.panel.setFixedHeight(height)
+        height = min(self.sheet_height(), max(0, self.height() - 2 * tk.SPACE_XL))
+        if self.panel.height() != height:
+            self.panel.setFixedHeight(height)
         self.panel.move((self.width() - self.panel.width()) // 2, min(tk.SHEET_TOP, max(tk.SPACE_XL, (self.height() - height) // 2)))
 
     def resizeEvent(self, event) -> None:  # noqa: N802
@@ -688,7 +730,7 @@ class Switch(QAbstractButton):
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
     def sizeHint(self) -> QSize:  # noqa: N802
-        return QSize(QFontMetrics(tk.font()).horizontalAdvance(self.text()) + tk.SPACE_M + tk.SWITCH_WIDTH, tk.CONTROL_HEIGHT)
+        return QSize(text_width(self.text()) + tk.SPACE_M + tk.SWITCH_WIDTH, tk.CONTROL_HEIGHT)
 
     def paintEvent(self, event) -> None:  # noqa: N802
         t = tk.T

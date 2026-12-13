@@ -65,4 +65,5 @@ class GuideSheet(Sheet):
         self.column.addLayout(footer(close))
 
     def sheet_height(self) -> int:
-        return max(0, min(GUIDE_HEIGHT, self.height() - 2 * tk.SPACE_XL))
+        # A text browser asks for no height of its own; the guide asks for a fixed one.
+        return GUIDE_HEIGHT

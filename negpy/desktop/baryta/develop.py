@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import QAbstractSlider, QApplication, QHBoxLayout, QSizePol
 
 from negpy.desktop.auto_sliders import shown_values, stored_value
 from negpy.desktop.baryta import keys, tokens as tk
-from negpy.desktop.baryta.kit import Glass, Pill, Segmented, Slider, icon_pixmap, label
+from negpy.desktop.baryta.kit import Glass, Pill, Segmented, Slider, icon_pixmap, label, text_width
 from negpy.desktop.baryta.motion import blend
 from negpy.desktop.baryta.proof import (
     DENSITY,
@@ -211,7 +211,7 @@ class QuestionCell(Pill):
         name_rect = QRectF(0, top + size, rect.width(), line)
         p.drawText(name_rect, Qt.AlignmentFlag.AlignCenter, self.question.name)
         if self.edited:
-            name_w = p.fontMetrics().horizontalAdvance(self.question.name)
+            name_w = text_width(self.question.name, tk.FONT_CAPTION, True)
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(t.accent)
             dot = tk.EDITED_DOT
@@ -372,7 +372,7 @@ def draw_tag(p: QPainter, area: QRectF, text: str) -> None:
     p.save()
     p.setFont(tk.font(tk.FONT_CAPTION, True))
     fm = p.fontMetrics()
-    w, h = fm.horizontalAdvance(text) + 2 * tk.SPACE_M, fm.height() + tk.SPACE_S
+    w, h = text_width(text, tk.FONT_CAPTION, True) + 2 * tk.SPACE_M, fm.height() + tk.SPACE_S
     tag = QRectF(area.left() + tk.SPACE_M, area.top() + tk.SPACE_M, w, h)
     p.setPen(Qt.PenStyle.NoPen)
     p.setBrush(tk.T.label)
