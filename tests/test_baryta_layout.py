@@ -70,6 +70,14 @@ def test_pages_ask_for_the_page_in_front_there_and_back():
     assert pages.heightForWidth(400) == small.heightForWidth(400)
 
 
+def test_a_first_page_never_opens_as_a_window():
+    window = _window()
+    _unused, pages = _sheet(window)
+    page = QLabel("Folder")
+    pages.addWidget(page)
+    assert not page.isWindow() and page not in QApplication.topLevelWidgets()
+
+
 def test_a_sheet_follows_its_content_both_ways_without_a_place_call():
     window = _window()
     sheet, pages = _sheet(window)

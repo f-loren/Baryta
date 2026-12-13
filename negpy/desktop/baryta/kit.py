@@ -619,9 +619,10 @@ class Pages(QWidget):
         self._current: Optional[QWidget] = None
 
     def addWidget(self, page: QWidget) -> None:  # noqa: N802
+        # Parent first: a parentless widget made visible opens as its own window.
+        self._column.addWidget(page)
         page.setVisible(self._current is None)
         self._current = self._current or page
-        self._column.addWidget(page)
 
     def setCurrentWidget(self, page: QWidget) -> None:  # noqa: N802
         self._current = page
