@@ -1,7 +1,7 @@
 """A start that never takes a click or a key makes the next start a safe one, without the graphics card.
 
 startup.json in the user folder holds two flags. `pending` is set at each start and cleared by the
-first mouse press, wheel or key press that reaches one of the app's widgets. `safe` turns the
+first mouse press, wheel or key press that reaches one of the app's widgets, or by a quit. `safe` turns the
 graphics card off and stays on until the user turns it off from the ⋯ menu.
 """
 
@@ -85,11 +85,16 @@ class InputWatch(QObject):
         super().__init__(app)
         self._app, self._path = app, path
         app.installEventFilter(self)
+        # Qt drops a close aimed at a window that a modal blocks, so a quit means the window answered.
+        app.aboutToQuit.connect(self._answered)
+
+    def _answered(self) -> None:
+        self._app.removeEventFilter(self)
+        _write(self._path, {**_read(self._path), "pending": False})
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
         if event.type() in _INPUT and isinstance(obj, QWidget):
-            self._app.removeEventFilter(self)
-            _write(self._path, {**_read(self._path), "pending": False})
+            self._answered()
             logger.info("First input reached %s", type(obj).__name__)
         return False
 

@@ -254,12 +254,12 @@ class BarytaWindow(QMainWindow):
         self._safe_start = True
         self.bind_keys()
         if last_start_failed:
-            QTimer.singleShot(
-                0,
-                lambda: self.report_sheet.open_with(
-                    tr("{app} did not respond at the last start. It now starts without the graphics card.", app=APP_NAME)
-                ),
-            )
+            QTimer.singleShot(0, self._report_failed_start)
+
+    def _report_failed_start(self) -> None:
+        # One sheet at a time: a glass sheet over another shows the text under it.
+        self.import_sheet.close_sheet()
+        self.report_sheet.open_with(tr("{app} did not respond at the last start. It now starts without the graphics card.", app=APP_NAME))
 
     def _leave_safe(self) -> None:
         startup_guard.leave_safe()

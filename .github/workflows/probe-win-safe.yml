@@ -2,7 +2,7 @@ name: probe-win-safe
 on:
   push:
     branches: [claude/project-thread-c95g4a]
-    paths: [".github/workflows/probe-win-safe.yml", "scripts/probe/**"]
+    paths: [".github/workflows/probe-win-safe.yml", "scripts/probe/**", "negpy/desktop/baryta/**"]
 jobs:
   probe:
     runs-on: windows-latest
