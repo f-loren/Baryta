@@ -47,13 +47,13 @@ jobs:
 
       - name: Every place there and back
         shell: bash
-        # A throwaway home, so the run never touches the library of the Mac mini's user.
+        # A throwaway home, so the run never touches the library of the Mac mini's user; --no-sync keeps uv on the environment built above.
         run: |
           export HOME="$RUNNER_TEMP/home" USERPROFILE="$RUNNER_TEMP/home" LOCALAPPDATA="$RUNNER_TEMP/home/AppData/Local"
           mkdir -p "$LOCALAPPDATA"
           status=0
-          uv run python scripts/baryta_shots.py "$RUNNER_TEMP/shots/it" --lang it || status=1
-          uv run python scripts/baryta_shots.py "$RUNNER_TEMP/shots/de" --lang de --sizes 1100x720 || status=1
+          uv run --no-sync python scripts/baryta_shots.py "$RUNNER_TEMP/shots/it" --lang it || status=1
+          uv run --no-sync python scripts/baryta_shots.py "$RUNNER_TEMP/shots/de" --lang de --sizes 1100x720 || status=1
           exit $status
 
       - if: always()
