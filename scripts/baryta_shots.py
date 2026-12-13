@@ -76,6 +76,7 @@ def main() -> int:
     parser.add_argument("--roll", default="")
     parser.add_argument("--before", default="")
     args = parser.parse_args()
+    sys.argv = sys.argv[:1]  # the app parses its own arguments
     os.makedirs(args.out, exist_ok=True)
     sizes = [tuple(int(v) for v in size.split("x")) for size in args.sizes.split(",")]
     roll = args.roll or synthetic_roll(os.path.join(tempfile.mkdtemp(), "roll"))
@@ -95,6 +96,7 @@ def main() -> int:
     StorageRepository.initialize = seeded
     report: list[str] = []
     failures = 0
+    ran = False
 
     def window():
         from negpy.desktop.baryta.window import BarytaWindow
@@ -112,6 +114,8 @@ def main() -> int:
         report.append(f"{os.path.basename(path)}{note}" + "".join(f"\n    FAULT {f}" for f in faults))
 
     def script() -> None:
+        nonlocal ran
+        ran = True
         try:
             w = window()
             for width, height in sizes:
@@ -181,8 +185,8 @@ def main() -> int:
         app_main.main()
     except SystemExit:
         pass
-    print("\n".join(report))
-    return 1 if failures or any(line.startswith("FAULT") for line in report) else 0
+    print("\n".join(report) if ran else "FAULT the app did not start")
+    return 1 if not ran or failures or any(line.startswith("FAULT") for line in report) else 0
 
 
 if __name__ == "__main__":
