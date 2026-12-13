@@ -24,7 +24,9 @@ jobs:
     runs-on: ${{ matrix.os == 'macos-15' && (github.actor == 'f-loren' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON('["self-hosted","macOS","ARM64","baryta"]') || matrix.os }}
     timeout-minutes: 45
     env:
-      QT_QPA_PLATFORM: offscreen
+      # Windows' own platform, for its real fonts (the offscreen one has none there); offscreen on the
+      # Mac mini, so no window opens on its screen.
+      QT_QPA_PLATFORM: ${{ matrix.os == 'windows-latest' && 'windows' || 'offscreen' }}
       # Draw at 2x, as a Retina screen does.
       QT_SCALE_FACTOR: ${{ matrix.os == 'macos-15' && '2' || '1' }}
     steps:
