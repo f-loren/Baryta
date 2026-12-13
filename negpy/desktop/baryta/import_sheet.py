@@ -288,7 +288,7 @@ class ImportSheet(Sheet):
             return
         repo = self.controller.session.repo
         repo.save_global_setting(LAST_FOLDER_KEY, path)
-        self._importing = {"new": not page.known, "rig": page.rig(), "path": path}
+        self._importing = {"new": not page.known, "rig": page.rig(), "path": path, "scans": page.scans}
         self.progress_note.setText(tr("Reading the scans…"))
         self._set_busy(True)
         self.controller.open_library_folder(path)
@@ -314,7 +314,12 @@ class ImportSheet(Sheet):
         self.finished.emit()
         if job["new"]:
             self._converting = [a["hash"] for a in self.controller.state.uploaded_files]
-            self._toast(tr("Imported: {photos}. They convert to positives now.", photos=count_of(len(self._converting), "photo")))
+            message = tr("Imported: {photos}. They convert to positives now.", photos=count_of(len(self._converting), "photo"))
+            # NegPy keys a frame by its content, so files with the same pixels open as one photo.
+            copies = job["scans"] - len(self._converting)
+            if copies > 0:
+                message += " " + tr("Identical copies left out: {photos}.", photos=count_of(copies, "photo"))
+            self._toast(message)
             self._convert()
 
     def _on_failed(self, message: str) -> None:

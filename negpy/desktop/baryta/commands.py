@@ -25,6 +25,8 @@ class Command:
     hint: str = ""
     shortcut: str = ""  # a REGISTRY action id
     menu: bool = False
+    # Starts a new group in the ⋯ menu, under a separator.
+    group: bool = False
 
     def key(self) -> str:
         return display_key(key_for(self.shortcut)) if self.shortcut else ""
@@ -54,6 +56,8 @@ def build_menu(commands: list[Command], parent) -> QMenu:
     menu.setStyleSheet(menu_style())
     for command in commands:
         if command.menu:
+            if command.group and not menu.isEmpty():
+                menu.addSeparator()
             key = command.key()
             menu.addAction(f"{command.name}\t{key}" if key else command.name, command.run)
     return menu

@@ -16,6 +16,7 @@ from negpy.desktop.baryta.export_sheet import ExportSheet
 from negpy.desktop.baryta.ground import Ground
 from negpy.desktop.baryta.guide import GuideSheet
 from negpy.desktop.baryta.import_sheet import ImportSheet
+from negpy.desktop.view.widgets.elided_label import ElidedLabel
 from negpy.desktop.baryta.kit import Pill, Toast, label
 from negpy.desktop.baryta.laboratory import Laboratory
 from negpy.desktop.baryta.provino import ALL, ContactSheetPage
@@ -45,7 +46,8 @@ class TopBar(QWidget):
         titles = QVBoxLayout()
         titles.setSpacing(0)
         titles.addStretch(1)
-        self.title = label(APP_NAME, bold=True)
+        # A long roll name ends in … instead of pushing the buttons out of the bar.
+        self.title = label(APP_NAME, bold=True, cls=ElidedLabel)
         self.subtitle = label(size=tk.FONT_CAPTION, color=tk.T.ink3)
         for widget in (self.title, self.subtitle):
             widget.setAlignment(Qt.AlignmentFlag.AlignHCenter)
@@ -221,9 +223,9 @@ class BarytaWindow(QMainWindow):
                 tr("Roll Settings…"), self.open_roll_settings, hint=tr("Film stock, camera and lens"), shortcut="roll_settings", menu=True
             ),
             Command(tr("Contact Sheet…"), controller.request_contact_sheet, shortcut="contact_sheet", menu=True),
-            Command(lab, self.laboratory.toggle, hint=tr("Every engine setting"), menu=True),
+            Command(lab, self.laboratory.toggle, hint=tr("Every engine setting"), menu=True, group=True),
             Command(tr("Find a Command…"), self.palette.open_sheet, shortcut="command_palette", menu=True),
-            Command(tr("Preferences…"), self.open_preferences, shortcut="open_preferences", menu=True),
+            Command(tr("Preferences…"), self.open_preferences, shortcut="open_preferences", menu=True, group=True),
             Command(tr("{app} Guide…", app=APP_NAME), self.guide_sheet.open_sheet, hint=tr("How {app} works", app=APP_NAME), menu=True),
             Command(
                 tr("Report an Issue…"),

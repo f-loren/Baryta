@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import QAbstractSlider, QApplication, QHBoxLayout, QSizePol
 from negpy.desktop.auto_sliders import shown_values, stored_value
 from negpy.desktop.baryta import keys, tokens as tk
 from negpy.desktop.baryta.kit import Glass, Pill, Segmented, Slider, icon_pixmap, label
+from negpy.desktop.baryta.motion import blend
 from negpy.desktop.baryta.proof import (
     DENSITY,
     GRADE,
@@ -191,9 +192,10 @@ class QuestionCell(Pill):
         if not self.isEnabled():
             p.setOpacity(0.4)
         rect = QRectF(self.rect())
-        if self.isChecked() or (self.underMouse() and self.isEnabled()):
+        fill = t.sel if self.isChecked() else blend(None, t.ctl, self._hover.value if self.isEnabled() else 0.0)
+        if fill is not None:
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(t.sel if self.isChecked() else t.ctl)
+            p.setBrush(fill)
             p.drawRoundedRect(rect, tk.RADIUS_QUESTION, tk.RADIUS_QUESTION)
         if self.hasFocus():
             p.setPen(QPen(t.ring, 2))
@@ -246,6 +248,14 @@ class QuestionBar(Glass):
         row.addSpacing(tk.SPACE_S)
         self.next = Pill(tr("Next"), kind="primary")
         self.next.setToolTip(tr("Go to the next question, then to the next photo"))
+        # As wide as its longest label, so the bar does not shift sideways from one question to the next.
+        labels = [tr("Next"), tr("Next: photo {n}", n=888)] + [tr("Next: {step}", step=q.name) for q in questions]
+        widths = []
+        for text in labels:
+            self.next.setText(text)
+            widths.append(self.next.sizeHint().width())
+        self.next.setText(tr("Next"))
+        self.next.setFixedWidth(max(widths))
         row.addWidget(self.next)
 
     def open(self, key: str) -> None:

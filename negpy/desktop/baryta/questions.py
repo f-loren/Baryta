@@ -390,8 +390,10 @@ class DodgingBody(QWidget):
         self.burn.set_value(masks[chosen].stops if chosen >= 0 else 0.0, 0.0)
         self.delete.setEnabled(chosen >= 0)
         self.clear.setEnabled(bool(masks))
+        # With no area the panel's own help line already says what to do.
+        self.hint.setVisible(bool(masks))
         if not masks:
-            self.hint.setText(tr("Draw an area on the photo, then move Burn."))
+            self.hint.setText("")
         elif chosen < 0:
             self.hint.setText(tr("Click an area on the photo to choose it."))
         else:

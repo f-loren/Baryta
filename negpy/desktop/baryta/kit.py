@@ -6,11 +6,22 @@ Each one paints itself from ``tokens`` so NegPy's app stylesheet never reaches i
 from typing import Optional
 
 import qtawesome as qta
-from PyQt6.QtCore import QRectF, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QFontMetrics, QKeyEvent, QMouseEvent, QPainter, QPainterPath, QPen
-from PyQt6.QtWidgets import QAbstractButton, QButtonGroup, QHBoxLayout, QLabel, QLineEdit, QSizePolicy, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QAbstractButton,
+    QButtonGroup,
+    QGraphicsOpacityEffect,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QSizePolicy,
+    QVBoxLayout,
+    QWidget,
+)
 
 from negpy.desktop.baryta import tokens as tk
+from negpy.desktop.baryta.motion import HoverFade, blend, duration, reduce_motion
 from negpy.kernel.system.i18n import tr
 
 PAD_X = 14
@@ -50,6 +61,7 @@ class Pill(QAbstractButton):
         self.setAttribute(Qt.WidgetAttribute.WA_Hover)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self._height = tk.CONTROL_HEIGHT
+        self._hover = HoverFade(self)
 
     def set_icon(self, icon: str) -> None:
         self._icon = icon
@@ -75,10 +87,16 @@ class Pill(QAbstractButton):
         pad = FLAT_PAD_X if self._kind == "flat" else PAD_X
         return QSize(width + 2 * pad, self._height)
 
-    def _colors(self) -> tuple[Optional[QColor], QColor]:
-        hover = self.underMouse() and self.isEnabled()
+    def _colors(self, hover: Optional[bool] = None) -> tuple[Optional[QColor], QColor]:
+        hover = (self.underMouse() if hover is None else hover) and self.isEnabled()
         t = tk.T
+        # Pressed shows on the press, before the release that runs the action.
+        if self.isDown() and self._kind != "segment":
+            return (t.accent if self._kind == "primary" else t.sel), (t.on_accent if self._kind == "primary" else t.ink)
         if self._kind == "primary":
+            if not self.isEnabled():
+                # A waiting primary takes the gray of a pill: amber faded to 40% reads as brown, not as off.
+                return t.ctl, t.ink
             return (t.accenth if hover else t.accent), t.on_accent
         if self._kind == "flat":
             return None, (t.ink if hover else t.ink2)
@@ -95,7 +113,8 @@ class Pill(QAbstractButton):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         if not self.isEnabled():
             p.setOpacity(0.4)
-        fill, ink = self._colors()
+        (rest_fill, rest_ink), (hover_fill, hover_ink) = self._colors(False), self._colors(True)
+        fill, ink = blend(rest_fill, hover_fill, self._hover.value), blend(rest_ink, hover_ink, self._hover.value)
         rect = QRectF(self.rect())
         radius = rect.height() / 2
         if fill is not None:
@@ -220,8 +239,8 @@ class Glass(QWidget):
         p.end()
 
 
-def label(text: str = "", *, size: int = tk.FONT_BASE, bold: bool = False, color: Optional[QColor] = None) -> QLabel:
-    widget = QLabel(text)
+def label(text: str = "", *, size: int = tk.FONT_BASE, bold: bool = False, color: Optional[QColor] = None, cls: type = QLabel) -> QLabel:
+    widget = cls(text)
     widget.setFont(tk.font(size, bold))
     # In the sheet as well as setFont: NegPy's app stylesheet sizes every QLabel otherwise.
     weight = 600 if bold else 400
@@ -241,18 +260,44 @@ class Toast(Glass):
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
         self._timer.setInterval(tk.TOAST_MS)
-        self._timer.timeout.connect(self.hide)
+        self._timer.timeout.connect(self._leave)
         self._text.setAccessibleName(tr("Status"))
+        self._fade = QGraphicsOpacityEffect(self)
+        self.setGraphicsEffect(self._fade)
+        self._opacity = QPropertyAnimation(self._fade, b"opacity", self)
+        self._rise = QPropertyAnimation(self, b"pos", self)
+        for animation in (self._opacity, self._rise):
+            animation.setDuration(duration(tk.TOAST_FADE_MS))
+            animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._opacity.finished.connect(lambda: self._fade.opacity() == 0 and self.hide())
         self.hide()
 
     def show_text(self, text: str) -> None:
         self._text.setText(text)
         self.adjustSize()
         parent = self.parentWidget()
-        self.move((parent.width() - self.width()) // 2, tk.TOP_BAR_HEIGHT + tk.SPACE_M)
+        end = QPoint((parent.width() - self.width()) // 2, tk.TOP_BAR_HEIGHT + tk.SPACE_M)
         self.raise_()
-        self.show()
+        # A toast already showing changes its words in place; a new one fades in and rises 8 px.
+        if not self.isVisible():
+            self.move(end + QPoint(0, 0 if reduce_motion() else tk.SPACE_S))
+            self._fade.setOpacity(0.0)
+            self.show()
+        self._rise.stop()
+        self._rise.setStartValue(self.pos())
+        self._rise.setEndValue(end)
+        self._rise.start()
+        self._animate_to(1.0)
         self._timer.start()
+
+    def _leave(self) -> None:
+        self._animate_to(0.0)
+
+    def _animate_to(self, opacity: float) -> None:
+        self._opacity.stop()
+        self._opacity.setStartValue(self._fade.opacity())
+        self._opacity.setEndValue(opacity)
+        self._opacity.start()
 
 
 class Field(QWidget):
@@ -439,6 +484,8 @@ class Slider(QWidget):
         t = tk.T
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if not self.isEnabled():
+            p.setOpacity(0.4)
         fm = QFontMetrics(tk.font())
         line = fm.height()
         x = 0.0
@@ -498,6 +545,7 @@ class Fold(QAbstractButton):
         self.setAttribute(Qt.WidgetAttribute.WA_Hover)
         self.setFixedHeight(tk.FOLD_HEIGHT)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self._hover = HoverFade(self)
         content.setVisible(False)
         self.toggled.connect(content.setVisible)
 
@@ -514,7 +562,7 @@ class Fold(QAbstractButton):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = QRectF(self.rect())
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(tk.T.ctlh if self.underMouse() else tk.T.ctl)
+        p.setBrush(blend(tk.T.ctl, tk.T.ctlh, self._hover.value))
         p.drawRoundedRect(rect, tk.RADIUS_FIELD, tk.RADIUS_FIELD)
         if focus_ring(self):
             p.setPen(QPen(tk.T.ring, 2))

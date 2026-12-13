@@ -153,6 +153,7 @@ SHEET_PAD = SPACE_XL
 FIELD_LABEL_WIDTH = 110
 PROGRESS_HEIGHT = 6
 TOAST_MS = 2600
+TOAST_FADE_MS = 200
 
 
 # The histogram keeps NegPy's channel colors (theme.channel_*_text), the tier that reads on a dark well.

@@ -44,8 +44,9 @@ QPushButton {{ background: {c(t.ctl)}; color: {c(t.ink)}; border: none; border-r
 QPushButton:hover {{ background: {c(t.ctlh)}; }}
 QPushButton:checked {{ background: {c(t.sel)}; font-weight: 600; }}
 QPushButton:disabled {{ color: {c(t.ink3)}; }}
-QPushButton[primary="true"] {{ background: {c(t.accent)}; color: {c(t.on_accent)}; font-weight: 600; }}
-QPushButton[primary="true"]:hover {{ background: {c(t.accenth)}; }}
+/* Amber is only for Baryta's own steps (Next, Develop, Export): a NegPy default button takes the selection gray. */
+QPushButton[primary="true"] {{ background: {c(t.sel)}; color: {c(t.ink)}; font-weight: 600; }}
+QPushButton[primary="true"]:hover {{ background: {c(t.ctlh)}; }}
 QPushButton#collapsible_reset_btn {{ background: transparent; padding: 0px; border-radius: 3px; }}
 QPushButton#collapsible_reset_btn:hover {{ background: {c(t.ctlh)}; }}
 QPushButton::menu-indicator {{ image: none; width: 0px; }}
@@ -331,6 +332,8 @@ def dress_cards(root: QWidget) -> None:
             f"color: {tk.css(tk.T.ink)}; background: transparent; font-size: {tk.FONT_BASE}px; font-weight: 600;"
         )
         card.content_layout.setContentsMargins(0, tk.SPACE_M, 0, tk.SPACE_L)
+        for button in card.toggle_button.findChildren(QPushButton):
+            button.setIconSize(QSize(tk.FOLD_ICON_SIZE, tk.FOLD_ICON_SIZE))
     for button in root.findChildren(FoldButton):
         button.setText(sentence_case(button.text(), nouns_capitalized=german))
         button._font = tk.font(tk.FONT_BASE, True)
