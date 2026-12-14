@@ -654,3 +654,20 @@ def test_a_negpy_default_button_is_never_amber():
 
     primary = re.search(r'QPushButton\[primary="true"\] \{\{?([^}]*)\}', sheet_qss()).group(1)
     assert tk.css(tk.T.accent) not in primary
+
+
+def test_develop_keeps_no_native_window_on_windows(qapp, monkeypatch):
+    """A native window under a sheet takes its clicks on Windows, so nothing in Develop is native."""
+    from unittest.mock import MagicMock
+
+    from PyQt6.QtWidgets import QWidget
+
+    from negpy.desktop.baryta.develop import DevelopPage
+    from negpy.desktop.session import AppState
+    from negpy.desktop.view.canvas import widget as canvas_widget
+
+    monkeypatch.setattr(canvas_widget.sys, "platform", "win32")
+    controller = MagicMock()
+    controller.state = AppState()
+    page = DevelopPage(controller, lambda text: None)
+    assert not [w for w in [page, *page.findChildren(QWidget)] if w.testAttribute(Qt.WidgetAttribute.WA_NativeWindow)]

@@ -543,6 +543,9 @@ class DevelopPage(QWidget):
         self.top_bar = DevelopBar(controller)
 
         self.canvas = ImageCanvas(controller.state)
+        # NegPy makes the canvas native on Windows, which makes every ancestor native too: those
+        # windows then take the clicks aimed at the sheets and the Laboratory drawn over them.
+        self.canvas.setAttribute(Qt.WidgetAttribute.WA_NativeWindow, False)
         controller.register_canvas(self.canvas)
         self.canvas.set_controller(controller)
         stage = tk.T.stage
