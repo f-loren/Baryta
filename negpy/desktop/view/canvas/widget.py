@@ -152,9 +152,8 @@ class ImageCanvas(QWidget):
         self._pinch_accum = 0.0
         self.setMouseTracking(True)
 
-        # Never a native window: a native canvas makes its ancestors native, and on Windows those
-        # take the clicks aimed at the sheets drawn over them.
         if sys.platform == "win32":
+            self.setAttribute(Qt.WidgetAttribute.WA_NativeWindow)
             self.setAttribute(Qt.WidgetAttribute.WA_StaticContents, False)
             self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
         else:
