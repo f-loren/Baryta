@@ -13,10 +13,10 @@ from PyQt6.QtWidgets import QFileDialog, QScrollArea, QVBoxLayout, QWidget
 from negpy.desktop.baryta import tokens as tk
 from negpy.desktop.baryta.dress import dress
 from negpy.desktop.baryta.kit import Field, Fold, Pages, Pill, Progress, Segmented, Sheet, field_row, footer, label
-from negpy.features.process.models import scan_setup_rig
+from negpy.kernel.system.brand import IMPORT_CAPTURE_KEY
 from negpy.kernel.system.i18n import tr
 from negpy.kernel.system.text import count_of
-from negpy.services.assets import rolls
+from negpy.services.assets import rolls, scan_setup
 from negpy.services.assets.library import folder_counts
 
 FOLDER, SCANNER, CAMERA = "folder", "scanner", "camera"
@@ -47,18 +47,16 @@ class FolderPage(QWidget):
         self.choose = Pill(tr("Choose…"))
         self.choose.setToolTip(tr("Choose the folder that holds the scans of one roll"))
         column.addLayout(field_row(tr("Folder"), self.folder, self.choose))
-        capture, light = scan_setup_rig(repo.get_global_setting("scan_setup"))
         self.capture = Segmented([("auto", tr("Auto"), ""), ("camera", tr("Camera"), ""), ("scanner", tr("Film Scanner"), "")])
-        self.capture.set_value(capture)
         self.capture.setToolTip(tr("What you scanned with. Auto reads it from each file."))
         column.addLayout(field_row(tr("Capture"), self.capture))
         self.light = Segmented([("white", tr("White Light"), ""), ("narrowband", tr("Narrowband Light"), "")])
-        self.light.set_value(light)
         self.light.setToolTip(tr("The light behind the negative: it sets the print stock"))
         column.addLayout(field_row(tr("Light"), self.light))
         self.note = label(size=tk.FONT_CAPTION, color=tk.T.ink3)
         self.note.setWordWrap(True)
         column.addWidget(self.note)
+        self.show_rig()
         self.choose.clicked.connect(self._choose)
         self.set_folder(repo.get_global_setting(LAST_FOLDER_KEY, "") or "")
 
@@ -83,6 +81,12 @@ class FolderPage(QWidget):
             note = tr("{photos} in this folder. The contact sheet shows them as positives.", photos=count_of(scans, "photo"))
         self.note.setText(note)
         self.chosen.emit()
+
+    def show_rig(self) -> None:
+        """Start from the last roll's rig; what the user then changes is what import applies."""
+        self.capture.set_value(self.repo.get_global_setting(IMPORT_CAPTURE_KEY, "auto"))
+        self.light.set_value(scan_setup.default_light(self.repo))
+        self.shown_rig = self.rig()
 
     def rig(self) -> tuple[str, str]:
         return str(self.capture.value()), str(self.light.value())
@@ -206,6 +210,7 @@ class ImportSheet(Sheet):
         self.folder_page.set_folder(
             self.folder_page.folder.text() or self.controller.session.repo.get_global_setting(LAST_FOLDER_KEY, "") or ""
         )
+        self.folder_page.show_rig()
         super().open_sheet()
         (self.go if self.go.isEnabled() else self.folder_page.choose).setFocus()
 
@@ -282,7 +287,14 @@ class ImportSheet(Sheet):
             return
         repo = self.controller.session.repo
         repo.save_global_setting(LAST_FOLDER_KEY, path)
-        self._importing = {"new": not page.known, "rig": page.rig(), "path": path, "scans": page.scans}
+        capture, light = page.rig()
+        repo.save_global_setting(IMPORT_CAPTURE_KEY, capture)
+        # None leaves each scan its own: NegPy reads the capture from the file and starts a new scan on the last light.
+        rig = (
+            capture if capture != "auto" and (not page.known or capture != page.shown_rig[0]) else None,
+            light if light != page.shown_rig[1] else None,
+        )
+        self._importing = {"new": not page.known, "rig": rig, "path": path, "scans": page.scans}
         self.progress_note.setText(tr("Reading the scans…"))
         self._set_busy(True)
         self.controller.open_library_folder(path)
@@ -299,10 +311,14 @@ class ImportSheet(Sheet):
         if assets and not any(os.path.normcase(os.path.dirname(a.get("path", ""))) == folder for a in assets):
             return  # another load, such as a scan or the last session, finished first
         job, self._importing = self._importing, None
-        capture, light = job["rig"]
-        if (capture, light) != scan_setup_rig(self.controller.session.repo.get_global_setting("scan_setup")):
-            # After the load: the setup rewrites the open session's frames, which are now this roll's.
-            self.controller.apply_scan_setup(capture, light)
+        state = self.controller.state
+        if any(job["rig"]) and state.uploaded_files:
+            # NegPy sets up the selected frames, and a rig is the whole roll's.
+            selected, state.selected_indices = state.selected_indices, list(range(len(state.uploaded_files)))
+            try:
+                self.controller.apply_scan_setup(*job["rig"])
+            finally:
+                state.selected_indices = selected
         self._set_busy(False)
         self.hide()
         self.finished.emit()

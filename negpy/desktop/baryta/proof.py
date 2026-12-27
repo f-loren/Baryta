@@ -120,6 +120,9 @@ class ProofPrinter(QObject):
         self._pending = self._key
         self._in_flight += 1
         cam_xyz, camera_wb = self.controller._effective_cam_xyz()
+        # As NegPy's own strip does: the bands render into the texture that holds the photo on screen.
+        self.controller._pool_overwrites += 1
+        self.controller._shared_texture_taken()
         self.controller.strip_requested.emit(
             TestStripTask(
                 buffer=state.preview_raw,

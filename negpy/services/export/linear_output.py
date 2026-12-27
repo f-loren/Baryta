@@ -28,6 +28,7 @@ from negpy.features.geometry.logic import apply_radial_distortion
 from negpy.features.geometry.models import GeometryConfig
 from negpy.features.lens.logic import apply_lens
 from negpy.features.lens.models import LensCorrections, LensMetadata
+from negpy.features.process.logic import triplet_demosaic
 from negpy.features.process.models import DemosaicMode, ProcessConfig, SensorUnmix
 from negpy.features.process.sensor import apply_sensor_correction
 from negpy.features.hdr.logic import merge_bracket
@@ -36,7 +37,9 @@ from negpy.features.rgbscan.logic import merge_rgb_triplet
 from negpy.features.rgbscan.models import RgbScanConfig, is_rgb_triplet
 from negpy.features.stitch.logic import stitch_composite
 from negpy.features.stitch.models import StitchConfig, stitch_has_triplets
+from negpy.infrastructure.loaders.ahd import postprocess_f32
 from negpy.infrastructure.loaders.constants import SUPPORTED_JPEG_EXTENSIONS, SUPPORTED_RAW_EXTENSIONS, SUPPORTED_TIFF_EXTENSIONS
+from negpy.infrastructure.loaders.arq import ArqRaw, is_arq
 from negpy.infrastructure.loaders.lens_metadata import bind_decode, read_lens_metadata
 from negpy.infrastructure.loaders.helpers import NonStandardFileWrapper, read_orientation, resolve_demosaic
 from negpy.infrastructure.loaders.pakon_loader import PakonLoader
@@ -50,7 +53,7 @@ from negpy.infrastructure.loaders.rawpy_loader import (
     _peek_linear_dng_rgb,
     _peek_linearraw_4ch,
 )
-from negpy.kernel.image.logic import _to_uint16_jit, apply_exif_orientation, apply_geometry_orientation, ensure_rgb, uint16_to_float32
+from negpy.kernel.image.logic import _to_uint16_jit, apply_exif_orientation, apply_geometry_orientation
 
 
 @dataclass(frozen=True)
@@ -649,7 +652,9 @@ def _decode_camera_raw_buffer(file_path: str, demosaic: str = DemosaicMode.AUTO)
 
     Returns (f32, camera_wb, source_meta, lens); `lens` is bound to this decode's visible area.
     """
-    raw = rawpy.imread(file_path)
+    raw: Any = rawpy.imread(file_path)
+    if is_arq(file_path):
+        raw = ArqRaw(raw)
     wb = _CameraWB(
         as_shot=tuple(raw.camera_whitebalance),  # type: ignore[arg-type]
         daylight=tuple(raw.daylight_whitebalance),  # type: ignore[arg-type]
@@ -657,7 +662,10 @@ def _decode_camera_raw_buffer(file_path: str, demosaic: str = DemosaicMode.AUTO)
     ts = raw.other.timestamp
     dt_str = ts.strftime("%Y:%m:%d %H:%M:%S") if ts else None
     algo, label = resolve_demosaic(raw, demosaic)
-    rgb = raw.postprocess(
+    lens = bind_decode(read_lens_metadata(file_path), raw)
+    f32 = postprocess_f32(
+        raw,
+        file_path,
         gamma=(1, 1),
         no_auto_bright=True,
         user_wb=[1, 1, 1, 1],
@@ -667,10 +675,7 @@ def _decode_camera_raw_buffer(file_path: str, demosaic: str = DemosaicMode.AUTO)
         user_flip=0,
         adjust_maximum_thr=0.0,
     )
-    lens = bind_decode(read_lens_metadata(file_path), raw)
     raw.close()
-    rgb = ensure_rgb(rgb)
-    f32 = uint16_to_float32(rgb)
     orientation = read_orientation(file_path)
     f32 = apply_exif_orientation(f32, orientation)
     meta = _SourceMeta(datetime=dt_str, demosaic=label)
@@ -714,6 +719,7 @@ def _decode_camera_raw_triplet(
     file_path: str, rgbscan: RgbScanConfig, demosaic: str = DemosaicMode.AUTO
 ) -> tuple[np.ndarray, None, Optional[_CameraWB], _SourceMeta]:
     """Decode three narrowband exposures and merge into one RGB buffer."""
+    demosaic = triplet_demosaic(demosaic)
     primary_f32, wb, meta, _ = _decode_camera_raw_buffer(file_path, demosaic)
     file_meta = _read_source_meta_tiff(file_path)
     merged_meta = _SourceMeta(
@@ -756,6 +762,7 @@ def _decode_stitch_part(
     wb: Optional[_CameraWB] = None
     meta = _SourceMeta()
     if is_triplet:
+        demosaic = triplet_demosaic(demosaic)
         primary_f32, wb, meta, _ = _decode_camera_raw_buffer(file_path, demosaic)
         cache: dict[str, np.ndarray] = {file_path: primary_f32}
 

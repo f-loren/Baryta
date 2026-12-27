@@ -17,6 +17,7 @@ BARYTA_DEFAULTS = {
     "section_expanded_analysis_roll": False,
     "canvas_info_level": 0,
 }
+IMPORT_CAPTURE_KEY = "baryta_import_capture"
 # Languages that join a word to the next one (no spaces, or Korean particles), so a name has no word edge.
 _JOINED = ("ja", "ko", "zh_CN")
 
@@ -36,7 +37,11 @@ def _word(term: str, edges: bool = True) -> re.Pattern:
 
 
 def seed_defaults(repo) -> None:
-    """Save BARYTA_DEFAULTS that the user has not set, so Preferences shows them and they can change."""
+    """Save BARYTA_DEFAULTS that the user has not set, so Preferences shows them and they can change. Runs before
+    NegPy's migrations: one drops the scanning setup's capture, which Import starts from."""
+    setup = repo.get_global_setting("scan_setup")
+    if isinstance(setup, dict) and setup.get("capture") and repo.get_global_setting(IMPORT_CAPTURE_KEY) is None:
+        repo.save_global_setting(IMPORT_CAPTURE_KEY, setup["capture"])
     for key, value in BARYTA_DEFAULTS.items():
         if repo.get_global_setting(key) is None:
             repo.save_global_setting(key, value)

@@ -32,7 +32,7 @@ class BarytaPreferences(PreferencesDialog):
         row = grid.rowCount()
 
         self.appearance_choice = SegmentedChoice(
-            (("fa5s.moon", tr("Night")), ("fa5s.sun", tr("Day"))),
+            (("fa5s.moon", tr("Night")), ("fa5s.sun", tr("Day (appearance)"))),
             tr("The colors of the interface, applied when NegPy starts again."),
             data=APPEARANCES,
         )
