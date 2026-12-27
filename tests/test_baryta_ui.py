@@ -789,13 +789,17 @@ def test_whole_photo_prints_again_after_a_strip_on_the_gpu(qapp, monkeypatch):
     controller.state.last_metrics = {"base_positive": SimpleNamespace(pooled=True)}
     controller._pool_overwritten.return_value = True
     printer = page.printer
+    page.photo.setCurrentWidget(page.strip_view)
     printer._overwrote, printer._in_flight = True, 1
     page._set_view(False)
     controller.request_render.assert_not_called()
     printer._in_flight = 0
     page._sync_photo()
-    page._sync_photo()
     controller.request_render.assert_called_once_with(keep_overlays=True)
+    assert page.photo.currentWidget() is page.strip_view, "the strip stays up until the photo is printed again"
+    page._sync_photo()
+    controller.request_render.assert_called_once()
+    assert page.photo.currentWidget() is page.canvas
     printer._overwrote = True
     controller._pool_overwritten.return_value = False
     page._sync_photo()

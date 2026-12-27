@@ -87,7 +87,7 @@ class ProofPrinter(QObject):
         self._pending: Optional[str] = None
         # Strips sent and not yet back: an error of any render on the worker cannot say which job failed.
         self._in_flight = 0
-        # A strip went out since the last ``photo_overwritten`` that answered for good.
+        # A strip went out since the last ``reprint``.
         self._overwrote = False
         self._image: Optional[QImage] = None
         self._image_key = ""
@@ -104,12 +104,15 @@ class ProofPrinter(QObject):
         return self._image if self.field and self._image_key == self._key else None
 
     def photo_overwritten(self) -> bool:
-        """True once when the strips are done and the photo on screen holds their last band, so it must print again."""
-        if not self._overwrote or self._in_flight:
-            return False
-        self._overwrote = False
+        """True while the photo on the canvas holds the last band of a strip, until ``reprint`` asks for it again."""
         shown = self.controller.state.canvas_value("base_positive")
-        return isinstance(shown, GPUTexture) and shown.pooled and self.controller._pool_overwritten()
+        return self._overwrote and isinstance(shown, GPUTexture) and shown.pooled and self.controller._pool_overwritten()
+
+    def reprint(self) -> None:
+        """Print the photo again, once the strips on their way are done."""
+        if not self._in_flight:
+            self._overwrote = False
+            self.controller.request_render(keep_overlays=True)
 
     def _pinned_key(self) -> str:
         state = self.controller.state
@@ -172,6 +175,7 @@ class ProofPrinter(QObject):
         # A failed strip never reports back, so nothing stays counted; the next refresh prints again.
         self._pending = None
         self._in_flight = 0
+        self.ready.emit()
 
 
 class StripView(QWidget):
