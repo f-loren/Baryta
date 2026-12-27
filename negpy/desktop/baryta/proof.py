@@ -16,6 +16,7 @@ from negpy.desktop.baryta.kit import text_width
 from negpy.desktop.converters import ImageConverter
 from negpy.features.exposure.analysis import STRIP_DENSITIES, STRIP_GRADES
 from negpy.features.exposure.papers import DEFAULT_PROFILE_KEY, PaperProfile, resolve_paper
+from negpy.infrastructure.gpu.resources import GPUTexture
 from negpy.kernel.system.config import APP_CONFIG
 from negpy.kernel.system.i18n import tr
 
@@ -86,6 +87,8 @@ class ProofPrinter(QObject):
         self._pending: Optional[str] = None
         # Strips sent and not yet back: an error of any render on the worker cannot say which job failed.
         self._in_flight = 0
+        # A strip went out since the last ``photo_overwritten`` that answered for good.
+        self._overwrote = False
         self._image: Optional[QImage] = None
         self._image_key = ""
         worker = controller.render_worker
@@ -99,6 +102,14 @@ class ProofPrinter(QObject):
     def image(self) -> Optional[QImage]:
         """The strip of the photo as it stands, or None while it prints."""
         return self._image if self.field and self._image_key == self._key else None
+
+    def photo_overwritten(self) -> bool:
+        """True once when the strips are done and the photo on screen holds their last band, so it must print again."""
+        if not self._overwrote or self._in_flight:
+            return False
+        self._overwrote = False
+        shown = self.controller.state.canvas_value("base_positive")
+        return isinstance(shown, GPUTexture) and shown.pooled and self.controller._pool_overwritten()
 
     def _pinned_key(self) -> str:
         state = self.controller.state
@@ -123,6 +134,7 @@ class ProofPrinter(QObject):
         # As NegPy's own strip does: the bands render into the texture that holds the photo on screen.
         self.controller._pool_overwrites += 1
         self.controller._shared_texture_taken()
+        self._overwrote = True
         self.controller.strip_requested.emit(
             TestStripTask(
                 buffer=state.preview_raw,

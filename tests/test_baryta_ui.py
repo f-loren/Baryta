@@ -776,3 +776,27 @@ def test_import_keeps_the_capture_a_user_had_before_each_scan_held_its_own():
     repo.store[IMPORT_CAPTURE_KEY] = "auto"
     seed_defaults(repo)
     assert repo.store[IMPORT_CAPTURE_KEY] == "auto"
+
+
+def test_whole_photo_prints_again_after_a_strip_on_the_gpu(qapp, monkeypatch):
+    """The strip renders into the texture on the canvas, which then holds its last band."""
+    from types import SimpleNamespace
+
+    from negpy.desktop.baryta import proof
+
+    monkeypatch.setattr(proof, "GPUTexture", SimpleNamespace)
+    page, controller = _develop_page()
+    controller.state.last_metrics = {"base_positive": SimpleNamespace(pooled=True)}
+    controller._pool_overwritten.return_value = True
+    printer = page.printer
+    printer._overwrote, printer._in_flight = True, 1
+    page._set_view(False)
+    controller.request_render.assert_not_called()
+    printer._in_flight = 0
+    page._sync_photo()
+    page._sync_photo()
+    controller.request_render.assert_called_once_with(keep_overlays=True)
+    printer._overwrote = True
+    controller._pool_overwritten.return_value = False
+    page._sync_photo()
+    controller.request_render.assert_called_once()

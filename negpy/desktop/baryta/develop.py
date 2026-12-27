@@ -863,6 +863,8 @@ class DevelopPage(QWidget):
         busy = state.negative_peek or state.compare_hold or self._dragging
         strip = self.strip_field() is not None and self._view_strip and not busy
         self.photo.setCurrentWidget(self.strip_view if strip else self.canvas)
+        if not strip and not busy and self.printer.photo_overwritten():
+            self.controller.request_render(keep_overlays=True)
 
     def _peek_changed(self, on: bool) -> None:
         if on:
