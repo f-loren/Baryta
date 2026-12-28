@@ -797,13 +797,15 @@ def test_whole_photo_prints_again_after_a_strip_on_the_gpu(qapp, monkeypatch):
     page._sync_photo()
     controller.request_render.assert_called_once_with(keep_overlays=True)
     assert page.photo.currentWidget() is page.strip_view, "the strip stays up until the photo is printed again"
+    drawn = []
+    monkeypatch.setattr(page.canvas, "gpu_widget", SimpleNamespace(_has_drawable_texture=lambda: True, _draw_now=lambda: drawn.append(1)))
     strip = page.strip_view.image = object()
     page._show_strip()
     assert page.photo.currentWidget() is page.strip_view and page.strip_view.image is strip, "nor does it change on the way"
     controller._pool_overwritten.return_value = False
     page._sync_photo()
     controller.request_render.assert_called_once()
-    assert page.photo.currentWidget() is page.canvas
+    assert page.photo.currentWidget() is page.canvas and drawn, "the photo is drawn before it shows"
     # A print that fails is not asked for again.
     controller._pool_overwritten.return_value = True
     printer._overwrote = True

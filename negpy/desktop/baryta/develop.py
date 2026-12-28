@@ -867,6 +867,10 @@ class DevelopPage(QWidget):
             # The strip stays up until the photo is printed again: the canvas would flash its last band.
             self.printer.reprint()
             return
+        gpu = self.canvas.gpu_widget
+        if not strip and self.photo.currentWidget() is self.strip_view and gpu is not None and gpu._has_drawable_texture():
+            # A canvas that comes back paints its last bitmap first: draw the photo it holds now.
+            gpu._draw_now()
         self.photo.setCurrentWidget(self.strip_view if strip else self.canvas)
 
     def _peek_changed(self, on: bool) -> None:
