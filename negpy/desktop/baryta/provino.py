@@ -162,9 +162,9 @@ class CellDelegate(QStyledItemDelegate):
             p.drawEllipse(badge)
             qta.icon("ph.check-bold", color=tk.T.ink).paint(p, badge.adjusted(3, 3, -3, -3))
         selected = bool(option.state & QStyle.StateFlag.State_Selected)
+        p.setBrush(Qt.BrushStyle.NoBrush)
         if selected:
             p.setPen(QPen(tk.T.ring, 2))
-            p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRoundedRect(QRectF(cell).adjusted(1, 1, -1, -1), tk.RADIUS_CELL, tk.RADIUS_CELL)
         if option.state & QStyle.StateFlag.State_HasFocus and self._sheet.hasFocus():
             halo = QPen(tk.T.ring, 3)
