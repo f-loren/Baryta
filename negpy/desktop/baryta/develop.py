@@ -769,7 +769,7 @@ class DevelopPage(QWidget):
     def _set_view(self, strip: object) -> None:
         self._view_strip = bool(strip)
         self._print_strip()
-        self._sync_photo()
+        self._show_strip()
 
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
@@ -850,7 +850,8 @@ class DevelopPage(QWidget):
 
     def _show_strip(self) -> None:
         field = self.strip_field()
-        if field is not None:
+        # The strip that covers the photo until its new print lands stays as it is.
+        if field is not None and self._view_strip:
             stored = getattr(self.controller.state.config.exposure, field)
             self.strip_view.show_strip(
                 self.printer.image(), self._strip_labels(field), nearest_band(ladder(self.controller, field), stored)
