@@ -25,6 +25,7 @@ from negpy.desktop.baryta import startup_guard
 from negpy.desktop.baryta.title_bar import blend_title_bar
 from negpy.desktop.view.shortcut_registry import key_for, load_bindings, load_slider_steps, set_current_bindings, set_current_slider_steps
 from negpy.desktop.view.update_notice import UpdateNotice
+from negpy.infrastructure.display.monitor_profile import detect_monitor_icc
 from negpy.kernel.system.brand import APP_NAME, UPSTREAM_NAME, UPSTREAM_REPO
 from negpy.kernel.system.i18n import tr
 from negpy.kernel.system.text import count_of
@@ -157,7 +158,14 @@ class BarytaWindow(QMainWindow):
         super().showEvent(event)
         if not self._restore_checked:
             self._restore_checked = True
+            # The window has a screen only once it shows.
+            self.windowHandle().screenChanged.connect(self._read_monitor_profile)
+            self._read_monitor_profile()
             QTimer.singleShot(0, self._restore)
+
+    def _read_monitor_profile(self, _screen=None) -> None:
+        """The photo on screen goes through the monitor's profile, unless the Laboratory's Export card sets another."""
+        self.controller.set_monitor_detected(detect_monitor_icc(self.screen()))
 
     def _restore(self) -> None:
         """A launch with files opens them; otherwise the last session opens."""

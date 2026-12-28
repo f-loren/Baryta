@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from PyQt6.QtCore import QModelIndex, Qt
+from PyQt6.QtCore import QModelIndex, QRect, Qt
 from PyQt6.QtGui import QColor, QImage, QStandardItem, QStandardItemModel
 
 from negpy.desktop.baryta import tokens as tk
@@ -98,6 +98,45 @@ def test_the_cells_fill_the_width_in_whole_columns(width):
     cell = sheet.cell_size().width()
     assert len(columns) > 1
     assert len(columns) * cell <= sheet.viewport().width() < (len(columns) + 1) * cell
+
+
+def test_the_focus_ring_of_a_cell_leaves_its_photo_uncovered(monkeypatch):
+    from PyQt6.QtGui import QPainter
+    from PyQt6.QtWidgets import QStyle, QStyleOptionViewItem
+
+    sheet = ContactSheet(NegativeScans())
+    sheet.setModel(_roll([""]))
+    photo = QImage(64, 64, QImage.Format.Format_RGB32)
+    photo.fill(QColor(200, 200, 200))
+    monkeypatch.setattr(sheet, "picture", lambda *_args: photo)
+    monkeypatch.setattr(sheet, "hasFocus", lambda: True)
+    option = QStyleOptionViewItem()
+    option.rect = QRect(0, 0, 240, 160)
+    option.state = QStyle.StateFlag.State_HasFocus
+    shown = QImage(240, 160, QImage.Format.Format_RGB32)
+    p = QPainter(shown)
+    sheet.itemDelegate().paint(p, option, sheet.model().index(0, 0))
+    p.end()
+    assert shown.pixelColor(120, 80) == QColor(200, 200, 200)
+
+
+def test_the_window_reads_the_profile_of_the_monitor_it_shows_on(monkeypatch):
+    from unittest.mock import MagicMock
+
+    from PyQt6.QtWidgets import QMainWindow
+
+    from negpy.desktop.baryta import window as module
+
+    monkeypatch.setattr(module, "detect_monitor_icc", lambda screen: b"icc")
+    monkeypatch.setattr(module.BarytaWindow, "__init__", lambda self: QMainWindow.__init__(self))
+    monkeypatch.setattr(module.BarytaWindow, "_restore", lambda self: None)
+    monkeypatch.setattr(module.BarytaWindow, "resizeEvent", lambda self, event: None)
+    window = module.BarytaWindow()
+    window.controller, window._restore_checked = MagicMock(), False
+    window.show()
+    window.controller.set_monitor_detected.assert_called_once_with(b"icc")
+    window.windowHandle().screenChanged.emit(window.screen())
+    assert window.controller.set_monitor_detected.call_count == 2
 
 
 def test_develop_counts_only_the_frames_that_are_not_rejected():
