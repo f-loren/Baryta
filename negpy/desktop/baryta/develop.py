@@ -1,6 +1,7 @@
 """Develop: the selection one photo at a time, each answered question by question on the photo itself."""
 
 from dataclasses import dataclass, replace
+from types import MethodType
 from typing import Callable, Optional
 
 import numpy as np
@@ -36,7 +37,7 @@ from negpy.desktop.baryta.questions import (
     has_filters,
     retouch_count,
 )
-from negpy.desktop.session import ToolMode
+from negpy.desktop.session import RETOUCH_TOOLS, ToolMode
 from negpy.desktop.settings_catalog import all_rows
 from negpy.features.exposure.analysis import output_histogram
 from negpy.features.exposure.auto_sliders import NEUTRAL
@@ -526,6 +527,11 @@ class DevelopBar(QWidget):
             row.addWidget(button)
 
 
+# shortcut: NegPy lays out the whole film under a turn or a crop in private MainWindow methods, borrowed as they are;
+# tests/test_baryta_ui.py fails when NegPy renames them.
+FILM_METHODS = ("_zoomed_in", "_film_view", "_film_now", "_on_rotation_live", "_refit_film", "_place_film", "_shown_rotation")
+
+
 class DevelopPage(QWidget):
     """The open photo on the table, its question panel and histogram beside it, the question bar under it."""
 
@@ -534,8 +540,14 @@ class DevelopPage(QWidget):
     def __init__(self, controller, toast, parent=None):
         super().__init__(parent)
         from negpy.desktop.view.canvas.widget import ImageCanvas
+        from negpy.desktop.view.main_window import MainWindow
 
+        for name in FILM_METHODS:
+            setattr(self, name, MethodType(getattr(MainWindow, name), self))
         self.controller = controller
+        self.state = controller.state
+        self._print_layout: Optional[tuple] = None
+        self._film_layout: Optional[tuple] = None
         self._toast = toast
         self.frames: list[int] = []
         self._dragging = False
@@ -605,6 +617,14 @@ class DevelopPage(QWidget):
         controller.metrics_available.connect(self._metrics)
         # Only a real render of the open photo: a remembered frame lands before its preview buffers do.
         controller.metrics_available.connect(lambda _metrics: self._print_strip())
+        controller.display_transform_changed.connect(self._display_changed)
+        controller.rotation_live.connect(self._on_rotation_live)
+        controller.rotation_live_ended.connect(self.canvas.gpu_widget.end_turn)
+        controller.film_moved.connect(self._place_film)
+        controller.zoom_changed.connect(self._refit_film)
+        controller.gpu_textures_released.connect(self.canvas.release_gpu_texture)
+        controller.compare_render_starting.connect(self.canvas.preserve_gpu_edit)
+        controller.compare_before_staged.connect(self.canvas.stage_compare_before)
         controller.compare_frame_ready.connect(self.canvas.refresh_compare)
         controller.compare_hold_changed.connect(self._before_changed)
         controller.negative_peek_changed.connect(self._peek_changed)
@@ -622,15 +642,23 @@ class DevelopPage(QWidget):
         canvas.crop_rect_changed.connect(c.handle_crop_rect_changed)
         canvas.crop_rotation_changed.connect(c.handle_crop_rotation_changed)
         canvas.crop_confirmed.connect(c.confirm_manual_crop)
+        canvas.scratch_completed.connect(c.handle_heal_stroke_completed)
         canvas.local_mask_created.connect(c.handle_local_mask_created)
         canvas.local_mask_selected.connect(c.select_local_mask)
         canvas.local_mask_edited.connect(c.handle_local_mask_edited)
         canvas.local_vertex_deleted.connect(c.delete_local_vertex)
-        c.config_updated.connect(canvas.overlay.update)
+        c.config_updated.connect(canvas.overlay.on_config_updated)
+        c.preview_load_requested.connect(lambda _path: canvas.overlay.sync_retouch_hover())
+        c.session.file_selected.connect(lambda _path: canvas.overlay.on_file_changed())
+        c.rotation_guide_requested.connect(canvas.overlay.show_rotation_grid)
+        c.rotation_guide_requested.connect(canvas.overlay.show_crop_preview)
+        c.rotation_guide_dropped.connect(canvas.overlay.hide_rotation_guides)
         c.tool_sync_requested.connect(self._tool_changed)
 
     def _tool_changed(self) -> None:
-        self.canvas.set_tool_mode(self.controller.state.active_tool)
+        self.canvas.set_tool_mode(self.state.active_tool)
+        if self.state.active_tool == ToolMode.CROP_MANUAL:
+            self._place_film()
         self._sync_photo()
         self.panel.sync()
 
@@ -722,10 +750,16 @@ class DevelopPage(QWidget):
         overlay = self.canvas.overlay
 
         def before(p: QPainter) -> None:
-            image, target = overlay._compare_before_qimage(), overlay._content_view_rect()
-            if image is not None and not target.isEmpty():
+            target = overlay._compare_hold_target_rect()
+            if target.isEmpty():
+                return
+            # On the GPU the canvas itself shows the frame before the edits; only the tag is drawn here.
+            if not overlay._gpu_compare_active():
+                image = overlay._compare_before_qimage()
+                if image is None:
+                    return
                 p.drawImage(target, image, overlay._compare_before_src(image))
-                draw_tag(p, target, tr("Before"))
+            draw_tag(p, target, tr("Before"))
 
         # shortcut: NegPy's view badges are private overlay methods, replaced on this canvas only;
         # tests/test_baryta_ui.py fails when NegPy renames them.
@@ -735,7 +769,7 @@ class DevelopPage(QWidget):
     def _set_view(self, strip: object) -> None:
         self._view_strip = bool(strip)
         self._print_strip()
-        self._sync_photo()
+        self._show_strip()
 
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
@@ -816,7 +850,8 @@ class DevelopPage(QWidget):
 
     def _show_strip(self) -> None:
         field = self.strip_field()
-        if field is not None:
+        # The strip that covers the photo until its new print lands stays as it is.
+        if field is not None and self._view_strip:
             stored = getattr(self.controller.state.config.exposure, field)
             self.strip_view.show_strip(
                 self.printer.image(), self._strip_labels(field), nearest_band(ladder(self.controller, field), stored)
@@ -828,6 +863,14 @@ class DevelopPage(QWidget):
         state = self.controller.state
         busy = state.negative_peek or state.compare_hold or self._dragging
         strip = self.strip_field() is not None and self._view_strip and not busy
+        if not strip and not busy and self.printer.photo_overwritten():
+            # The strip stays up until the photo is printed again: the canvas would flash its last band.
+            self.printer.reprint()
+            return
+        gpu = self.canvas.gpu_widget
+        if not strip and self.photo.currentWidget() is self.strip_view and gpu is not None and gpu._has_drawable_texture():
+            # A canvas that comes back paints its last bitmap first: draw the photo it holds now.
+            gpu._draw_now()
         self.photo.setCurrentWidget(self.strip_view if strip else self.canvas)
 
     def _peek_changed(self, on: bool) -> None:
@@ -839,17 +882,32 @@ class DevelopPage(QWidget):
 
     def _before_changed(self, on: bool) -> None:
         self.top_bar.compare.setChecked(on)
-        self.canvas.overlay.update()
+        self.canvas.overlay.on_compare_hold_changed()
+        self.canvas.refresh_compare()
         self._sync_photo()
 
     def _image_updated(self) -> None:
-        shown = self.controller.state.canvas_value
+        shown = self.state.canvas_value
         buffer = shown("base_positive")
+        if shown("rotation_view") and self.state.preview_raw is None:
+            return  # the source loads again, and a render follows
         if buffer is not None:
+            content_rect, film = shown("content_rect"), None
+            if shown("rotation_view") and hasattr(buffer, "width"):
+                film = self._film_now()
+            elif not shown("crop_preview_full"):
+                size = (buffer.width, buffer.height) if hasattr(buffer, "width") else buffer.shape[1::-1]
+                self._print_layout, self._film_layout = (size, content_rect or (0, 0, *size)), None
+            self.canvas.gpu_widget.set_shown_rotation(*self._shown_rotation(buffer, content_rect))
             # shortcut: the print border is laid out on CPU renders by NegPy's MainWindow only; draw it here when Finish asks.
             cs, icc, proof = self.controller.display_transform_params(splash=bool(shown("splash")), proofed=bool(shown("proof", True)))
-            self.canvas.update_buffer(buffer, cs, content_rect=shown("content_rect"), monitor_icc_bytes=icc, proof=proof)
+            self.canvas.update_buffer(buffer, cs, content_rect=content_rect, monitor_icc_bytes=icc, proof=proof, film=film)
         self._sync()
+
+    def _display_changed(self) -> None:
+        # A cleared canvas stays clear, although the state keeps the old frame.
+        if self.canvas.display_size() is not None:
+            self._image_updated()
 
     def _metrics(self, metrics: dict) -> None:
         if self.controller.state.negative_peek:
@@ -860,6 +918,25 @@ class DevelopPage(QWidget):
             source = candidate if isinstance(candidate, np.ndarray) else None
         if source is not None:
             self.histogram.set_bins(output_histogram(source))
+
+    def _repair_key(self, event) -> bool:
+        """Delete and Backspace act on the repair under the pointer, also while the Laboratory that armed the tool has focus."""
+        from negpy.desktop.view.styles.templates import is_text_input_focused
+
+        if (
+            self.state.active_tool not in RETOUCH_TOOLS
+            or event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier
+            or is_text_input_focused()
+            or QApplication.activePopupWidget() is not None
+        ):
+            return False
+        if event.key() == Qt.Key.Key_Backspace:
+            self.canvas.overlay.handle_retouch_backspace()
+        elif event.key() == Qt.Key.Key_Delete:
+            self.canvas.overlay.delete_hovered_heal()
+        else:
+            return False
+        return True
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802
         kind = event.type()
@@ -874,6 +951,8 @@ class DevelopPage(QWidget):
             return False
         if QApplication.activeWindow() is not self.window():
             return False
+        if kind == QEvent.Type.KeyPress and self._repair_key(event):
+            return True
         # Keys go to Develop only while focus is on it: a sheet or the Laboratory keeps its own.
         focus = QApplication.focusWidget()
         if (

@@ -4,6 +4,7 @@ import os
 import re
 from pathlib import Path
 
+import numpy as np
 import pytest
 from PyQt6.QtCore import QModelIndex, Qt
 from PyQt6.QtGui import QColor, QImage, QStandardItem, QStandardItemModel
@@ -159,7 +160,7 @@ def _import_sheet(repo):
         def __init__(self):
             super().__init__()
             self.session = SimpleNamespace(repo=repo)
-            self.state = SimpleNamespace(uploaded_files=[])
+            self.state = SimpleNamespace(uploaded_files=[], selected_indices=[0])
             self.discovery_worker = Worker()
             self._thumbnail_queue_active = False
             self.opened, self.rigs, self.refreshed = [], [], []
@@ -168,7 +169,7 @@ def _import_sheet(repo):
             self.opened.append(path)
 
         def apply_scan_setup(self, capture, light):
-            self.rigs.append((capture, light))
+            self.rigs.append((capture, light, list(self.state.selected_indices)))
 
         def refresh_thumbnails_for(self, hashes):
             self.refreshed.append(hashes)
@@ -204,7 +205,7 @@ def test_import_names_the_scans_or_reopens_a_known_roll(tmp_path):
 
 
 def test_a_new_roll_imports_takes_its_rig_after_the_load_and_converts(tmp_path):
-    repo = _Repo({"scan_setup": {"capture": "auto", "light": "white"}})
+    repo = _Repo({"scan_setup": {"light": "white"}})
     sheet, controller, toasts, _window = _import_sheet(repo)
     sheet.open_sheet()
     sheet.folder_page.set_folder(_scans(tmp_path / "roll", 2))
@@ -218,7 +219,8 @@ def test_a_new_roll_imports_takes_its_rig_after_the_load_and_converts(tmp_path):
     controller._thumbnail_queue_active = True
     controller.state.uploaded_files = [{"hash": "a"}, {"hash": "b"}]
     controller.discovery_worker.finished.emit([{"path": os.path.join(controller.opened[0], "f0.tif")}])
-    assert controller.rigs == [("auto", "narrowband")] and sheet.isHidden() and toasts
+    assert controller.rigs == [(None, "narrowband", [0, 1])] and sheet.isHidden() and toasts
+    assert controller.state.selected_indices == [0], "the roll opens with its first photo selected, not all of them"
     assert not controller.refreshed
     controller._thumbnail_queue_active = False
     controller.thumbnail_activity_changed.emit("")
@@ -237,6 +239,21 @@ def test_a_known_roll_opens_without_converting_again(tmp_path):
     controller.discovery_worker.finished.emit([])
     controller.thumbnail_activity_changed.emit("")
     assert not controller.refreshed and not controller.rigs
+
+
+def test_a_remembered_scanner_sets_up_new_rolls_and_leaves_known_ones(tmp_path):
+    from negpy.services.assets.rolls import ROLLS_KEY
+
+    new, known = _scans(tmp_path / "new", 1), _scans(tmp_path / "known", 1)
+    repo = _Repo({"baryta_import_capture": "scanner", ROLLS_KEY: {"r1": {"kind": "folder", "folder_path": known}}})
+    for folder, rigs in ((new, [("scanner", None, [0])]), (known, [])):
+        sheet, controller, _toasts, _window = _import_sheet(repo)
+        sheet.open_sheet()
+        sheet.folder_page.set_folder(folder)
+        sheet.start_import()
+        controller.state.uploaded_files = [{"hash": "a"}]
+        controller.discovery_worker.finished.emit([])
+        assert controller.rigs == rigs
 
 
 def test_the_strips_grow_lighter_or_harder_to_the_right_and_name_grades():
@@ -328,7 +345,15 @@ def test_develop_names_negpy_canvas_views_with_its_own_tag():
     from negpy.desktop.view.canvas.overlay import CanvasOverlay
 
     # DevelopPage replaces these on its canvas, so a NegPy rename must fail here.
-    for name in ("_draw_peek_badge", "_draw_compare_hold", "_compare_before_qimage", "_compare_before_src", "_content_view_rect"):
+    for name in (
+        "_draw_peek_badge",
+        "_draw_compare_hold",
+        "_compare_before_qimage",
+        "_compare_before_src",
+        "_compare_hold_target_rect",
+        "_content_view_rect",
+        "_gpu_compare_active",
+    ):
         assert callable(getattr(CanvasOverlay, name, None)), name
 
 
@@ -378,7 +403,11 @@ def _printer():
                 preview_orientation=1,
             )
             self.tasks = []
+            self._pool_overwrites = 0
             self.strip_requested.connect(self.tasks.append)
+
+        def _shared_texture_taken(self):
+            self.taken = self._pool_overwrites
 
         def _render_memo_key(self, config):
             return repr(config.exposure)
@@ -403,6 +432,7 @@ def test_a_strip_prints_once_per_edit_that_changes_it():
     printer, controller, replace = _printer()
     printer.want(DENSITY)
     assert len(controller.tasks) == 1
+    assert controller.taken == 1, "NegPy must know the strip overwrote the photo's texture"
     task = controller.tasks[0]
     assert task.grid == (1, 5) and [o[DENSITY] for o in task.overrides] == list(LADDERS[DENSITY])
     assert printer.image() is None
@@ -671,3 +701,115 @@ def test_develop_keeps_no_native_window_on_windows(qapp, monkeypatch):
     controller.state = AppState()
     page = DevelopPage(controller, lambda text: None)
     assert not [w for w in [page, *page.findChildren(QWidget)] if w.testAttribute(Qt.WidgetAttribute.WA_NativeWindow)]
+
+
+def _develop_page():
+    from unittest.mock import MagicMock
+
+    from negpy.desktop.baryta.develop import DevelopPage
+    from negpy.desktop.session import AppState
+
+    controller = MagicMock()
+    controller.state = AppState()
+    controller.display_transform_params.return_value = ("Adobe RGB", None, None)
+    return DevelopPage(controller, lambda text: None), controller
+
+
+def test_develop_turns_the_whole_film_on_the_canvas_as_negpy_does(qapp, monkeypatch):
+    from types import SimpleNamespace
+
+    from negpy.desktop.baryta import develop
+    from negpy.desktop.view.main_window import MainWindow
+
+    for name in develop.FILM_METHODS:
+        assert callable(getattr(MainWindow, name, None)), name
+    page, controller = _develop_page()
+    controller.film_geometry.return_value = controller.state.config.geometry
+    controller.print_awaited = False
+    calls = []
+    monkeypatch.setattr(page.canvas, "update_buffer", lambda *a, **k: calls.append(k["film"]))
+    monkeypatch.setattr(page, "_sync", lambda *a: None)
+    texture = SimpleNamespace(width=60, height=40)
+    controller.state.preview_raw = np.zeros((40, 60, 3), np.float32)
+    controller.state.last_metrics = {"base_positive": texture}
+    page._image_updated()
+    controller.state.last_metrics = {"base_positive": texture, "rotation_view": controller.state.config.geometry}
+    page._image_updated()
+    assert calls[0] is None and calls[1] is not None
+    controller.state.preview_raw = None
+    page._image_updated()
+    assert len(calls) == 2, "the film waits for the source it is laid out on"
+
+
+def test_a_painted_heal_and_the_delete_key_reach_the_repairs(qapp, monkeypatch):
+    from PyQt6.QtCore import QEvent
+    from PyQt6.QtGui import QKeyEvent
+    from PyQt6.QtWidgets import QApplication, QLineEdit, QWidget
+
+    from negpy.desktop.session import ToolMode
+
+    page, controller = _develop_page()
+    page.canvas.scratch_completed.emit([(0.1, 0.1), (0.2, 0.2)])
+    controller.handle_heal_stroke_completed.assert_called_once()
+    deleted = []
+    monkeypatch.setattr(page.canvas.overlay, "delete_hovered_heal", lambda: deleted.append(1))
+    monkeypatch.setattr(QApplication, "activeWindow", lambda: page.window())
+    monkeypatch.setattr(QApplication, "focusWidget", lambda: page)
+    monkeypatch.setattr(page, "isVisible", lambda: True)
+    event = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Delete, Qt.KeyboardModifier.NoModifier)
+    assert not page.eventFilter(page, event) and not deleted
+    controller.state.active_tool = ToolMode.DUST_PICK
+    assert page.eventFilter(page, event) and deleted
+    outside, field = QWidget(), QLineEdit()
+    monkeypatch.setattr(QApplication, "focusWidget", lambda: outside)
+    assert page.eventFilter(outside, event) and len(deleted) == 2, "the Laboratory arms the tool and keeps the focus"
+    monkeypatch.setattr(QApplication, "focusWidget", lambda: field)
+    assert not page.eventFilter(field, event) and len(deleted) == 2
+
+
+def test_import_keeps_the_capture_a_user_had_before_each_scan_held_its_own():
+    from negpy.kernel.system.brand import IMPORT_CAPTURE_KEY, seed_defaults
+
+    repo = _Repo({"scan_setup": {"capture": "scanner", "light": "white"}})
+    seed_defaults(repo)
+    assert repo.store[IMPORT_CAPTURE_KEY] == "scanner"
+    repo.store[IMPORT_CAPTURE_KEY] = "auto"
+    seed_defaults(repo)
+    assert repo.store[IMPORT_CAPTURE_KEY] == "auto"
+
+
+def test_whole_photo_prints_again_after_a_strip_on_the_gpu(qapp, monkeypatch):
+    """The strip renders into the texture on the canvas, which then holds its last band."""
+    from types import SimpleNamespace
+
+    from negpy.desktop.baryta import proof
+
+    monkeypatch.setattr(proof, "GPUTexture", SimpleNamespace)
+    page, controller = _develop_page()
+    controller.state.last_metrics = {"base_positive": SimpleNamespace(pooled=True)}
+    controller._pool_overwritten.return_value = True
+    printer = page.printer
+    page.photo.setCurrentWidget(page.strip_view)
+    printer._overwrote, printer._in_flight = True, 1
+    page._set_view(False)
+    controller.request_render.assert_not_called()
+    printer._in_flight = 0
+    page._sync_photo()
+    controller.request_render.assert_called_once_with(keep_overlays=True)
+    assert page.photo.currentWidget() is page.strip_view, "the strip stays up until the photo is printed again"
+    drawn = []
+    monkeypatch.setattr(page.canvas, "gpu_widget", SimpleNamespace(_has_drawable_texture=lambda: True, _draw_now=lambda: drawn.append(1)))
+    strip = page.strip_view.image = object()
+    page._show_strip()
+    assert page.photo.currentWidget() is page.strip_view and page.strip_view.image is strip, "nor does it change on the way"
+    controller._pool_overwritten.return_value = False
+    page._sync_photo()
+    controller.request_render.assert_called_once()
+    assert page.photo.currentWidget() is page.canvas and drawn, "the photo is drawn before it shows"
+    # A print that fails is not asked for again.
+    controller._pool_overwritten.return_value = True
+    printer._overwrote = True
+    page.photo.setCurrentWidget(page.strip_view)
+    printer._failed("")
+    controller.request_render.assert_called_once()
+    assert page.photo.currentWidget() is page.canvas

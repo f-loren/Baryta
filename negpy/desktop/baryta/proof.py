@@ -16,6 +16,7 @@ from negpy.desktop.baryta.kit import text_width
 from negpy.desktop.converters import ImageConverter
 from negpy.features.exposure.analysis import STRIP_DENSITIES, STRIP_GRADES
 from negpy.features.exposure.papers import DEFAULT_PROFILE_KEY, PaperProfile, resolve_paper
+from negpy.infrastructure.gpu.resources import GPUTexture
 from negpy.kernel.system.config import APP_CONFIG
 from negpy.kernel.system.i18n import tr
 
@@ -86,6 +87,10 @@ class ProofPrinter(QObject):
         self._pending: Optional[str] = None
         # Strips sent and not yet back: an error of any render on the worker cannot say which job failed.
         self._in_flight = 0
+        # A strip took the photo's texture, and the photo has not come back since.
+        self._overwrote = False
+        # The count of texture writes at the last ``reprint``: one ask is enough for each.
+        self._asked = -1
         self._image: Optional[QImage] = None
         self._image_key = ""
         worker = controller.render_worker
@@ -99,6 +104,19 @@ class ProofPrinter(QObject):
     def image(self) -> Optional[QImage]:
         """The strip of the photo as it stands, or None while it prints."""
         return self._image if self.field and self._image_key == self._key else None
+
+    def photo_overwritten(self) -> bool:
+        """True while the photo on the canvas holds the last band of a strip, until its new print lands."""
+        shown = self.controller.state.canvas_value("base_positive")
+        if self._overwrote:
+            self._overwrote = isinstance(shown, GPUTexture) and shown.pooled and self.controller._pool_overwritten()
+        return self._overwrote
+
+    def reprint(self) -> None:
+        """Print the photo again, once the strips on their way are done."""
+        if not self._in_flight and self._asked != self.controller._pool_overwrites:
+            self._asked = self.controller._pool_overwrites
+            self.controller.request_render(keep_overlays=True)
 
     def _pinned_key(self) -> str:
         state = self.controller.state
@@ -120,6 +138,10 @@ class ProofPrinter(QObject):
         self._pending = self._key
         self._in_flight += 1
         cam_xyz, camera_wb = self.controller._effective_cam_xyz()
+        # As NegPy's own strip does: the bands render into the texture that holds the photo on screen.
+        self.controller._pool_overwrites += 1
+        self.controller._shared_texture_taken()
+        self._overwrote = True
         self.controller.strip_requested.emit(
             TestStripTask(
                 buffer=state.preview_raw,
@@ -154,9 +176,13 @@ class ProofPrinter(QObject):
         self.refresh()
 
     def _failed(self, _message: str) -> None:
+        # A photo that cannot print again shows as it is, or it would be asked for without end.
+        if self._asked == self.controller._pool_overwrites:
+            self._overwrote = False
         # A failed strip never reports back, so nothing stays counted; the next refresh prints again.
         self._pending = None
         self._in_flight = 0
+        self.ready.emit()
 
 
 class StripView(QWidget):

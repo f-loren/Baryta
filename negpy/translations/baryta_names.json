@@ -29,7 +29,8 @@
     "How light or dark the print is, where lower is lighter.": "How light or dark the print is: move it right for a lighter print.",
     "Contrast: a lower number gives more contrast, and about 110 is a normal print.": "How much contrast the print has: move it right for more contrast.",
     "Darkens (positive) or lightens (negative) only the shadows, and Auto Grade can set it too.": "Lightens (right) or darkens (left) only the shadows, and Auto Contrast can set it too.",
-    "Darkens (positive) or lightens (negative) only the highlights, and Auto Grade can set it too.": "Lightens (right) or darkens (left) only the highlights, and Auto Contrast can set it too."
+    "Darkens (positive) or lightens (negative) only the highlights, and Auto Grade can set it too.": "Lightens (right) or darkens (left) only the highlights, and Auto Contrast can set it too.",
+    "Day (appearance)": "Day"
   },
   "de": {
     "Print Density": "Helligkeit",
